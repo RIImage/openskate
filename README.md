@@ -18,7 +18,7 @@ With Supabase env vars empty, the app uses a local demo store (`data/demo-db.jso
 Local demo sign-in (demo mode only):
 
 - Admin: `joseph.morel@openskate.demo` / `demo-admin` at `/admin`
-- Captain Dana Ricci: `/c/ricci?t=7f3c9a2e4b81d6c0a5e8` with `dana.ricci@openskate.demo` / `demo-captain`
+- Captain Dana Ricci: `/c/ricci` with `dana.ricci@openskate.demo` / `demo-captain`
 
 Do not deploy demo mode. Set Supabase keys and `SESSION_SECRET` before production.
 
@@ -27,7 +27,7 @@ Do not deploy demo mode. Set Supabase keys and `SESSION_SECRET` before productio
 - No registration UI. The app never calls `signUp`.
 - Disable Supabase self-signup (see below) before go-live.
 - Roles are `admin` and `captain` on `profiles`.
-- Each captain has one link: `/c/[slug]?t=[invite token]`.
+- Each captain has one link: `NEXT_PUBLIC_APP_URL/c/[slug]`. Opening it shows that captain's sign-in. A correct email and password continues to their dashboard at `/app`. An old `?t=` token still works when it matches.
 - Skaters request a spot with name and email. Status and payment use token links (`/request/[token]`, `/confirm/[token]`).
 
 ### Create captains
@@ -59,7 +59,7 @@ values (
 );
 ```
 
-3. The link is `https://YOUR_DOMAIN/c/costa?t=INVITE_TOKEN`.
+3. The link is `https://YOUR_DOMAIN/c/costa`. In production that is `https://open-skate.vercel.app/c/costa`.
 
 ### Bootstrap the first admin
 
@@ -192,7 +192,7 @@ Set these in the Vercel project, along with the Supabase URL, anon key, and serv
 
 - `DEMO_MODE=false`. With Supabase env set, the app uses Postgres. Do not turn demo mode on in production.
 - `STRIPE_ENABLED=false`. Cash and app instructions stay on. Card checkout stays hidden until Stripe is ready.
-- `NEXT_PUBLIC_APP_URL=https://open-skate.vercel.app`. Email links and confirm links are built from it. Change this only if a custom domain replaces that host. A local `http://127.0.0.1:43123` value will send people to the wrong host.
+- `NEXT_PUBLIC_APP_URL=https://open-skate.vercel.app`. Captain, confirm, and email links use that origin. If it is missing at runtime, links use `https://` plus `VERCEL_PROJECT_PRODUCTION_URL`, then `VERCEL_URL`, then the request host. `http://127.0.0.1:43123` is only the local-dev fallback and is never used in production.
 - `SESSION_SECRET`: a long random string.
 - `CRON_SECRET`: Vercel Cron calls `GET /api/cron/weekly-reminders` from `vercel.json` on Mondays at 13:00 UTC (`0 13 * * 1`) and sends `Authorization: Bearer <CRON_SECRET>`.
 

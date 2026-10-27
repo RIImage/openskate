@@ -5,16 +5,10 @@ export function isDemoMode(): boolean {
   return !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 }
 
-export function appUrl(): string {
-  return (process.env.NEXT_PUBLIC_APP_URL || "http://127.0.0.1:43123").replace(/\/$/, "");
-}
+export { appUrl, captainLink, captainShareUrl } from "@/lib/app-url";
 
 export function emailFrom(): string {
   return process.env.EMAIL_FROM || "Open Skate <onboarding@resend.dev>";
-}
-
-export function captainLink(slug: string, token: string): string {
-  return `${appUrl()}/c/${slug}?t=${encodeURIComponent(token)}`;
 }
 
 export function applicationFeeCents(amountCents: number): number {

@@ -19,7 +19,8 @@ export default async function CaptainLoginPage({
   const token = one((await searchParams).t) ?? "";
   const repo = await getRepo();
   const captain = await repo.getCaptainBySlug(slug);
-  const valid = Boolean(captain && captain.inviteToken === token);
+  const tokenOk = token.length === 0 || captain?.inviteToken === token;
+  const valid = Boolean(captain && tokenOk);
   const paused = Boolean(valid && captain && !captain.active);
 
   return (

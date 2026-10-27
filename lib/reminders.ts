@@ -43,11 +43,11 @@ export async function sendWeeklyReminders(options?: {
           whenLabel: formatWhen(skate.startsAt),
           rinkName: skate.rink.name,
           rinkAddress: rinkLine(skate.rink),
-          confirmUrl: roster ? `${appUrl()}/confirm/${roster.confirmToken}` : null,
+          confirmUrl: roster ? `${await appUrl()}/confirm/${roster.confirmToken}` : null,
         });
       }
       const log = await notify(
-        weeklyMessage({
+        await weeklyMessage({
           contact,
           groupName: group.name,
           groupId: group.id,

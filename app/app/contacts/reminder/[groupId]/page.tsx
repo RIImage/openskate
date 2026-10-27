@@ -24,7 +24,7 @@ export default async function ReminderPreviewPage({ params }: { params: Promise<
       whenLabel: formatWhen(skate.startsAt),
       rinkName: skate.rink.name,
       rinkAddress: rinkLine(skate.rink),
-      confirmUrl: roster ? `${appUrl()}/confirm/${roster.confirmToken}` : null,
+      confirmUrl: roster ? `${await appUrl()}/confirm/${roster.confirmToken}` : null,
     });
   }
   const rendered = sample
@@ -42,7 +42,7 @@ export default async function ReminderPreviewPage({ params }: { params: Promise<
                 confirmUrl: null,
               },
             ],
-        unsubscribeUrl: `${appUrl()}/unsubscribe/${sample.unsubscribeToken}`,
+        unsubscribeUrl: `${await appUrl()}/unsubscribe/${sample.unsubscribeToken}`,
       })
     : null;
 

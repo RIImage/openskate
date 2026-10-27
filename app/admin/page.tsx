@@ -4,7 +4,7 @@ import { Notice } from "@/components/brand";
 import { CopyButton, StateForm, SubmitButton } from "@/components/bits";
 import { Mark } from "@/components/brand";
 import { Input, Label } from "@/components/ui/input";
-import { captainLink, isDemoMode } from "@/lib/env";
+import { appUrl, isDemoMode } from "@/lib/env";
 import { getRepo } from "@/lib/repo";
 import { readFlash } from "@/lib/session";
 import { one } from "@/lib/query";
@@ -56,6 +56,7 @@ export default async function AdminPage({
   }
 
   const captains = await repo.listCaptains();
+  const origin = await appUrl();
   const log = await repo.listNotifications({ limit: 12 });
   const resendOn = Boolean(process.env.RESEND_API_KEY);
 
@@ -76,10 +77,14 @@ export default async function AdminPage({
           <p className="mt-1 text-sm">
             {flash.name} · {flash.email}
           </p>
-          <p className="mt-2 text-sm">
+          <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-slate-500">Captain link</p>
+          <p className="mt-1 break-all font-mono text-sm">{flash.link}</p>
+          <div className="mt-2">
+            <CopyButton value={flash.link} label="Copy link" />
+          </div>
+          <p className="mt-3 text-sm">
             Password: <span className="font-mono">{flash.password}</span>
           </p>
-          <p className="mt-1 break-all text-sm">{flash.link}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <CopyButton value={`${flash.link}\nEmail: ${flash.email}\nPassword: ${flash.password}`} label="Copy link and password" />
             <form action={dismissFlash}>
@@ -129,15 +134,14 @@ export default async function AdminPage({
       </section>
       <ul className="grid gap-3">
         {captains.map((captain) => {
-          const link = captain.username && captain.inviteToken ? captainLink(captain.username, captain.inviteToken) : "";
+          const link = captain.username ? `${origin}/c/${captain.username}` : "";
           return (
             <li key={captain.id} className="rounded-3xl bg-white p-4 ring-1 ring-line">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="font-semibold">{captain.fullName}</h2>
-                  <p className="text-sm text-slate-600">
-                    {captain.email} · /c/{captain.username}
-                  </p>
+                  <p className="text-sm text-slate-600">{captain.email}</p>
+                  {link ? <p className="mt-1 break-all font-mono text-sm">{link}</p> : null}
                   <p className="text-xs text-slate-500">{captain.active ? "Active" : "Paused"}</p>
                 </div>
                 {link ? <CopyButton value={link} /> : null}
@@ -185,7 +189,7 @@ export default async function AdminPage({
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-700">
           <li>Authentication → Users → Add user. Set email, password, and auto-confirm. Copy the user UUID.</li>
           <li>
-            SQL editor: insert a profiles row with role captain, the username slug, an invite_token, and an unsubscribe_token. The share link is /c/slug?t=invite_token.
+            SQL editor: insert a profiles row with role captain, the username slug, an invite_token, and an unsubscribe_token. The share link is NEXT_PUBLIC_APP_URL/c/slug.
           </li>
           <li>Turn off “Allow new users to sign up” so the public cannot register.</li>
           <li>Or run npm run bootstrap:admin, then create captains on this page. The service role key stays on the server.</li>

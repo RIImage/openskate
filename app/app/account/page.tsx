@@ -4,7 +4,7 @@ import { logout, savePaymentInstructions } from "@/app/actions";
 import { Notice } from "@/components/brand";
 import { CopyButton, SubmitButton } from "@/components/bits";
 import { TextArea } from "@/components/ui/input";
-import { captainLink } from "@/lib/env";
+import { captainShareUrl } from "@/lib/env";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { stripeEnabled } from "@/lib/stripe";
@@ -18,7 +18,7 @@ export default async function AccountPage({
   const repo = await getRepo();
   const profile = await repo.currentProfile();
   if (!profile || profile.role !== "captain") redirect("/captains");
-  const link = profile.username && profile.inviteToken ? captainLink(profile.username, profile.inviteToken) : null;
+  const link = profile.username ? await captainShareUrl(profile.username) : null;
 
   return (
     <>

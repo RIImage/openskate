@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
-import { applicationFeeCents, appUrl, captainLink } from "@/lib/env";
+import { applicationFeeCents, appUrl, captainShareUrl } from "@/lib/env";
 import { inviteMessage, receiptDetail, rinkLine, rosterTarget, statusMessage, teamUpdateMessage } from "@/lib/messages";
 import { notify, notifyAll } from "@/lib/notify";
 import { getRepo, RepoError } from "@/lib/repo";
@@ -38,7 +38,8 @@ export async function loginCaptain(_state: ActionState, formData: FormData): Pro
   const password = String(formData.get("password") ?? "");
   const repo = await getRepo();
   const known = await repo.getCaptainBySlug(slug);
-  if (!known || known.inviteToken !== token) return { error: "This captain link is not valid." };
+  const tokenOk = token.length === 0 || known?.inviteToken === token;
+  if (!known || !tokenOk) return { error: "This captain link is not valid." };
   if (!known.active) return { error: "This captain account is paused. Ask Joseph to turn it back on." };
   const profile = await repo.signIn(identifier, password);
   if (!profile || profile.id !== known.id) {
@@ -80,13 +81,13 @@ export async function createCaptainAction(_state: ActionState, formData: FormDat
       username: String(formData.get("username") ?? ""),
       password,
     });
-    if (!profile.username || !profile.inviteToken) return { error: "Captain was created without a link." };
+    if (!profile.username) return { error: "Captain was created without a link." };
     await setFlash({
       kind: "captain_created",
       name: profile.fullName,
       email: profile.email,
       password,
-      link: captainLink(profile.username, profile.inviteToken),
+      link: await captainShareUrl(profile.username),
     });
   } catch (error) {
     return { error: message(error) };
@@ -240,12 +241,12 @@ export async function saveAssignment(formData: FormData) {
   const rink = skate ? await repo.getRink(skate.rinkId) : null;
   if (skate && rink && changed) {
     const target = await rosterTarget(repo, entry);
-    await notify(teamUpdateMessage({ ...target, roster: entry, skate, rink, profileInstructions: profile.paymentInstructions }));
+    await notify(await teamUpdateMessage({ ...target, roster: entry, skate, rink, profileInstructions: profile.paymentInstructions }));
   }
   if (skate && rink && displaced) {
     const target = await rosterTarget(repo, displaced);
     await notify(
-      teamUpdateMessage({
+      await teamUpdateMessage({
         ...target,
         roster: displaced,
         skate,
@@ -270,7 +271,7 @@ export async function sendInvites(formData: FormData) {
   for (const row of roster) {
     if (row.status === "out") continue;
     const target = await rosterTarget(repo, row);
-    messages.push(inviteMessage({ ...target, roster: row, skate, rink, profileInstructions: profile.paymentInstructions }));
+    messages.push(await inviteMessage({ ...target, roster: row, skate, rink, profileInstructions: profile.paymentInstructions }));
   }
   const logs = await notifyAll(messages);
   redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(summarizeDeliveries(logs))}`);
@@ -343,9 +344,9 @@ export async function decideJoin(formData: FormData) {
     const rink = skate ? await repo.getRink(skate.rinkId) : null;
     const guest = await repo.getGuest(result.request.guestSkaterId);
     if (skate && rink && guest) {
-      const actionUrl = `${appUrl()}/request/${result.request.viewToken}`;
+      const actionUrl = `${(await appUrl())}/request/${result.request.viewToken}`;
       await notify(
-        statusMessage({
+        await statusMessage({
           template: status === "approved" ? "join_approved" : "join_declined",
           subject: status === "approved" ? `You're approved — ${skate.title}` : `Request update — ${skate.title}`,
           detail:
@@ -390,10 +391,10 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
       const guest = await repo.getGuest(request.guestSkaterId);
       const captain = skate ? (await repo.listCaptains()).find((row) => row.id === skate.captainId) : undefined;
       if (skate && rink && guest) {
-        const view = `${appUrl()}/request/${request.viewToken}`;
+        const view = `${(await appUrl())}/request/${request.viewToken}`;
         const instructions = resolvePaymentInstructions(skate.paymentInstructions, captain?.paymentInstructions);
         await notify(
-          statusMessage({
+          await statusMessage({
             template: "join_received",
             subject: `Request received — ${skate.title}`,
             detail: `The captain has your request. You'll get another email when it's approved or declined. ${invitePaymentLines(request.paymentMethod, instructions).join(" ")}`,
@@ -413,10 +414,10 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
             toEmail: captain.email,
             emailOptOut: false,
             subject: `New request from ${request.fullName}`,
-            text: `${request.fullName} (${request.email}) wants a spot at ${skate.title}, ${formatSafe(skate.startsAt)} at ${rink.name}. Payment: ${request.paymentMethod === "app" ? "App" : "Cash"}. Review: ${appUrl()}/app/requests`,
-            html: `<p>${request.fullName} wants a spot at ${skate.title}. Payment: ${request.paymentMethod === "app" ? "App" : "Cash"}.</p><p><a href="${appUrl()}/app/requests">Review requests</a></p>`,
+            text: `${request.fullName} (${request.email}) wants a spot at ${skate.title}, ${formatSafe(skate.startsAt)} at ${rink.name}. Payment: ${request.paymentMethod === "app" ? "App" : "Cash"}. Review: ${(await appUrl())}/app/requests`,
+            html: `<p>${request.fullName} wants a spot at ${skate.title}. Payment: ${request.paymentMethod === "app" ? "App" : "Cash"}.</p><p><a href="${(await appUrl())}/app/requests">Review requests</a></p>`,
             skateId: skate.id,
-            metadata: { unsubscribeUrl: `${appUrl()}/unsubscribe/${captain.unsubscribeToken}` },
+            metadata: { unsubscribeUrl: `${(await appUrl())}/unsubscribe/${captain.unsubscribeToken}` },
           });
         }
       }
@@ -455,7 +456,7 @@ export async function confirmChoice(formData: FormData) {
       if (bundle) {
         const target = await rosterTarget(repo, entry);
         await notify(
-          statusMessage({
+          await statusMessage({
             template: "confirm_in",
             subject: `You're in — ${bundle.skate.title}`,
             detail: paymentChoiceDetail(entry.paymentMethod, bundle.paymentInstructions),
@@ -468,7 +469,7 @@ export async function confirmChoice(formData: FormData) {
             rosterId: entry.id,
             contactId: target.contactId,
             actionLabel: "View your spot",
-            actionUrl: `${appUrl()}/confirm/${token}`,
+            actionUrl: `${(await appUrl())}/confirm/${token}`,
           }),
         );
       }
@@ -566,8 +567,8 @@ export async function startCheckout(formData: FormData) {
       ...(fee > 0 ? { application_fee_amount: fee } : {}),
       transfer_data: { destination: connect.stripeAccountId },
     },
-    success_url: `${appUrl()}/request/${token}?paid=1`,
-    cancel_url: `${appUrl()}/request/${token}?canceled=1`,
+    success_url: `${(await appUrl())}/request/${token}?paid=1`,
+    cancel_url: `${(await appUrl())}/request/${token}?canceled=1`,
     metadata: { payment_id: payment.id, roster_id: bundle.roster.id },
   });
   if (session.id) await repo.attachCheckout(payment.id, session.id);
@@ -593,7 +594,7 @@ async function sendReceipt(skateId: string, rosterId: string | null, amountCents
   if (!roster) return;
   const target = await rosterTarget(repo, roster);
   await notify(
-    statusMessage({
+    await statusMessage({
       template: "payment_receipt",
       subject: `Receipt — ${skate.title}`,
       detail: receiptDetail(amountCents, skate.title),
@@ -606,7 +607,7 @@ async function sendReceipt(skateId: string, rosterId: string | null, amountCents
       rosterId: roster.id,
       contactId: target.contactId,
       actionLabel: "View your spot",
-      actionUrl: `${appUrl()}/confirm/${roster.confirmToken}`,
+      actionUrl: `${(await appUrl())}/confirm/${roster.confirmToken}`,
     }),
   );
 }
@@ -648,8 +649,8 @@ export async function startConnect() {
   }
   const link = await stripe.accountLinks.create({
     account: account.stripeAccountId,
-    refresh_url: `${appUrl()}/app/connect?refresh=1`,
-    return_url: `${appUrl()}/app/connect?return=1`,
+    refresh_url: `${(await appUrl())}/app/connect?refresh=1`,
+    return_url: `${(await appUrl())}/app/connect?return=1`,
     type: "account_onboarding",
   });
   redirect(link.url);

@@ -26,14 +26,15 @@ export async function rosterTarget(repo: Repo, roster: RosterEntry) {
   };
 }
 
-function urls(confirmToken: string | null, unsubscribeToken: string) {
+async function urls(confirmToken: string | null, unsubscribeToken: string) {
+  const origin = await appUrl();
   return {
-    confirmUrl: confirmToken ? `${appUrl()}/confirm/${confirmToken}` : null,
-    unsubscribeUrl: `${appUrl()}/unsubscribe/${unsubscribeToken}`,
+    confirmUrl: confirmToken ? `${origin}/confirm/${confirmToken}` : null,
+    unsubscribeUrl: `${origin}/unsubscribe/${unsubscribeToken}`,
   };
 }
 
-export function inviteMessage(input: {
+export async function inviteMessage(input: {
   name: string;
   email: string | null;
   emailOptOut: boolean;
@@ -43,8 +44,8 @@ export function inviteMessage(input: {
   rink: Rink;
   profileInstructions?: string | null;
   contactId?: string | null;
-}): Outbound {
-  const { confirmUrl, unsubscribeUrl } = urls(input.roster.confirmToken, input.unsubscribeToken);
+}): Promise<Outbound> {
+  const { confirmUrl, unsubscribeUrl } = await urls(input.roster.confirmToken, input.unsubscribeToken);
   const instructions = resolvePaymentInstructions(input.skate.paymentInstructions, input.profileInstructions);
   const rendered = renderSkateInvite({
     playerName: input.name,
@@ -74,7 +75,7 @@ export function inviteMessage(input: {
   };
 }
 
-export function teamUpdateMessage(input: {
+export async function teamUpdateMessage(input: {
   name: string;
   email: string | null;
   emailOptOut: boolean;
@@ -84,8 +85,8 @@ export function teamUpdateMessage(input: {
   rink: Rink;
   profileInstructions?: string | null;
   detail?: string;
-}): Outbound {
-  const { confirmUrl, unsubscribeUrl } = urls(input.roster.confirmToken, input.unsubscribeToken);
+}): Promise<Outbound> {
+  const { confirmUrl, unsubscribeUrl } = await urls(input.roster.confirmToken, input.unsubscribeToken);
   const team = teamLabel(input.roster.team) ?? "not assigned";
   const jersey = input.roster.jerseyColor ?? "not assigned";
   const captain = input.roster.isTeamCaptain ? " You're the team captain." : "";
@@ -124,7 +125,7 @@ export function teamUpdateMessage(input: {
   };
 }
 
-export function statusMessage(input: {
+export async function statusMessage(input: {
   template: string;
   subject: string;
   detail: string;
@@ -138,8 +139,8 @@ export function statusMessage(input: {
   actionUrl?: string | null;
   rosterId?: string | null;
   contactId?: string | null;
-}): Outbound {
-  const unsubscribeUrl = `${appUrl()}/unsubscribe/${input.unsubscribeToken}`;
+}): Promise<Outbound> {
+  const unsubscribeUrl = `${await appUrl()}/unsubscribe/${input.unsubscribeToken}`;
   const rendered = renderStatusEmail(
     {
       playerName: input.name,
@@ -168,14 +169,14 @@ export function statusMessage(input: {
   };
 }
 
-export function weeklyMessage(input: {
+export async function weeklyMessage(input: {
   contact: Contact;
   groupName: string;
   groupId: string;
   skates: WeeklyEmail["skates"];
   weekKey: string;
-}): Outbound {
-  const unsubscribeUrl = `${appUrl()}/unsubscribe/${input.contact.unsubscribeToken}`;
+}): Promise<Outbound> {
+  const unsubscribeUrl = `${await appUrl()}/unsubscribe/${input.contact.unsubscribeToken}`;
   const rendered = renderWeeklyReminder({
     playerName: input.contact.fullName,
     groupName: input.groupName,

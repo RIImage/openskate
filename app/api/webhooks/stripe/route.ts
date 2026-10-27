@@ -33,7 +33,7 @@ export async function POST(request: Request) {
       if (skate && rink && roster) {
         const target = await rosterTarget(repo, roster);
         await notify(
-          statusMessage({
+          await statusMessage({
             template: "payment_receipt",
             subject: `Receipt — ${skate.title}`,
             detail: receiptDetail(payment.amountCents, skate.title),
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
             rosterId: roster.id,
             contactId: target.contactId,
             actionLabel: "View your spot",
-            actionUrl: `${appUrl()}/confirm/${roster.confirmToken}`,
+            actionUrl: `${await appUrl()}/confirm/${roster.confirmToken}`,
           }),
         );
       }

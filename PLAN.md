@@ -21,7 +21,7 @@ Roles live on `profiles.role`: `admin` or `captain`. A person with an Auth user 
 - He can reset a captain’s password, deactivate or reactivate the captain, and copy the captain’s link.
 - Deactivated captains cannot sign in, and their skates drop off the marketplace.
 
-**Each captain has one shareable URL:** `/c/[slug]?t=[invite token]`. The token is unguessable. Opening the link shows a login for that captain only. They sign in with the email or username and the password Joseph set.
+**Each captain has one shareable URL:** `NEXT_PUBLIC_APP_URL/c/[slug]`. Opening it shows a login for that captain. They sign in with the email or username and the password Joseph set, and land on `/app`. A matching `?t=` invite token still opens the same login. A wrong token does not.
 
 **Skaters do not get accounts in v1.** To request an open spot they enter name, email, and an optional phone. The app stores a guest row keyed by email. Status, payment, and roster confirmations use tokenized links (`/request/[token]`, `/confirm/[token]`).
 
