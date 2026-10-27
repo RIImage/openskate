@@ -196,7 +196,7 @@ Set these in the Vercel project, along with the Supabase URL, anon key, and serv
 - `SESSION_SECRET`: a long random string.
 - `CRON_SECRET`: Vercel Cron calls `GET /api/cron/weekly-reminders` from `vercel.json` on Mondays at 13:00 UTC (`0 13 * * 1`) and sends `Authorization: Bearer <CRON_SECRET>`.
 
-Also set `RESEND_API_KEY` and `EMAIL_FROM` when mail should actually send.
+Email is on. `RESEND_API_KEY` is set, so invites, status updates, and weekly reminders send through Resend instead of being logged as mock sends. `EMAIL_FROM` is `Open Skate <onboarding@resend.dev>`, which the app passes through in that `Name <address>` form. Resend's test sender only delivers to the Resend account owner's address until a domain is verified. To reach captains and skaters, verify a domain in Resend and set `EMAIL_FROM` to an address on that domain, still as `Name <address>`.
 
 ## Tests
 
