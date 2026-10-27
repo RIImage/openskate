@@ -6,7 +6,6 @@ export type InviteEmail = {
   rinkName: string;
   rinkAddress: string;
   teamLabel: string | null;
-  jerseyColor: string | null;
   isTeamCaptain: boolean;
   paymentLines: string[];
   confirmUrl: string;
@@ -81,7 +80,6 @@ function button(label: string, url: string): string {
 
 export function renderSkateInvite(data: InviteEmail): RenderedEmail {
   const team = data.teamLabel ?? "Not assigned yet";
-  const jersey = data.jerseyColor ?? "Not assigned yet";
   const captainLine = data.isTeamCaptain ? "You're the team captain." : null;
   const subject = `Confirm ${data.whenShort} — ${data.rinkName}`;
   const text = [
@@ -93,7 +91,6 @@ export function renderSkateInvite(data: InviteEmail): RenderedEmail {
     `Where: ${data.rinkName}`,
     data.rinkAddress,
     `Team: ${team}`,
-    `Jersey: ${jersey}`,
     ...(captainLine ? [captainLine] : []),
     ...data.paymentLines,
     ``,
@@ -115,11 +112,6 @@ export function renderSkateInvite(data: InviteEmail): RenderedEmail {
         <td style="background:#e7f4f8;border-radius:12px;padding:12px 16px;font-family:Arial,sans-serif;">
           <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#5c6b78;">Team</div>
           <div style="font-size:18px;font-weight:700;">${esc(team)}</div>
-        </td>
-        <td width="10"></td>
-        <td style="background:#e7f4f8;border-radius:12px;padding:12px 16px;font-family:Arial,sans-serif;">
-          <div style="font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#5c6b78;">Jersey</div>
-          <div style="font-size:18px;font-weight:700;">${esc(jersey)}</div>
         </td>
       </tr>
     </table>

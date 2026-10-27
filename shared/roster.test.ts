@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyPaymentPaid, assignmentChanged, canRequestSpot, normalizeAssignment, spotsRemaining, spotsTaken } from "./roster";
+import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, assignmentLabel, canRequestSpot, spotsRemaining, spotsTaken } from "./roster";
 
 describe("roster spots", () => {
   const entries = [
@@ -26,19 +26,26 @@ describe("roster spots", () => {
     });
   });
 
-  it("keeps team, jersey, and team captain as separate facts", () => {
-    const light = { team: "light" as const, jerseyColor: "Red", isTeamCaptain: false };
-    expect(assignmentChanged(light, { team: "light", jerseyColor: "White", isTeamCaptain: true })).toBe(true);
-    expect(assignmentChanged(light, light)).toBe(false);
-    expect(normalizeAssignment({ team: "light", jerseyColor: "", isTeamCaptain: false })).toEqual({
+  it("treats a configured team as one assignment", () => {
+    const white = { id: "team-white", name: "White", jerseyColor: "White" };
+    const sharks = { id: "team-sharks", name: "Sharks", jerseyColor: "Teal" };
+    expect(assignmentLabel(white)).toBe("White");
+    expect(assignmentLabel(sharks)).toBe("Sharks · Teal");
+    expect(assignmentFromTeam(white, true)).toEqual({
+      teamId: "team-white",
       team: "light",
+      jerseyColor: "White",
+      isTeamCaptain: true,
+    });
+    expect(assignmentFromTeam(sharks, false).team).toBeNull();
+    expect(assignmentFromTeam(null, true)).toEqual({
+      teamId: null,
+      team: null,
       jerseyColor: null,
       isTeamCaptain: false,
     });
-    expect(normalizeAssignment({ team: null, jerseyColor: "Black", isTeamCaptain: true })).toEqual({
-      team: null,
-      jerseyColor: "Black",
-      isTeamCaptain: false,
-    });
+    const assigned = assignmentFromTeam(white, false);
+    expect(assignmentChanged(assigned, assignmentFromTeam(white, true))).toBe(true);
+    expect(assignmentChanged(assigned, assigned)).toBe(false);
   });
 });

@@ -8,6 +8,7 @@ import type {
   Rink,
   RosterEntry,
   Skate,
+  SkateTeam,
 } from "./types";
 
 export const DEMO_ADMIN = {
@@ -176,6 +177,36 @@ export function sampleContacts(): Contact[] {
   }));
 }
 
+const SAMPLE_SKATE_IDS = [
+  IDS.skateThursday,
+  IDS.skateSunday,
+  IDS.skateSaturday,
+  IDS.skateTuesday,
+  IDS.skateCanton,
+  IDS.skateMarlborough,
+] as const;
+
+export function sampleTeams(): SkateTeam[] {
+  return SAMPLE_SKATE_IDS.flatMap((skateId, skateIndex) =>
+    [
+      { name: "White", jerseyColor: "White" },
+      { name: "Dark", jerseyColor: "Dark" },
+    ].map((team, teamIndex) => ({
+      id: `71000001-0000-4000-8000-${String(skateIndex * 2 + teamIndex + 1).padStart(12, "0")}`,
+      skateId,
+      name: team.name,
+      jerseyColor: team.jerseyColor,
+      sortOrder: teamIndex,
+    })),
+  );
+}
+
+export function sampleTeamId(skateId: string, side: RosterEntry["team"]): string | null {
+  if (side !== "light" && side !== "dark") return null;
+  const name = side === "light" ? "White" : "Dark";
+  return sampleTeams().find((team) => team.skateId === skateId && team.name === name)?.id ?? null;
+}
+
 export function sampleSkates(now = new Date()): Skate[] {
   const thursday = nextWeekdayAt(4, 20, 0, now);
   const sunday = nextWeekdayAt(0, 18, 0, now);
@@ -292,6 +323,7 @@ export function sampleRoster(now = new Date()): RosterEntry[] {
     email: taylor.email,
     phone: taylor.phone,
     status: "pending",
+    teamId: null,
     team: null,
     jerseyColor: null,
     isTeamCaptain: false,
@@ -326,8 +358,9 @@ function rosterRow(
     email: contact.email,
     phone: contact.phone,
     status,
+    teamId: sampleTeamId(skateId, team),
     team,
-    jerseyColor,
+    jerseyColor: team === "light" ? "White" : team === "dark" ? "Dark" : jerseyColor,
     isTeamCaptain,
     paymentMethod,
     paymentStatus,
@@ -372,6 +405,7 @@ export function sampleJoins(): JoinRequest[] {
       email: "taylor.quinn@example.com",
       phone: "+14015550120",
       paymentMethod: "app",
+      teamId: null,
       status: "approved",
       viewToken: "taylor-sunday-view",
       createdAt: created,
@@ -384,6 +418,7 @@ export function sampleJoins(): JoinRequest[] {
       email: "jamie.cole@example.com",
       phone: "+15085550121",
       paymentMethod: "cash",
+      teamId: sampleTeamId(IDS.skateSunday, "light"),
       status: "pending",
       viewToken: "jamie-sunday-view",
       createdAt: created,

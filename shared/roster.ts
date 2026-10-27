@@ -22,31 +22,55 @@ export function applyPaymentPaid<T extends { status: RosterStatus; paymentStatus
 }
 
 export type Assignment = {
+  teamId: string | null;
   team: TeamSide | null;
   jerseyColor: string | null;
   isTeamCaptain: boolean;
 };
 
-/** Jersey color is whatever they wear. It is not derived from Light or Dark. */
-export function normalizeAssignment(input: {
-  team: TeamSide | null;
-  jerseyColor: string | null;
-  isTeamCaptain: boolean;
-}): Assignment {
-  const team = input.team === "light" || input.team === "dark" ? input.team : null;
-  const jerseyColor = input.jerseyColor?.trim() || null;
-  return { team, jerseyColor, isTeamCaptain: Boolean(team && input.isTeamCaptain) };
+export const DEFAULT_SKATE_TEAMS = [
+  { name: "White", jerseyColor: "White" },
+  { name: "Dark", jerseyColor: "Dark" },
+] as const;
+
+/** One label for a configured team. Matching name and color render once. */
+export function assignmentLabel(team: { name: string; jerseyColor: string } | null | undefined): string | null {
+  if (!team) return null;
+  const name = team.name.trim();
+  const color = team.jerseyColor.trim();
+  if (!name) return color || null;
+  if (!color || name.toLowerCase() === color.toLowerCase()) return name;
+  return `${name} · ${color}`;
+}
+
+/** Map a configured team onto the old light/dark column when the name is one of those sides. */
+export function legacySide(name: string, jerseyColor: string): TeamSide | null {
+  const nameKey = name.trim().toLowerCase();
+  if (nameKey === "white" || nameKey === "light") return "light";
+  if (nameKey === "dark" || nameKey === "black") return "dark";
+  const colorKey = jerseyColor.trim().toLowerCase();
+  if (colorKey === "white" || colorKey === "light") return "light";
+  if (colorKey === "dark" || colorKey === "black") return "dark";
+  return null;
+}
+
+export function assignmentFromTeam(
+  team: { id: string; name: string; jerseyColor: string } | null,
+  isTeamCaptain: boolean,
+): Assignment {
+  if (!team) return { teamId: null, team: null, jerseyColor: null, isTeamCaptain: false };
+  const jerseyColor = team.jerseyColor.trim();
+  return {
+    teamId: team.id,
+    team: legacySide(team.name, jerseyColor),
+    jerseyColor: jerseyColor || null,
+    isTeamCaptain,
+  };
 }
 
 export function assignmentChanged(prev: Assignment, next: Assignment): boolean {
-  return (
-    prev.team !== next.team ||
-    (prev.jerseyColor ?? "") !== (next.jerseyColor ?? "") ||
-    prev.isTeamCaptain !== next.isTeamCaptain
-  );
+  return prev.teamId !== next.teamId || prev.isTeamCaptain !== next.isTeamCaptain;
 }
-
-export const JERSEY_COLORS = ["White", "Black", "Red", "Blue", "Green", "Yellow", "Orange", "Navy", "Gray", "Maroon"] as const;
 
 export function teamLabel(team: TeamSide | null): string | null {
   if (team === "light") return "Light";

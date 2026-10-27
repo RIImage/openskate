@@ -27,7 +27,7 @@ Roles live on `profiles.role`: `admin` or `captain`. A person with an Auth user 
 
 ## Product
 
-Captains create groups and skates (date and time, rink with address and lat/lng, price per spot, total spots, skill A/B/C/D/Mixed). They keep contacts (name, phone, email), mark each player In / Out / Pending per skate, and assign Light or Dark, a jersey color, and one team captain per side. Team and jersey are separate. Light does not fill in a jersey color.
+Captains create groups and skates (date and time, rink with address and lat/lng, price per spot, total spots, skill A/B/C/D/Mixed). They keep contacts (name, phone, email), mark each player In / Out / Pending per skate, and assign one team per player. A team is a name plus a jersey color that the captain configures for that skate (for example White and Dark). One team captain per team.
 
 A contact can be flagged as a **regular** in a group. Each group has its own **weekly reminder** on/off switch.
 
@@ -47,10 +47,10 @@ A disabled SMS provider module exists behind `SMS_ENABLED` (default off, and not
 
 Emails:
 
-- Skate invite: date and time (Eastern), rink name and address, team, jersey color, team captain when set, payment choice, and a personal `/confirm/[token]` link.
+- Skate invite: date and time (Eastern), rink name and address, team (name and jersey color), team captain when set, payment choice, and a personal `/confirm/[token]` link.
 - Marketplace request received (skater and captain).
 - Accepted / declined.
-- Team or jersey change.
+- Team change.
 - Payment receipt.
 - Weekly reminder to a group’s regulars who have not opted out. Sent when the group’s weekly switch is on and the contact’s regular flag is on. Vercel Cron hits `GET /api/cron/weekly-reminders` Mondays at 13:00 UTC. Captains can also send the reminder immediately from the People screen. A Supabase scheduled function can call the same route; see the README.
 

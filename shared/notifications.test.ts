@@ -60,22 +60,20 @@ describe("skate invite email", () => {
     whenShort: "Thu, Nov 5, 8:00 PM",
     rinkName: "Thayer Arena",
     rinkAddress: "975 Sandy Lane, Warwick, RI",
-    teamLabel: "Light",
-    jerseyColor: "Red",
+    teamLabel: "White",
     isTeamCaptain: false,
     paymentLines: ["Payment: Cash — pay at the rink."],
     confirmUrl: "https://open.skate/confirm/cfm_matt",
     unsubscribeUrl: "https://open.skate/unsubscribe/unsub_matt",
   });
 
-  it("includes the skate, rink, team, jersey, and confirm link", () => {
+  it("includes the skate, rink, team, and confirm link", () => {
     expect(rendered.subject).toContain("Thayer Arena");
     for (const part of [
       "Thursday, Nov 5, 8:00 PM ET",
       "Thayer Arena",
       "975 Sandy Lane, Warwick, RI",
-      "Light",
-      "Red",
+      "White",
       "Payment: Cash — pay at the rink.",
       "https://open.skate/confirm/cfm_matt",
       "https://open.skate/unsubscribe/unsub_matt",
@@ -83,6 +81,8 @@ describe("skate invite email", () => {
       expect(rendered.text).toContain(part);
       expect(rendered.html).toContain(part);
     }
+    expect(rendered.text).toContain("Team: White");
+    expect(rendered.html).not.toContain("Jersey");
   });
 });
 

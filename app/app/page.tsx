@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { CopyButton } from "@/components/bits";
 import { SkillBadge, Pill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { appUrl } from "@/lib/env";
 import { getRepo } from "@/lib/repo";
 import { formatUsd } from "@/shared/format";
 import { formatWhenShort } from "@/shared/time";
@@ -12,6 +14,7 @@ export default async function DashboardPage() {
   if (!profile || profile.role !== "captain") redirect("/captains");
   const skates = await repo.listCaptainSkates(profile.id);
   const upcoming = skates.filter((skate) => skate.status === "scheduled");
+  const origin = await appUrl();
 
   return (
     <>
@@ -31,9 +34,11 @@ export default async function DashboardPage() {
         </div>
       ) : (
         <ul className="grid gap-3">
-          {upcoming.map((skate) => (
-            <li key={skate.id}>
-              <Link href={`/app/skates/${skate.id}`} className="block rounded-3xl bg-white p-4 ring-1 ring-line">
+          {upcoming.map((skate) => {
+            const publicUrl = `${origin}/skates/${skate.id}`;
+            return (
+            <li key={skate.id} className="rounded-3xl bg-white p-4 ring-1 ring-line">
+              <Link href={`/app/skates/${skate.id}`} className="block">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="font-display text-3xl uppercase leading-none">{formatWhenShort(skate.startsAt)}</p>
@@ -52,8 +57,15 @@ export default async function DashboardPage() {
                   <span className="ml-auto text-sm font-semibold">{formatUsd(skate.priceCents)}</span>
                 </div>
               </Link>
+              {skate.openToPublic ? (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+                  <p className="break-all text-xs text-slate-500">{publicUrl}</p>
+                  <CopyButton value={publicUrl} label="Copy public link" />
+                </div>
+              ) : null}
             </li>
-          ))}
+            );
+          })}
         </ul>
       )}
     </>

@@ -9,6 +9,7 @@ import { one } from "@/lib/query";
 import { stripeEnabled } from "@/lib/stripe";
 import { formatUsd } from "@/shared/format";
 import { paymentMethodLabel } from "@/shared/payments";
+import { assignmentLabel } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
 
 export default async function RequestPage({
@@ -42,6 +43,7 @@ export default async function RequestPage({
           <Pill tone={bundle.request.status === "approved" ? "good" : bundle.request.status === "declined" ? "out" : "warn"}>
             {bundle.request.status}
           </Pill>
+          <Pill>{assignmentLabel(bundle.team) ?? "Team not set"}</Pill>
           <Pill>{paymentMethodLabel(method)}</Pill>
           {paid ? <Pill tone="good">Paid</Pill> : null}
         </div>
@@ -68,7 +70,7 @@ export default async function RequestPage({
           </form>
         ) : null}
       </section>
-      <Link href="/" className="text-sm font-semibold text-glacier">
+      <Link href="/skates" className="text-sm font-semibold text-glacier">
         More open spots
       </Link>
     </main>

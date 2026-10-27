@@ -9,7 +9,7 @@ import { Pill } from "@/components/ui/badge";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { paymentMethodLabel } from "@/shared/payments";
-import { teamLabel } from "@/shared/roster";
+import { assignmentLabel } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
 
 export default async function ConfirmPage({
@@ -24,7 +24,7 @@ export default async function ConfirmPage({
   const repo = await getRepo();
   const bundle = await repo.getConfirmBundle(token);
   if (!bundle) notFound();
-  const { entry, skate, rink, captainName, paymentInstructions } = bundle;
+  const { entry, skate, rink, captainName, paymentInstructions, team } = bundle;
 
   return (
     <main className="mx-auto grid min-h-screen max-w-lg gap-4 px-4 py-6">
@@ -38,8 +38,7 @@ export default async function ConfirmPage({
       </p>
       <p className="text-sm text-slate-500">With {captainName}. Hi {entry.fullName}.</p>
       <div className="flex flex-wrap gap-2">
-        <Pill>{teamLabel(entry.team) ?? "Team not set"}</Pill>
-        <Pill>{entry.jerseyColor ? `${entry.jerseyColor} jersey` : "Jersey not set"}</Pill>
+        <Pill>{assignmentLabel(team) ?? "Team not set"}</Pill>
         {entry.isTeamCaptain ? <Pill tone="good">Team captain</Pill> : null}
         <Pill>{paymentMethodLabel(entry.paymentMethod)}</Pill>
       </div>
@@ -68,7 +67,7 @@ export default async function ConfirmPage({
           </form>
         </div>
       )}
-      <Link href="/" className="text-sm font-semibold text-glacier">
+      <Link href="/skates" className="text-sm font-semibold text-glacier">
         Browse other open spots
       </Link>
     </main>

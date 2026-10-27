@@ -4,7 +4,8 @@ import { appUrl } from "@/lib/env";
 import type { Outbound } from "@/lib/notify";
 import type { Repo } from "@/lib/repo-types";
 import { invitePaymentLines, paymentMethodLabel, resolvePaymentInstructions } from "@/shared/payments";
-import { teamLabel } from "@/shared/roster";
+import { assignmentLabel } from "@/shared/roster";
+import type { SkateTeam } from "@/shared/types";
 import { renderSkateInvite, renderStatusEmail, renderWeeklyReminder, type WeeklyEmail } from "@/shared/templates";
 import { formatUsd } from "@/shared/format";
 import { formatWhen, formatWhenShort } from "@/shared/time";
@@ -44,6 +45,7 @@ export async function inviteMessage(input: {
   rink: Rink;
   profileInstructions?: string | null;
   contactId?: string | null;
+  teams: SkateTeam[];
 }): Promise<Outbound> {
   const { confirmUrl, unsubscribeUrl } = await urls(input.roster.confirmToken, input.unsubscribeToken);
   const instructions = resolvePaymentInstructions(input.skate.paymentInstructions, input.profileInstructions);
@@ -54,8 +56,7 @@ export async function inviteMessage(input: {
     whenShort: formatWhenShort(input.skate.startsAt),
     rinkName: input.rink.name,
     rinkAddress: rinkLine(input.rink),
-    teamLabel: teamLabel(input.roster.team),
-    jerseyColor: input.roster.jerseyColor,
+    teamLabel: assignmentLabel(input.teams.find((team) => team.id === input.roster.teamId)),
     isTeamCaptain: input.roster.isTeamCaptain,
     paymentLines: invitePaymentLines(input.roster.paymentMethod, instructions),
     confirmUrl: confirmUrl ?? "",
@@ -85,10 +86,10 @@ export async function teamUpdateMessage(input: {
   rink: Rink;
   profileInstructions?: string | null;
   detail?: string;
+  teams: SkateTeam[];
 }): Promise<Outbound> {
   const { confirmUrl, unsubscribeUrl } = await urls(input.roster.confirmToken, input.unsubscribeToken);
-  const team = teamLabel(input.roster.team) ?? "not assigned";
-  const jersey = input.roster.jerseyColor ?? "not assigned";
+  const team = assignmentLabel(input.teams.find((row) => row.id === input.roster.teamId)) ?? "not assigned";
   const captain = input.roster.isTeamCaptain ? " You're the team captain." : "";
   const instructions = resolvePaymentInstructions(input.skate.paymentInstructions, input.profileInstructions);
   const pay =
@@ -104,7 +105,7 @@ export async function teamUpdateMessage(input: {
       whenLabel: formatWhen(input.skate.startsAt),
       rinkName: input.rink.name,
       rinkAddress: rinkLine(input.rink),
-      detail: input.detail ?? `Your assignment changed. Team: ${team}. Jersey: ${jersey}.${captain}${pay}`,
+      detail: input.detail ?? `Your assignment changed. Team: ${team}.${captain}${pay}`,
       actionLabel: "Open your confirm link",
       actionUrl: confirmUrl,
       unsubscribeUrl,

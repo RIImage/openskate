@@ -160,9 +160,9 @@ Restart `npm run dev` after saving `.env.local`.
 
 Messages:
 
-- Skate invite: date and time (Eastern), rink name and address, team, jersey, personal confirm link.
+- Skate invite: date and time (Eastern), rink name and address, team (name and jersey color together), personal confirm link.
 - Marketplace request, approval, decline.
-- Team or jersey change.
+- Team change.
 - Payment receipt.
 - Weekly reminder to a group's regulars. Each group has an on/off switch. Each contact has a Regular flag. Vercel Cron calls `GET /api/cron/weekly-reminders` Mondays at 13:00 UTC. Captains can also send it from People.
 

@@ -14,7 +14,8 @@ export default async function InvitePreviewPage({ params }: { params: Promise<{ 
   const rink = await repo.getRink(skate.rinkId);
   if (!rink) notFound();
   const roster = await repo.listRoster(id);
-  const player = roster.find((row) => row.team && row.email) ?? roster.find((row) => row.email) ?? roster[0];
+  const teams = await repo.listTeams(id);
+  const player = roster.find((row) => row.teamId && row.email) ?? roster.find((row) => row.email) ?? roster[0];
   if (!player) {
     return (
       <>
@@ -33,6 +34,7 @@ export default async function InvitePreviewPage({ params }: { params: Promise<{ 
     roster: player,
     skate,
     rink,
+    teams,
     profileInstructions: profile.paymentInstructions,
   });
 

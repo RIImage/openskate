@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { addContactToRoster, addManualRoster, saveSkatePaymentInstructions, sendInvites, setRosterPayment, setRosterStatus, setSkatePublic, setSkateStatus } from "@/app/actions";
+import { addContactToRoster, addManualRoster, addSkateTeam, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, setRosterPayment, setRosterStatus, setSkatePublic, setSkateStatus } from "@/app/actions";
 import { AssignmentForm } from "@/components/assignment-form";
 import { Notice } from "@/components/brand";
 import { RosterLive, SubmitButton } from "@/components/bits";
@@ -11,8 +11,7 @@ import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { formatUsd } from "@/shared/format";
 import { paymentMethodLabel, paymentSummary } from "@/shared/payments";
-import { JERSEY_COLORS, spotsRemaining, teamLabel } from "@/shared/roster";
-import type { TeamSide } from "@/shared/types";
+import { assignmentLabel, spotsRemaining } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
 import type { RosterStatus } from "@/shared/types";
 
@@ -35,6 +34,7 @@ export default async function RosterPage({
   const rink = await repo.getRink(skate.rinkId);
   if (!rink) notFound();
   const roster = await repo.listRoster(id);
+  const teams = await repo.listTeams(id);
   const contacts = await repo.listContacts(profile.id);
   const taken = new Set(roster.map((row) => row.contactId).filter(Boolean));
   const available = contacts.filter((contact) => !taken.has(contact.id));
@@ -82,7 +82,7 @@ export default async function RosterPage({
         </SubmitButton>
       </form>
       <p className="text-xs text-slate-500">
-        Each player gets the time, rink address, team, jersey color, and a personal link to tap In or Out. Out players are skipped. Opted-out emails are skipped.
+        Each player gets the time, rink address, their team, and a personal link to tap In or Out. Out players are skipped. Opted-out emails are skipped.
       </p>
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <h2 className="font-semibold">Payments</h2>
@@ -98,26 +98,42 @@ export default async function RosterPage({
           </SubmitButton>
         </form>
       </section>
-      <datalist id="jersey-colors">
-        {JERSEY_COLORS.map((color) => (
-          <option key={color} value={color} />
-        ))}
-      </datalist>
-      <div className="grid gap-2 sm:grid-cols-2">
-        {(["light", "dark"] as TeamSide[]).map((side) => {
-          const players = roster.filter((row) => row.team === side);
-          const captain = players.find((row) => row.isTeamCaptain);
-          return (
-            <div key={side} className="rounded-2xl bg-white px-4 py-3 ring-1 ring-line">
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{teamLabel(side)}</p>
-              <p className="font-semibold">{captain ? `${captain.fullName} · captain` : "No team captain"}</p>
-              <p className="text-xs text-slate-500">
-                {players.length} on this side. Jersey color is separate from the side.
-              </p>
-            </div>
-          );
-        })}
-      </div>
+      <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
+        <h2 className="font-semibold">Teams</h2>
+        <p className="mt-1 text-sm text-slate-600">Each team is a name and a jersey color. Players pick one of these.</p>
+        {teams.length === 0 ? <p className="mt-3 text-sm text-slate-500">No teams yet. Add White and Dark, or whatever this skate wears.</p> : null}
+        <ul className="mt-3 grid gap-2">
+          {teams.map((team) => {
+            const players = roster.filter((row) => row.teamId === team.id);
+            const captain = players.find((row) => row.isTeamCaptain);
+            return (
+              <li key={team.id} className="flex items-start justify-between gap-3 rounded-2xl bg-ice px-3 py-3">
+                <div>
+                  <p className="font-semibold">{assignmentLabel(team)}</p>
+                  <p className="text-xs text-slate-600">
+                    {captain ? `${captain.fullName} · captain` : "No team captain"} · {players.length} player{players.length === 1 ? "" : "s"}
+                  </p>
+                </div>
+                <form action={removeSkateTeam}>
+                  <input type="hidden" name="skateId" value={skate.id} />
+                  <input type="hidden" name="teamId" value={team.id} />
+                  <SubmitButton size="sm" variant="ghost" pendingLabel="…">
+                    Remove
+                  </SubmitButton>
+                </form>
+              </li>
+            );
+          })}
+        </ul>
+        <form action={addSkateTeam} className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+          <input type="hidden" name="skateId" value={skate.id} />
+          <Input name="name" placeholder="Team name" aria-label="Team name" required maxLength={40} />
+          <Input name="jerseyColor" placeholder="Jersey color" aria-label="Jersey color" required maxLength={40} />
+          <SubmitButton size="sm" variant="outline" pendingLabel="Adding…">
+            Add team
+          </SubmitButton>
+        </form>
+      </section>
       <ul className="grid gap-3">
         {roster.map((row) => (
           <li key={row.id} className="rounded-3xl bg-white p-4 ring-1 ring-line">
@@ -173,9 +189,9 @@ export default async function RosterPage({
               skateId={skate.id}
               rosterId={row.id}
               fullName={row.fullName}
-              team={row.team}
-              jerseyColor={row.jerseyColor}
+              teamId={row.teamId}
               isTeamCaptain={row.isTeamCaptain}
+              teams={teams}
             />
           </li>
         ))}

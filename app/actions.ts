@@ -14,7 +14,7 @@ import { summarizeDeliveries } from "@/shared/notify-rules";
 import { invitePaymentLines, parsePaymentMethod, paymentChoiceDetail, resolvePaymentInstructions } from "@/shared/payments";
 import { dollarsToCents } from "@/shared/format";
 import { addMinutes, parseNyLocal } from "@/shared/time";
-import { SKILL_LEVELS, type RosterStatus, type SkillLevel, type TeamSide } from "@/shared/types";
+import { SKILL_LEVELS, type RosterStatus, type SkillLevel } from "@/shared/types";
 
 export type ActionState = { error?: string } | null;
 
@@ -172,6 +172,28 @@ export async function createSkateAction(_state: ActionState, formData: FormData)
   }
 }
 
+export async function addSkateTeam(formData: FormData) {
+  const { repo, profile } = await captain();
+  const skateId = String(formData.get("skateId") ?? "");
+  try {
+    await repo.addSkateTeam(skateId, profile.id, String(formData.get("name") ?? ""), String(formData.get("jerseyColor") ?? ""));
+  } catch (error) {
+    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(message(error))}`);
+  }
+  revalidatePath(`/app/skates/${skateId}`);
+}
+
+export async function removeSkateTeam(formData: FormData) {
+  const { repo, profile } = await captain();
+  const skateId = String(formData.get("skateId") ?? "");
+  try {
+    await repo.removeSkateTeam(skateId, profile.id, String(formData.get("teamId") ?? ""));
+  } catch (error) {
+    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(message(error))}`);
+  }
+  revalidatePath(`/app/skates/${skateId}`);
+}
+
 export async function setSkatePublic(formData: FormData) {
   const { repo, profile } = await captain();
   const id = String(formData.get("skateId") ?? "");
@@ -229,30 +251,31 @@ export async function saveAssignment(formData: FormData) {
   const { repo, profile } = await captain();
   const rosterId = String(formData.get("rosterId") ?? "");
   const skateId = String(formData.get("skateId") ?? "");
-  const teamRaw = String(formData.get("team") ?? "");
-  const team: TeamSide | null = teamRaw === "light" || teamRaw === "dark" ? teamRaw : null;
-  const jersey = String(formData.get("jersey") ?? "").trim() || null;
+  const teamId = String(formData.get("teamId") ?? "") || null;
   const wantsCaptain = formData.get("teamCaptain") === "on";
-  if (wantsCaptain && !team) {
-    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent("Pick Light or Dark before naming a team captain.")}`);
+  if (wantsCaptain && !teamId) {
+    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent("Pick a team before naming a team captain.")}`);
   }
-  const { entry, changed, displaced } = await repo.setRosterAssignment(rosterId, profile.id, team, jersey, wantsCaptain);
+  const { entry, changed, displaced } = await repo.setRosterAssignment(rosterId, profile.id, teamId, wantsCaptain);
   const skate = await repo.getSkate(entry.skateId);
   const rink = skate ? await repo.getRink(skate.rinkId) : null;
+  const teams = skate ? await repo.listTeams(skate.id) : [];
   if (skate && rink && changed) {
     const target = await rosterTarget(repo, entry);
-    await notify(await teamUpdateMessage({ ...target, roster: entry, skate, rink, profileInstructions: profile.paymentInstructions }));
+    await notify(await teamUpdateMessage({ ...target, roster: entry, skate, rink, teams, profileInstructions: profile.paymentInstructions }));
   }
   if (skate && rink && displaced) {
     const target = await rosterTarget(repo, displaced);
+    const teamName = teams.find((team) => team.id === displaced.teamId)?.name ?? "that";
     await notify(
       await teamUpdateMessage({
         ...target,
         roster: displaced,
         skate,
         rink,
+        teams,
         profileInstructions: profile.paymentInstructions,
-        detail: `You're no longer the ${displaced.team === "dark" ? "Dark" : "Light"} team captain.`,
+        detail: `You're no longer the ${teamName} team captain.`,
       }),
     );
   }
@@ -267,11 +290,12 @@ export async function sendInvites(formData: FormData) {
   const rink = await repo.getRink(skate.rinkId);
   if (!rink) redirect("/app");
   const roster = await repo.listRoster(skateId);
+  const teams = await repo.listTeams(skateId);
   const messages = [];
   for (const row of roster) {
     if (row.status === "out") continue;
     const target = await rosterTarget(repo, row);
-    messages.push(await inviteMessage({ ...target, roster: row, skate, rink, profileInstructions: profile.paymentInstructions }));
+    messages.push(await inviteMessage({ ...target, roster: row, skate, rink, teams, profileInstructions: profile.paymentInstructions }));
   }
   const logs = await notifyAll(messages);
   redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(summarizeDeliveries(logs))}`);
@@ -339,7 +363,7 @@ export async function decideJoin(formData: FormData) {
   const status = String(formData.get("status") ?? "");
   if (status !== "approved" && status !== "declined") return;
   try {
-    const result = await repo.setJoinStatus(id, profile.id, status);
+    const result = await repo.setJoinStatus(id, profile.id, status, String(formData.get("teamId") ?? "") || null);
     const skate = await repo.getSkate(result.request.skateId);
     const rink = skate ? await repo.getRink(skate.rinkId) : null;
     const guest = await repo.getGuest(result.request.guestSkaterId);
@@ -377,6 +401,7 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
   const skateId = String(formData.get("skateId") ?? "");
   const paymentMethod = parsePaymentMethod(formData.get("paymentMethod"));
   if (!paymentMethod) return { error: "Choose cash or app." };
+  const teamId = String(formData.get("teamId") ?? "") || null;
   try {
     const { request, created } = await repo.createJoinRequest({
       skateId,
@@ -384,6 +409,7 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
       email: String(formData.get("email") ?? ""),
       phone: String(formData.get("phone") ?? ""),
       paymentMethod,
+      teamId,
     });
     if (created) {
       const skate = await repo.getSkate(skateId);

@@ -84,6 +84,15 @@ export type Skate = {
   createdAt: string;
 };
 
+/** A team the captain configured for one skate. The name and jersey color travel together. */
+export type SkateTeam = {
+  id: string;
+  skateId: string;
+  name: string;
+  jerseyColor: string;
+  sortOrder: number;
+};
+
 export type RosterEntry = {
   id: string;
   skateId: string;
@@ -93,7 +102,11 @@ export type RosterEntry = {
   email: string | null;
   phone: string | null;
   status: RosterStatus;
+  /** Configured team for this skate. Null until the captain or skater picks one. */
+  teamId: string | null;
+  /** Legacy light/dark side, kept in sync when the team name maps to one. */
   team: TeamSide | null;
+  /** Legacy color column, kept in sync with the chosen team's jersey color. */
   jerseyColor: string | null;
   isTeamCaptain: boolean;
   paymentMethod: PaymentMethod | null;
@@ -123,6 +136,7 @@ export type JoinRequest = {
   email: string;
   phone: string | null;
   paymentMethod: PaymentMethod | null;
+  teamId: string | null;
   status: JoinStatus;
   viewToken: string;
   createdAt: string;

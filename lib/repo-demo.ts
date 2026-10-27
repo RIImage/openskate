@@ -7,7 +7,7 @@ import { clearDemoSession, readDemoSession, setDemoSession } from "@/lib/session
 import { haversineMiles, matchesSkill, type LatLng } from "@/shared/geo";
 import { isEmail, isValidSlug, toE164 } from "@/shared/phone";
 import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
-import { applyPaymentPaid, assignmentChanged, normalizeAssignment, spotsRemaining } from "@/shared/roster";
+import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, spotsRemaining } from "@/shared/roster";
 import { isWithinNextDays } from "@/shared/time";
 import type {
   ConnectAccount,
@@ -22,6 +22,7 @@ import type {
   RosterEntry,
   Skate,
   SkateCard,
+  SkateTeam,
 } from "@/shared/types";
 import {
   RepoError,
@@ -96,6 +97,21 @@ function withRink(db: DemoDb, skate: Skate): SkateWithRink {
   };
 }
 
+function teamById(db: DemoDb, skateId: string, teamId: string | null): SkateTeam | null {
+  if (!teamId) return null;
+  const team = db.teams.find((row) => row.id === teamId && row.skateId === skateId);
+  if (!team) throw new RepoError("Pick a team from this skate.");
+  return team;
+}
+
+function applyTeam(row: RosterEntry, team: SkateTeam | null, isTeamCaptain: boolean) {
+  const next = assignmentFromTeam(team, isTeamCaptain);
+  row.teamId = next.teamId;
+  row.team = next.team;
+  row.jerseyColor = next.jerseyColor;
+  row.isTeamCaptain = next.isTeamCaptain;
+}
+
 function rosterFromContact(skateId: string, contact: Contact): RosterEntry {
   const stamp = nowIso();
   return {
@@ -107,6 +123,7 @@ function rosterFromContact(skateId: string, contact: Contact): RosterEntry {
     email: contact.email,
     phone: contact.phone,
     status: "pending",
+    teamId: null,
     team: null,
     jerseyColor: null,
     isTeamCaptain: false,
@@ -421,6 +438,15 @@ export const demoRepo: Repo = {
         createdAt: nowIso(),
       };
       db.skates.push(skate);
+      DEFAULT_SKATE_TEAMS.forEach((team, index) => {
+        db.teams.push({
+          id: newId(),
+          skateId: skate.id,
+          name: team.name,
+          jerseyColor: team.jerseyColor,
+          sortOrder: index,
+        });
+      });
       if (input.addRegulars && input.groupId) {
         const regulars = db.contacts.filter(
           (row) => row.groupId === input.groupId && row.captainId === input.captainId && row.isRegular,
@@ -447,6 +473,51 @@ export const demoRepo: Repo = {
     return loadDb()
       .roster.filter((row) => row.skateId === skateId)
       .sort((a, b) => a.fullName.localeCompare(b.fullName));
+  },
+
+  async listTeams(skateId) {
+    return loadDb()
+      .teams.filter((row) => row.skateId === skateId)
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+  },
+
+  async addSkateTeam(skateId, captainId, name, jerseyColor) {
+    const trimmedName = name.trim();
+    const trimmedColor = jerseyColor.trim();
+    if (trimmedName.length < 1 || trimmedName.length > 40) throw new RepoError("Team name should be 1–40 characters.");
+    if (trimmedColor.length < 1 || trimmedColor.length > 40) throw new RepoError("Jersey color should be 1–40 characters.");
+    return updateDb((db) => {
+      requireOwnSkate(db, skateId, captainId);
+      if (db.teams.some((row) => row.skateId === skateId && row.name.toLowerCase() === trimmedName.toLowerCase())) {
+        throw new RepoError("That team is already on this skate.");
+      }
+      const team: SkateTeam = {
+        id: newId(),
+        skateId,
+        name: trimmedName,
+        jerseyColor: trimmedColor,
+        sortOrder: db.teams.filter((row) => row.skateId === skateId).length,
+      };
+      db.teams.push(team);
+      return team;
+    });
+  },
+
+  async removeSkateTeam(skateId, captainId, teamId) {
+    updateDb((db) => {
+      requireOwnSkate(db, skateId, captainId);
+      const team = db.teams.find((row) => row.id === teamId && row.skateId === skateId);
+      if (!team) throw new RepoError("That team is not on this skate.");
+      db.teams = db.teams.filter((row) => row.id !== teamId);
+      for (const row of db.roster) {
+        if (row.teamId !== teamId) continue;
+        applyTeam(row, null, false);
+        row.updatedAt = nowIso();
+      }
+      for (const request of db.joinRequests) {
+        if (request.teamId === teamId) request.teamId = null;
+      }
+    });
   },
 
   async addContactToRoster(skateId, captainId, contactId) {
@@ -485,6 +556,7 @@ export const demoRepo: Repo = {
         email,
         phone,
         status: "pending",
+        teamId: null,
         team: null,
         jerseyColor: null,
         isTeamCaptain: false,
@@ -556,25 +628,24 @@ export const demoRepo: Repo = {
     });
   },
 
-  async setRosterAssignment(id, captainId, team, jerseyColor, isTeamCaptain) {
+  async setRosterAssignment(id, captainId, teamId, isTeamCaptain) {
     return updateDb((db) => {
       const row = db.roster.find((entry) => entry.id === id);
       if (!row) throw new RepoError("That player is not on the roster.");
       requireOwnSkate(db, row.skateId, captainId);
-      const next = normalizeAssignment({ team, jerseyColor, isTeamCaptain });
+      const team = teamById(db, row.skateId, teamId);
+      const next = assignmentFromTeam(team, Boolean(team) && isTeamCaptain);
       const changed = assignmentChanged(row, next);
       let displaced: RosterEntry | null = null;
-      if (next.isTeamCaptain && next.team) {
+      if (next.isTeamCaptain && next.teamId) {
         for (const other of db.roster) {
-          if (other.id === row.id || other.skateId !== row.skateId || other.team !== next.team || !other.isTeamCaptain) continue;
+          if (other.id === row.id || other.skateId !== row.skateId || other.teamId !== next.teamId || !other.isTeamCaptain) continue;
           other.isTeamCaptain = false;
           other.updatedAt = nowIso();
           displaced = other;
         }
       }
-      row.team = next.team;
-      row.jerseyColor = next.jerseyColor;
-      row.isTeamCaptain = next.isTeamCaptain;
+      applyTeam(row, team, next.isTeamCaptain);
       row.updatedAt = nowIso();
       return { entry: row, changed, displaced };
     });
@@ -588,12 +659,14 @@ export const demoRepo: Repo = {
     const rink = skate ? db.rinks.find((row) => row.id === skate.rinkId) : undefined;
     const captain = skate ? db.profiles.find((row) => row.id === skate.captainId) : undefined;
     if (!skate || !rink || !captain) return null;
+    const team = entry.teamId ? (db.teams.find((row) => row.id === entry.teamId) ?? null) : null;
     return {
       entry,
       skate,
       rink,
       captainName: captain.fullName,
       paymentInstructions: resolvePaymentInstructions(skate.paymentInstructions, captain.paymentInstructions),
+      team,
     };
   },
 
@@ -617,8 +690,15 @@ export const demoRepo: Repo = {
       }
       if (new Date(skate.startsAt).getTime() <= Date.now()) throw new RepoError("That skate already started.");
       const existing = db.joinRequests.find((row) => row.skateId === skate.id && row.email === email);
+      const teams = db.teams.filter((row) => row.skateId === skate.id);
+      const teamId = input.teamId;
+      if (teams.length && !teamId) throw new RepoError("Pick a team.");
+      if (teamId && !teams.some((row) => row.id === teamId)) throw new RepoError("Pick a team from this skate.");
       if (existing) {
-        if (existing.status === "pending") existing.paymentMethod = paymentMethod;
+        if (existing.status === "pending") {
+          existing.paymentMethod = paymentMethod;
+          existing.teamId = teamId;
+        }
         return { request: existing, created: false };
       }
       const roster = db.roster.filter((row) => row.skateId === skate.id);
@@ -647,6 +727,7 @@ export const demoRepo: Repo = {
         email,
         phone,
         paymentMethod,
+        teamId,
         status: "pending",
         viewToken: newToken(),
         createdAt: nowIso(),
@@ -689,10 +770,11 @@ export const demoRepo: Repo = {
       payment,
       captainName: captain.fullName,
       paymentInstructions: resolvePaymentInstructions(skate.paymentInstructions, captain.paymentInstructions),
+      team: (request.teamId ? db.teams.find((row) => row.id === request.teamId) : null) ?? (roster?.teamId ? db.teams.find((row) => row.id === roster.teamId) : null) ?? null,
     };
   },
 
-  async setJoinStatus(id, captainId, status) {
+  async setJoinStatus(id, captainId, status, teamId) {
     return updateDb((db) => {
       const request = db.joinRequests.find((row) => row.id === id);
       if (!request) throw new RepoError("That request is gone.");
@@ -703,9 +785,13 @@ export const demoRepo: Repo = {
       }
       const existing =
         db.roster.find((row) => row.skateId === skate.id && row.guestSkaterId === request.guestSkaterId) ?? null;
+      const chosenId = teamId || request.teamId;
+      const team = teamById(db, skate.id, chosenId);
       if (existing) {
         request.status = "approved";
+        request.teamId = team?.id ?? null;
         if (!existing.paymentMethod && request.paymentMethod) existing.paymentMethod = request.paymentMethod;
+        if (team) applyTeam(existing, team, existing.isTeamCaptain && existing.teamId === team.id);
         return { request, roster: existing };
       }
       const taken = db.roster.filter((row) => row.skateId === skate.id);
@@ -721,6 +807,7 @@ export const demoRepo: Repo = {
         email: request.email,
         phone: request.phone,
         status: "pending",
+        teamId: null,
         team: null,
         jerseyColor: null,
         isTeamCaptain: false,
@@ -732,8 +819,10 @@ export const demoRepo: Repo = {
         createdAt: stamp,
         updatedAt: stamp,
       };
+      applyTeam(roster, team, false);
       db.roster.push(roster);
       request.status = "approved";
+      request.teamId = team?.id ?? null;
       return { request, roster };
     });
   },

@@ -43,6 +43,32 @@ export function SubmitButton({
   );
 }
 
+export function ShareLink({ url, title }: { url: string; title: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      onClick={async () => {
+        if (typeof navigator.share === "function") {
+          try {
+            await navigator.share({ title, url });
+            return;
+          } catch (error) {
+            if (error instanceof DOMException && error.name === "AbortError") return;
+          }
+        }
+        await navigator.clipboard.writeText(url);
+        setDone(true);
+        setTimeout(() => setDone(false), 1500);
+      }}
+    >
+      {done ? "Copied" : "Share"}
+    </Button>
+  );
+}
+
 export function CopyButton({ value, label = "Copy link" }: { value: string; label?: string }) {
   const [done, setDone] = useState(false);
   return (

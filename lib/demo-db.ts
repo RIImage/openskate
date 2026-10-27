@@ -15,6 +15,7 @@ import {
   sampleRinks,
   sampleRoster,
   sampleSkates,
+  sampleTeams,
 } from "@/shared/sample";
 import type {
   ConnectAccount,
@@ -28,9 +29,10 @@ import type {
   Rink,
   RosterEntry,
   Skate,
+  SkateTeam,
 } from "@/shared/types";
 
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
 
 export type Credential = { userId: string; passwordHash: string };
 
@@ -42,6 +44,7 @@ export type DemoDb = {
   groups: Group[];
   contacts: Contact[];
   skates: Skate[];
+  teams: SkateTeam[];
   roster: RosterEntry[];
   guests: GuestSkater[];
   joinRequests: JoinRequest[];
@@ -66,6 +69,7 @@ export function createSeed(now = new Date()): DemoDb {
     groups: sampleGroups(),
     contacts: sampleContacts(),
     skates: sampleSkates(now),
+    teams: sampleTeams(),
     roster: sampleRoster(now),
     guests: sampleGuests(),
     joinRequests: sampleJoins(),
