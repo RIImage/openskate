@@ -1,0 +1,186 @@
+import { redirect } from "next/navigation";
+import { createCaptainAction, loginAdmin, logout, resetCaptainPassword, setCaptainActive } from "@/app/actions";
+import { Notice } from "@/components/brand";
+import { ClearFlash, CopyButton, StateForm, SubmitButton } from "@/components/bits";
+import { Mark } from "@/components/brand";
+import { Input, Label } from "@/components/ui/input";
+import { captainLink, isDemoMode } from "@/lib/env";
+import { getRepo } from "@/lib/repo";
+import { readFlash } from "@/lib/session";
+import { one } from "@/lib/query";
+import { DEMO_ADMIN } from "@/shared/sample";
+
+export default async function AdminPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const notice = one((await searchParams).notice);
+  const repo = await getRepo();
+  const profile = await repo.currentProfile();
+  const flash = await readFlash();
+
+  if (!profile || profile.role !== "admin") {
+    if (profile) redirect("/app");
+    return (
+      <main className="ice-sheet grid min-h-screen place-items-center px-4 py-10">
+        <div className="w-full max-w-md rounded-3xl bg-white p-6">
+          <div className="flex items-center gap-3">
+            <Mark />
+            <div>
+              <p className="font-display text-3xl uppercase leading-none">Open Skate</p>
+              <p className="text-sm text-slate-500">Admin</p>
+            </div>
+          </div>
+          <h1 className="mt-6 text-2xl font-semibold">Sign in</h1>
+          <p className="mt-1 text-sm text-slate-600">Joseph&apos;s admin account. There is no registration page.</p>
+          <StateForm action={loginAdmin} className="mt-5 grid gap-3">
+            <div className="grid gap-1">
+              <Label htmlFor="identifier">Email</Label>
+              <Input id="identifier" name="identifier" type="email" autoComplete="username" required />
+            </div>
+            <div className="grid gap-1">
+              <Label htmlFor="password">Password</Label>
+              <Input id="password" name="password" type="password" autoComplete="current-password" required />
+            </div>
+            <SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton>
+          </StateForm>
+          {isDemoMode() ? (
+            <p className="mt-4 rounded-2xl bg-ice px-3 py-2 text-xs text-slate-700">
+              Local demo: {DEMO_ADMIN.email} / {DEMO_ADMIN.password}
+            </p>
+          ) : null}
+        </div>
+      </main>
+    );
+  }
+
+  const captains = await repo.listCaptains();
+  const log = await repo.listNotifications({ limit: 12 });
+  const resendOn = Boolean(process.env.RESEND_API_KEY);
+
+  return (
+    <main className="mx-auto grid max-w-3xl gap-5 px-4 py-6">
+      <div className="flex items-center justify-between">
+        <h1 className="font-display text-5xl uppercase leading-none">Captains</h1>
+        <form action={logout}>
+          <SubmitButton variant="outline" size="sm" pendingLabel="…">
+            Sign out
+          </SubmitButton>
+        </form>
+      </div>
+      <Notice text={notice} />
+      {flash?.kind === "captain_created" ? (
+        <section className="rounded-3xl bg-ice p-4">
+          <ClearFlash />
+          <h2 className="font-semibold">Captain created — copy this once</h2>
+          <p className="mt-1 text-sm">
+            {flash.name} · {flash.email}
+          </p>
+          <p className="mt-2 text-sm">
+            Password: <span className="font-mono">{flash.password}</span>
+          </p>
+          <p className="mt-1 break-all text-sm">{flash.link}</p>
+          <div className="mt-3">
+            <CopyButton value={`${flash.link}\nEmail: ${flash.email}\nPassword: ${flash.password}`} label="Copy link and password" />
+          </div>
+        </section>
+      ) : null}
+      {flash?.kind === "password_reset" ? (
+        <section className="rounded-3xl bg-ice p-4">
+          <ClearFlash />
+          <h2 className="font-semibold">New password for {flash.name}</h2>
+          <p className="mt-1 font-mono text-sm">{flash.password}</p>
+          <CopyButton value={flash.password} label="Copy password" />
+        </section>
+      ) : null}
+      <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
+        <h2 className="text-lg font-semibold">Create a captain</h2>
+        <p className="mt-1 text-sm text-slate-600">You set the password. They sign in only from the link you copy. No public sign-up.</p>
+        <StateForm action={createCaptainAction} className="mt-4 grid gap-3">
+          <div className="grid gap-1">
+            <Label htmlFor="fullName">Name</Label>
+            <Input id="fullName" name="fullName" required />
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="email">Email</Label>
+            <Input id="email" name="email" type="email" required />
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="username">Username / slug</Label>
+            <Input id="username" name="username" placeholder="ricci" required />
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="new-password">Password</Label>
+            <Input id="new-password" name="password" type="text" minLength={8} autoComplete="new-password" required />
+          </div>
+          <SubmitButton pendingLabel="Creating…">Create captain</SubmitButton>
+        </StateForm>
+      </section>
+      <ul className="grid gap-3">
+        {captains.map((captain) => {
+          const link = captain.username && captain.inviteToken ? captainLink(captain.username, captain.inviteToken) : "";
+          return (
+            <li key={captain.id} className="rounded-3xl bg-white p-4 ring-1 ring-line">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-semibold">{captain.fullName}</h2>
+                  <p className="text-sm text-slate-600">
+                    {captain.email} · /c/{captain.username}
+                  </p>
+                  <p className="text-xs text-slate-500">{captain.active ? "Active" : "Paused"}</p>
+                </div>
+                {link ? <CopyButton value={link} /> : null}
+              </div>
+              <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
+                <form action={resetCaptainPassword} className="flex gap-2">
+                  <input type="hidden" name="id" value={captain.id} />
+                  <Input name="password" type="text" placeholder="New password" minLength={8} aria-label={`New password for ${captain.fullName}`} required />
+                  <SubmitButton size="sm" variant="outline" pendingLabel="…">
+                    Reset
+                  </SubmitButton>
+                </form>
+                <form action={setCaptainActive}>
+                  <input type="hidden" name="id" value={captain.id} />
+                  <input type="hidden" name="active" value={captain.active ? "false" : "true"} />
+                  <SubmitButton size="sm" variant="outline" pendingLabel="…">
+                    {captain.active ? "Deactivate" : "Reactivate"}
+                  </SubmitButton>
+                </form>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
+        <h2 className="font-semibold">Recent email</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          {resendOn
+            ? "Resend is configured. Sent mail is logged here with the provider id."
+            : "RESEND_API_KEY is not set, so messages are logged as mock sends and not delivered."}
+        </p>
+        {log.length === 0 ? <p className="mt-3 text-sm text-slate-500">Nothing sent yet.</p> : null}
+        <ul className="mt-3 grid gap-2">
+          {log.map((row) => (
+            <li key={row.id} className="text-sm">
+              <span className="font-semibold">{row.status}</span> · {row.template} · {row.recipient}
+              {row.providerId ? <span className="text-slate-500"> · {row.providerId}</span> : null}
+              {row.error ? <span className="text-red-700"> · {row.error}</span> : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <details className="rounded-3xl bg-white p-4 text-sm ring-1 ring-line">
+        <summary className="cursor-pointer font-semibold">Create captains in the Supabase dashboard</summary>
+        <ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-700">
+          <li>Authentication → Users → Add user. Set email, password, and auto-confirm. Copy the user UUID.</li>
+          <li>
+            SQL editor: insert a profiles row with role captain, the username slug, an invite_token, and an unsubscribe_token. The share link is /c/slug?t=invite_token.
+          </li>
+          <li>Turn off “Allow new users to sign up” so the public cannot register.</li>
+          <li>Or run npm run bootstrap:admin, then create captains on this page. The service role key stays on the server.</li>
+        </ol>
+      </details>
+    </main>
+  );
+}

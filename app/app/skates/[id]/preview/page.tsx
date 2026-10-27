@@ -1,0 +1,60 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { emailFrom } from "@/lib/env";
+import { inviteMessage, rosterTarget } from "@/lib/messages";
+import { getRepo } from "@/lib/repo";
+
+export default async function InvitePreviewPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const repo = await getRepo();
+  const profile = await repo.currentProfile();
+  if (!profile || profile.role !== "captain") redirect("/captains");
+  const skate = await repo.getSkate(id);
+  if (!skate || skate.captainId !== profile.id) notFound();
+  const rink = await repo.getRink(skate.rinkId);
+  if (!rink) notFound();
+  const roster = await repo.listRoster(id);
+  const player = roster.find((row) => row.team && row.email) ?? roster.find((row) => row.email) ?? roster[0];
+  if (!player) {
+    return (
+      <>
+        <h1 className="font-display text-4xl uppercase">Invite preview</h1>
+        <p className="text-sm text-slate-600">Add a player with an email before previewing the invite.</p>
+        <Link href={`/app/skates/${id}`} className="text-sm font-semibold text-glacier">
+          Back to roster
+        </Link>
+      </>
+    );
+  }
+  const target = await rosterTarget(repo, player);
+  const message = inviteMessage({ ...target, name: player.fullName, roster: player, skate, rink });
+
+  return (
+    <>
+      <div className="flex items-center justify-between">
+        <h1 className="font-display text-4xl uppercase leading-none">Invite email</h1>
+        <Link href={`/app/skates/${id}`} className="text-sm font-semibold text-glacier">
+          Roster
+        </Link>
+      </div>
+      <p className="text-sm text-slate-600">This is the message {player.fullName} receives. Same HTML goes out through Resend.</p>
+      <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-line">
+        <div className="grid gap-1 border-b border-line px-4 py-3 text-sm">
+          <p>
+            <span className="text-slate-500">From </span>
+            {emailFrom()}
+          </p>
+          <p>
+            <span className="text-slate-500">To </span>
+            {player.email ?? "no email on file"}
+          </p>
+          <p>
+            <span className="text-slate-500">Subject </span>
+            {message.subject}
+          </p>
+        </div>
+        <iframe title="Skate invite email preview" className="h-[680px] w-full bg-white" srcDoc={message.html} />
+      </div>
+    </>
+  );
+}

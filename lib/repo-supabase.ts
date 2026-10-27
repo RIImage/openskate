@@ -1,0 +1,1123 @@
+import "server-only";
+
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { newToken } from "@/lib/ids";
+import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase";
+import { matchesSkill } from "@/shared/geo";
+import { isEmail, isValidSlug, toE164 } from "@/shared/phone";
+import { spotsRemaining } from "@/shared/roster";
+import { isWithinNextDays } from "@/shared/time";
+import type {
+  ConnectAccount,
+  Contact,
+  Group,
+  GuestSkater,
+  JoinRequest,
+  NotificationLog,
+  Payment,
+  Profile,
+  Rink,
+  RosterEntry,
+  RosterStatus,
+  Skate,
+  SkateCard,
+  SkillLevel,
+  TeamSide,
+} from "@/shared/types";
+import {
+  RepoError,
+  type ConfirmBundle,
+  type JoinBundle,
+  type Repo,
+  type SkateWithRink,
+} from "@/lib/repo-types";
+
+type Row = Record<string, unknown>;
+
+function must<T>(data: T, error: { message: string } | null): T {
+  if (error) throw new RepoError(error.message);
+  return data;
+}
+
+function profileFrom(row: Row): Profile {
+  return {
+    id: String(row.id),
+    role: row.role as Profile["role"],
+    fullName: String(row.full_name),
+    email: String(row.email),
+    username: (row.username as string | null) ?? null,
+    inviteToken: (row.invite_token as string | null) ?? null,
+    active: Boolean(row.active),
+    phone: (row.phone as string | null) ?? null,
+    emailOptOut: Boolean(row.email_opt_out),
+    unsubscribeToken: String(row.unsubscribe_token),
+    createdAt: String(row.created_at),
+  };
+}
+
+function rinkFrom(row: Row): Rink {
+  return {
+    id: String(row.id),
+    name: String(row.name),
+    address: String(row.address),
+    city: String(row.city),
+    region: String(row.region),
+    lat: Number(row.lat),
+    lng: Number(row.lng),
+    createdBy: (row.created_by as string | null) ?? null,
+  };
+}
+
+function groupFrom(row: Row): Group {
+  return {
+    id: String(row.id),
+    captainId: String(row.captain_id),
+    name: String(row.name),
+    weeklyReminderEnabled: Boolean(row.weekly_reminder_enabled),
+    createdAt: String(row.created_at),
+  };
+}
+
+function contactFrom(row: Row): Contact {
+  return {
+    id: String(row.id),
+    captainId: String(row.captain_id),
+    groupId: (row.group_id as string | null) ?? null,
+    fullName: String(row.full_name),
+    email: (row.email as string | null) ?? null,
+    phone: (row.phone as string | null) ?? null,
+    isRegular: Boolean(row.is_regular),
+    emailOptOut: Boolean(row.email_opt_out),
+    unsubscribeToken: String(row.unsubscribe_token),
+    createdAt: String(row.created_at),
+  };
+}
+
+function skateFrom(row: Row): Skate {
+  return {
+    id: String(row.id),
+    captainId: String(row.captain_id),
+    groupId: (row.group_id as string | null) ?? null,
+    rinkId: String(row.rink_id),
+    title: String(row.title),
+    startsAt: String(row.starts_at),
+    endsAt: (row.ends_at as string | null) ?? null,
+    priceCents: Number(row.price_cents),
+    totalSpots: Number(row.total_spots),
+    skillLevel: row.skill_level as SkillLevel,
+    notes: (row.notes as string | null) ?? null,
+    openToPublic: Boolean(row.open_to_public),
+    status: row.status as Skate["status"],
+    createdAt: String(row.created_at),
+  };
+}
+
+function rosterFrom(row: Row): RosterEntry {
+  return {
+    id: String(row.id),
+    skateId: String(row.skate_id),
+    contactId: (row.contact_id as string | null) ?? null,
+    guestSkaterId: (row.guest_skater_id as string | null) ?? null,
+    fullName: String(row.full_name),
+    email: (row.email as string | null) ?? null,
+    phone: (row.phone as string | null) ?? null,
+    status: row.status as RosterStatus,
+    team: (row.team as TeamSide | null) ?? null,
+    jerseyColor: (row.jersey_color as string | null) ?? null,
+    paymentStatus: row.payment_status as RosterEntry["paymentStatus"],
+    confirmToken: String(row.confirm_token),
+    emailOptOut: Boolean(row.email_opt_out),
+    unsubscribeToken: String(row.unsubscribe_token),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+  };
+}
+
+function joinFrom(row: Row): JoinRequest {
+  return {
+    id: String(row.id),
+    skateId: String(row.skate_id),
+    guestSkaterId: String(row.guest_skater_id),
+    fullName: String(row.full_name),
+    email: String(row.email),
+    phone: (row.phone as string | null) ?? null,
+    status: row.status as JoinRequest["status"],
+    viewToken: String(row.view_token),
+    createdAt: String(row.created_at),
+  };
+}
+
+function guestFrom(row: Row): GuestSkater {
+  return {
+    id: String(row.id),
+    email: String(row.email),
+    fullName: String(row.full_name),
+    phone: (row.phone as string | null) ?? null,
+    emailOptOut: Boolean(row.email_opt_out),
+    unsubscribeToken: String(row.unsubscribe_token),
+    createdAt: String(row.created_at),
+  };
+}
+
+function paymentFrom(row: Row): Payment {
+  return {
+    id: String(row.id),
+    skateId: String(row.skate_id),
+    rosterId: (row.roster_id as string | null) ?? null,
+    joinRequestId: (row.join_request_id as string | null) ?? null,
+    guestSkaterId: (row.guest_skater_id as string | null) ?? null,
+    stripeCheckoutSessionId: (row.stripe_checkout_session_id as string | null) ?? null,
+    stripePaymentIntentId: (row.stripe_payment_intent_id as string | null) ?? null,
+    amountCents: Number(row.amount_cents),
+    applicationFeeCents: Number(row.application_fee_cents),
+    currency: String(row.currency),
+    status: row.status as Payment["status"],
+    captainStripeAccountId: (row.captain_stripe_account_id as string | null) ?? null,
+    createdAt: String(row.created_at),
+  };
+}
+
+function connectFrom(row: Row): ConnectAccount {
+  return {
+    id: String(row.id),
+    captainId: String(row.captain_id),
+    stripeAccountId: String(row.stripe_account_id),
+    chargesEnabled: Boolean(row.charges_enabled),
+    payoutsEnabled: Boolean(row.payouts_enabled),
+    detailsSubmitted: Boolean(row.details_submitted),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+  };
+}
+
+function noteFrom(row: Row): NotificationLog {
+  return {
+    id: String(row.id),
+    channel: row.channel as NotificationLog["channel"],
+    template: String(row.template),
+    recipient: String(row.recipient),
+    status: row.status as NotificationLog["status"],
+    provider: (row.provider as string | null) ?? null,
+    providerId: (row.provider_id as string | null) ?? null,
+    error: (row.error as string | null) ?? null,
+    subject: (row.subject as string | null) ?? null,
+    skateId: (row.skate_id as string | null) ?? null,
+    rosterId: (row.roster_id as string | null) ?? null,
+    contactId: (row.contact_id as string | null) ?? null,
+    groupId: (row.group_id as string | null) ?? null,
+    metadata: (row.metadata as Record<string, string> | null) ?? null,
+    createdAt: String(row.created_at),
+  };
+}
+
+function cardFrom(row: Row): SkateCard {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    startsAt: String(row.starts_at),
+    endsAt: (row.ends_at as string | null) ?? null,
+    priceCents: Number(row.price_cents),
+    totalSpots: Number(row.total_spots),
+    spotsRemaining: Number(row.spots_remaining),
+    skillLevel: row.skill_level as SkillLevel,
+    notes: (row.notes as string | null) ?? null,
+    openToPublic: true,
+    status: "scheduled",
+    rinkId: String(row.rink_id),
+    rinkName: String(row.rink_name),
+    rinkAddress: String(row.rink_address),
+    rinkCity: String(row.rink_city),
+    rinkRegion: String(row.rink_region),
+    lat: Number(row.lat),
+    lng: Number(row.lng),
+    captainId: String(row.captain_id),
+    captainName: String(row.captain_name),
+    distanceMiles: Number(row.distance_miles),
+  };
+}
+
+function adminOrThrow(admin: SupabaseClient | null): SupabaseClient {
+  if (!admin) throw new RepoError("SUPABASE_SERVICE_ROLE_KEY is required for this action.");
+  return admin;
+}
+
+export async function createSupabaseRepo(): Promise<Repo> {
+  const supabase = await createSupabaseServer();
+  const admin = createSupabaseAdmin();
+
+  async function ownSkate(id: string, captainId: string): Promise<Skate> {
+    const { data, error } = await supabase.from("skates").select("*").eq("id", id).eq("captain_id", captainId).maybeSingle();
+    must(data, error);
+    if (!data) throw new RepoError("That skate is not on your list.");
+    return skateFrom(data as Row);
+  }
+
+  return {
+    async signIn(identifier, password) {
+      const service = adminOrThrow(admin);
+      let email = identifier.trim().toLowerCase();
+      if (!email.includes("@")) {
+        const { data, error } = await service.from("profiles").select("email").eq("username", email).maybeSingle();
+        must(data, error);
+        if (!data) return null;
+        email = String((data as Row).email);
+      }
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) return null;
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) return null;
+      const { data: profileRow } = await supabase.from("profiles").select("*").eq("id", userData.user.id).maybeSingle();
+      if (!profileRow) {
+        await supabase.auth.signOut();
+        return null;
+      }
+      const profile = profileFrom(profileRow as Row);
+      if (!profile.active) {
+        await supabase.auth.signOut();
+        return null;
+      }
+      return profile;
+    },
+
+    async signOut() {
+      await supabase.auth.signOut();
+    },
+
+    async currentProfile() {
+      const { data } = await supabase.auth.getUser();
+      if (!data.user) return null;
+      const { data: row } = await supabase.from("profiles").select("*").eq("id", data.user.id).maybeSingle();
+      if (!row) return null;
+      const profile = profileFrom(row as Row);
+      return profile.active ? profile : null;
+    },
+
+    async listCaptains() {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service.from("profiles").select("*").eq("role", "captain").order("full_name");
+      return (must(data, error) as Row[]).map(profileFrom);
+    },
+
+    async createCaptain(input) {
+      const service = adminOrThrow(admin);
+      const fullName = input.fullName.trim();
+      const email = input.email.trim().toLowerCase();
+      const username = input.username.trim().toLowerCase();
+      if (fullName.length < 2) throw new RepoError("Enter the captain's name.");
+      if (!isEmail(email)) throw new RepoError("Enter a valid email.");
+      if (!isValidSlug(username)) throw new RepoError("Use a short slug: lowercase letters, numbers, and dashes.");
+      if (input.password.length < 8) throw new RepoError("Use at least 8 characters for the password.");
+      const { data, error } = await service.auth.admin.createUser({
+        email,
+        password: input.password,
+        email_confirm: true,
+        app_metadata: { role: "captain" },
+        user_metadata: { full_name: fullName, username },
+      });
+      if (error || !data.user) throw new RepoError(error?.message ?? "Could not create the captain.");
+      const profile = {
+        id: data.user.id,
+        role: "captain",
+        full_name: fullName,
+        email,
+        username,
+        invite_token: newToken(),
+        active: true,
+        unsubscribe_token: newToken(),
+      };
+      const inserted = await service.from("profiles").insert(profile).select("*").single();
+      if (inserted.error) {
+        await service.auth.admin.deleteUser(data.user.id);
+        throw new RepoError(inserted.error.message);
+      }
+      return profileFrom(inserted.data as Row);
+    },
+
+    async resetCaptainPassword(id, password) {
+      const service = adminOrThrow(admin);
+      if (password.length < 8) throw new RepoError("Use at least 8 characters for the password.");
+      const { error } = await service.auth.admin.updateUserById(id, { password });
+      if (error) throw new RepoError(error.message);
+      const { data, error: readError } = await service.from("profiles").select("*").eq("id", id).single();
+      return profileFrom(must(data, readError) as Row);
+    },
+
+    async setCaptainActive(id, active) {
+      const service = adminOrThrow(admin);
+      const { error: banError } = await service.auth.admin.updateUserById(id, {
+        ban_duration: active ? "none" : "876000h",
+      });
+      if (banError) throw new RepoError(banError.message);
+      const { data, error } = await service.from("profiles").update({ active }).eq("id", id).select("*").single();
+      return profileFrom(must(data, error) as Row);
+    },
+
+    async getCaptainBySlug(slug) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service
+        .from("profiles")
+        .select("*")
+        .eq("role", "captain")
+        .eq("username", slug.toLowerCase())
+        .maybeSingle();
+      must(data, error);
+      return data ? profileFrom(data as Row) : null;
+    },
+
+    async listRinks() {
+      const { data, error } = await supabase.from("rinks").select("*").order("name");
+      return (must(data, error) as Row[]).map(rinkFrom);
+    },
+
+    async createRink(input) {
+      if (!input.name.trim() || !input.address.trim()) throw new RepoError("A rink needs a name and address.");
+      const { data, error } = await supabase
+        .from("rinks")
+        .insert({
+          name: input.name.trim(),
+          address: input.address.trim(),
+          city: input.city.trim(),
+          region: input.region.trim().toUpperCase(),
+          lat: input.lat,
+          lng: input.lng,
+          created_by: input.createdBy,
+        })
+        .select("*")
+        .single();
+      return rinkFrom(must(data, error) as Row);
+    },
+
+    async listGroups(captainId) {
+      const { data, error } = await supabase.from("groups").select("*").eq("captain_id", captainId);
+      return (must(data, error) as Row[]).map(groupFrom);
+    },
+
+    async createGroup(captainId, name, weeklyReminderEnabled) {
+      const trimmed = name.trim();
+      if (trimmed.length < 2) throw new RepoError("Name the group.");
+      const { data, error } = await supabase
+        .from("groups")
+        .insert({ captain_id: captainId, name: trimmed, weekly_reminder_enabled: weeklyReminderEnabled })
+        .select("*")
+        .single();
+      return groupFrom(must(data, error) as Row);
+    },
+
+    async setGroupReminder(groupId, captainId, enabled) {
+      const { data, error } = await supabase
+        .from("groups")
+        .update({ weekly_reminder_enabled: enabled })
+        .eq("id", groupId)
+        .eq("captain_id", captainId)
+        .select("*")
+        .single();
+      return groupFrom(must(data, error) as Row);
+    },
+
+    async getGroup(id) {
+      const service = admin ?? supabase;
+      const { data, error } = await service.from("groups").select("*").eq("id", id).maybeSingle();
+      must(data, error);
+      return data ? groupFrom(data as Row) : null;
+    },
+
+    async listReminderGroups() {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service.from("groups").select("*").eq("weekly_reminder_enabled", true);
+      return (must(data, error) as Row[]).map(groupFrom);
+    },
+
+    async listContacts(captainId) {
+      const { data, error } = await supabase.from("contacts").select("*").eq("captain_id", captainId).order("full_name");
+      return (must(data, error) as Row[]).map(contactFrom);
+    },
+
+    async createContact(input) {
+      const fullName = input.fullName.trim();
+      if (fullName.length < 2) throw new RepoError("Enter a name.");
+      const email = input.email?.trim().toLowerCase() || null;
+      if (email && !isEmail(email)) throw new RepoError("That email doesn't look right.");
+      let phone: string | null = null;
+      if (input.phone?.trim()) {
+        phone = toE164(input.phone);
+        if (!phone) throw new RepoError("Use a 10-digit phone number, or leave it blank.");
+      }
+      const { data, error } = await supabase
+        .from("contacts")
+        .insert({
+          captain_id: input.captainId,
+          group_id: input.groupId,
+          full_name: fullName,
+          email,
+          phone,
+          is_regular: input.isRegular,
+          unsubscribe_token: newToken(),
+        })
+        .select("*")
+        .single();
+      return contactFrom(must(data, error) as Row);
+    },
+
+    async setContactRegular(id, captainId, isRegular) {
+      const { data, error } = await supabase
+        .from("contacts")
+        .update({ is_regular: isRegular })
+        .eq("id", id)
+        .eq("captain_id", captainId)
+        .select("*")
+        .single();
+      return contactFrom(must(data, error) as Row);
+    },
+
+    async listOpenSkates({ origin, miles, skill }) {
+      const { data, error } = await supabase.rpc("list_open_skates", {
+        origin_lat: origin.lat,
+        origin_lng: origin.lng,
+        radius_miles: miles,
+        skill: skill && skill !== "All" ? skill : null,
+      });
+      const rows = (must(data, error) as Row[]).map(cardFrom);
+      return rows.filter((card) => matchesSkill(card.skillLevel, skill));
+    },
+
+    async getPublicSkate(id, origin) {
+      const { data, error } = await supabase.rpc("get_open_skate", {
+        skate: id,
+        origin_lat: origin.lat,
+        origin_lng: origin.lng,
+      });
+      must(data, error);
+      const row = (data as Row[] | null)?.[0];
+      return row ? cardFrom(row) : null;
+    },
+
+    async listCaptainSkates(captainId) {
+      const { data, error } = await supabase
+        .from("skates")
+        .select("*, rinks(*), skate_roster(status)")
+        .eq("captain_id", captainId)
+        .order("starts_at");
+      const rows = must(data, error) as Row[];
+      return rows.map((row) => {
+        const skate = skateFrom(row);
+        const rink = rinkFrom(row.rinks as Row);
+        const roster = (row.skate_roster as Row[]) ?? [];
+        const entries = roster.map((item) => ({ status: item.status as RosterStatus }));
+        return {
+          ...skate,
+          rink,
+          spotsRemaining: spotsRemaining(skate.totalSpots, entries),
+          inCount: entries.filter((item) => item.status === "in").length,
+          pendingCount: entries.filter((item) => item.status === "pending").length,
+        } satisfies SkateWithRink;
+      });
+    },
+
+    async getSkate(id) {
+      const service = admin ?? supabase;
+      const { data, error } = await service.from("skates").select("*").eq("id", id).maybeSingle();
+      must(data, error);
+      return data ? skateFrom(data as Row) : null;
+    },
+
+    async getRink(id) {
+      const { data, error } = await supabase.from("rinks").select("*").eq("id", id).maybeSingle();
+      must(data, error);
+      return data ? rinkFrom(data as Row) : null;
+    },
+
+    async createSkate(input) {
+      if (input.title.trim().length < 2) throw new RepoError("Name the skate.");
+      if (input.totalSpots < 2 || input.totalSpots > 40) throw new RepoError("Spots should be between 2 and 40.");
+      const { data, error } = await supabase
+        .from("skates")
+        .insert({
+          captain_id: input.captainId,
+          group_id: input.groupId,
+          rink_id: input.rinkId,
+          title: input.title.trim(),
+          starts_at: input.startsAt,
+          ends_at: input.endsAt,
+          price_cents: input.priceCents,
+          total_spots: input.totalSpots,
+          skill_level: input.skillLevel,
+          notes: input.notes?.trim() || null,
+          open_to_public: input.openToPublic,
+        })
+        .select("*")
+        .single();
+      const skate = skateFrom(must(data, error) as Row);
+      if (input.addRegulars && input.groupId) {
+        const { data: contacts } = await supabase
+          .from("contacts")
+          .select("*")
+          .eq("group_id", input.groupId)
+          .eq("captain_id", input.captainId)
+          .eq("is_regular", true);
+        const rows = ((contacts ?? []) as Row[]).map((contact) => ({
+          skate_id: skate.id,
+          contact_id: contact.id,
+          full_name: contact.full_name,
+          email: contact.email,
+          phone: contact.phone,
+          status: "pending",
+          payment_status: "waived",
+          confirm_token: newToken(),
+          unsubscribe_token: newToken(),
+          email_opt_out: contact.email_opt_out,
+        }));
+        if (rows.length) await supabase.from("skate_roster").insert(rows);
+      }
+      return skate;
+    },
+
+    async setSkatePublic(id, captainId, open) {
+      await ownSkate(id, captainId);
+      const { error } = await supabase.from("skates").update({ open_to_public: open }).eq("id", id);
+      if (error) throw new RepoError(error.message);
+    },
+
+    async setSkateStatus(id, captainId, status) {
+      await ownSkate(id, captainId);
+      const { error } = await supabase.from("skates").update({ status }).eq("id", id);
+      if (error) throw new RepoError(error.message);
+    },
+
+    async listRoster(skateId) {
+      const service = admin ?? supabase;
+      const { data, error } = await service.from("skate_roster").select("*").eq("skate_id", skateId).order("full_name");
+      return (must(data, error) as Row[]).map(rosterFrom);
+    },
+
+    async addContactToRoster(skateId, captainId, contactId) {
+      await ownSkate(skateId, captainId);
+      const { data: contactRow, error } = await supabase
+        .from("contacts")
+        .select("*")
+        .eq("id", contactId)
+        .eq("captain_id", captainId)
+        .maybeSingle();
+      must(contactRow, error);
+      if (!contactRow) throw new RepoError("That contact is not yours.");
+      const contact = contactFrom(contactRow as Row);
+      const { data: existing } = await supabase
+        .from("skate_roster")
+        .select("id")
+        .eq("skate_id", skateId)
+        .eq("contact_id", contactId)
+        .maybeSingle();
+      if (existing) throw new RepoError(`${contact.fullName} is already on this skate.`);
+      const { data, error: insertError } = await supabase
+        .from("skate_roster")
+        .insert({
+          skate_id: skateId,
+          contact_id: contact.id,
+          full_name: contact.fullName,
+          email: contact.email,
+          phone: contact.phone,
+          status: "pending",
+          payment_status: "waived",
+          confirm_token: newToken(),
+          unsubscribe_token: newToken(),
+          email_opt_out: contact.emailOptOut,
+        })
+        .select("*")
+        .single();
+      return rosterFrom(must(data, insertError) as Row);
+    },
+
+    async addManualRoster(skateId, captainId, input) {
+      await ownSkate(skateId, captainId);
+      const fullName = input.fullName.trim();
+      if (fullName.length < 2) throw new RepoError("Enter a name.");
+      const email = input.email?.trim().toLowerCase() || null;
+      if (email && !isEmail(email)) throw new RepoError("That email doesn't look right.");
+      let phone: string | null = null;
+      if (input.phone?.trim()) {
+        phone = toE164(input.phone);
+        if (!phone) throw new RepoError("Use a 10-digit phone number, or leave it blank.");
+      }
+      const { data, error } = await supabase
+        .from("skate_roster")
+        .insert({
+          skate_id: skateId,
+          full_name: fullName,
+          email,
+          phone,
+          status: "pending",
+          payment_status: "waived",
+          confirm_token: newToken(),
+          unsubscribe_token: newToken(),
+        })
+        .select("*")
+        .single();
+      return rosterFrom(must(data, error) as Row);
+    },
+
+    async setRosterStatus(id, captainId, status) {
+      const service = admin ?? supabase;
+      const { data: row, error } = await service.from("skate_roster").select("*").eq("id", id).maybeSingle();
+      must(row, error);
+      if (!row) throw new RepoError("That player is not on the roster.");
+      const entry = rosterFrom(row as Row);
+      await ownSkate(entry.skateId, captainId);
+      const { data, error: updateError } = await supabase
+        .from("skate_roster")
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq("id", id)
+        .select("*")
+        .single();
+      return rosterFrom(must(data, updateError) as Row);
+    },
+
+    async setRosterStatusByToken(token, status) {
+      const service = adminOrThrow(admin);
+      const { data: row, error } = await service.from("skate_roster").select("*").eq("confirm_token", token).maybeSingle();
+      must(row, error);
+      if (!row) throw new RepoError("This confirm link is not valid.");
+      const { data, error: updateError } = await service
+        .from("skate_roster")
+        .update({ status, updated_at: new Date().toISOString() })
+        .eq("id", (row as Row).id)
+        .select("*")
+        .single();
+      return rosterFrom(must(data, updateError) as Row);
+    },
+
+    async setRosterAssignment(id, captainId, team, jerseyColor) {
+      const current = await thisGetRoster(id);
+      await ownSkate(current.skateId, captainId);
+      const changed = current.team !== team || (current.jerseyColor ?? "") !== (jerseyColor ?? "");
+      const { data, error } = await supabase
+        .from("skate_roster")
+        .update({ team, jersey_color: jerseyColor, updated_at: new Date().toISOString() })
+        .eq("id", id)
+        .select("*")
+        .single();
+      return { entry: rosterFrom(must(data, error) as Row), changed };
+    },
+
+    async getConfirmBundle(token) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service.from("skate_roster").select("*").eq("confirm_token", token).maybeSingle();
+      must(data, error);
+      if (!data) return null;
+      const entry = rosterFrom(data as Row);
+      const skate = await loadSkate(service, entry.skateId);
+      const rink = await loadRink(service, skate.rinkId);
+      const captain = await loadProfile(service, skate.captainId);
+      if (!skate || !rink || !captain) return null;
+      return { entry, skate, rink, captainName: captain.fullName } satisfies ConfirmBundle;
+    },
+
+    async createJoinRequest(input) {
+      const service = adminOrThrow(admin);
+      const fullName = input.fullName.trim();
+      const email = input.email.trim().toLowerCase();
+      if (fullName.length < 2) throw new RepoError("Enter your name.");
+      if (!isEmail(email)) throw new RepoError("Enter a valid email so we can send updates.");
+      let phone: string | null = null;
+      if (input.phone?.trim()) {
+        phone = toE164(input.phone);
+        if (!phone) throw new RepoError("Use a 10-digit phone number, or leave it blank.");
+      }
+      const skate = await loadSkate(service, input.skateId);
+      const captain = await loadProfile(service, skate.captainId);
+      if (!skate.openToPublic || skate.status !== "scheduled" || !captain?.active) {
+        throw new RepoError("That skate is not open.");
+      }
+      const { data: existing } = await service
+        .from("join_requests")
+        .select("*")
+        .eq("skate_id", skate.id)
+        .eq("email", email)
+        .maybeSingle();
+      if (existing) return { request: joinFrom(existing as Row), created: false };
+      const { data: rosterRows } = await service.from("skate_roster").select("status").eq("skate_id", skate.id);
+      const entries = ((rosterRows ?? []) as Row[]).map((row) => ({ status: row.status as RosterStatus }));
+      if (spotsRemaining(skate.totalSpots, entries) <= 0) throw new RepoError("That skate is full.");
+      const { data: guestRow } = await service.from("guest_skaters").select("*").eq("email", email).maybeSingle();
+      let guest = guestRow ? guestFrom(guestRow as Row) : null;
+      if (!guest) {
+        const inserted = await service
+          .from("guest_skaters")
+          .insert({ email, full_name: fullName, phone, unsubscribe_token: newToken() })
+          .select("*")
+          .single();
+        guest = guestFrom(must(inserted.data, inserted.error) as Row);
+      } else {
+        await service.from("guest_skaters").update({ full_name: fullName, phone: phone ?? guest.phone }).eq("id", guest.id);
+      }
+      const inserted = await service
+        .from("join_requests")
+        .insert({
+          skate_id: skate.id,
+          guest_skater_id: guest.id,
+          full_name: fullName,
+          email,
+          phone,
+          view_token: newToken(),
+        })
+        .select("*")
+        .single();
+      return { request: joinFrom(must(inserted.data, inserted.error) as Row), created: true };
+    },
+
+    async listJoinRequests(captainId) {
+      const { data: skates, error } = await supabase.from("skates").select("id, title").eq("captain_id", captainId);
+      const skateRows = must(skates, error) as Row[];
+      if (!skateRows.length) return [];
+      const ids = skateRows.map((row) => String(row.id));
+      const { data, error: joinError } = await supabase
+        .from("join_requests")
+        .select("*")
+        .in("skate_id", ids)
+        .order("created_at", { ascending: false });
+      return (must(data, joinError) as Row[]).map((row) => ({
+        ...joinFrom(row),
+        skateTitle: String(skateRows.find((skate) => skate.id === row.skate_id)?.title ?? "Skate"),
+      }));
+    },
+
+    async getJoinBundle(token) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service.from("join_requests").select("*").eq("view_token", token).maybeSingle();
+      must(data, error);
+      if (!data) return null;
+      const request = joinFrom(data as Row);
+      const skate = await loadSkate(service, request.skateId);
+      const rink = await loadRink(service, skate.rinkId);
+      const captain = await loadProfile(service, skate.captainId);
+      const { data: rosterRow } = await service
+        .from("skate_roster")
+        .select("*")
+        .eq("skate_id", skate.id)
+        .eq("guest_skater_id", request.guestSkaterId)
+        .maybeSingle();
+      const roster = rosterRow ? rosterFrom(rosterRow as Row) : null;
+      let payment: Payment | null = null;
+      if (roster) {
+        const { data: pay } = await service
+          .from("payments")
+          .select("*")
+          .eq("roster_id", roster.id)
+          .neq("status", "failed")
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        payment = pay ? paymentFrom(pay as Row) : null;
+      }
+      return { request, skate, rink, roster, payment, captainName: captain.fullName } satisfies JoinBundle;
+    },
+
+    async setJoinStatus(id, captainId, status) {
+      const requestRow = await supabase.from("join_requests").select("*").eq("id", id).maybeSingle();
+      must(requestRow.data, requestRow.error);
+      if (!requestRow.data) throw new RepoError("That request is gone.");
+      const request = joinFrom(requestRow.data as Row);
+      const skate = await ownSkate(request.skateId, captainId);
+      if (status === "declined") {
+        const { data, error } = await supabase.from("join_requests").update({ status: "declined" }).eq("id", id).select("*").single();
+        return { request: joinFrom(must(data, error) as Row), roster: null };
+      }
+      const { data: existing } = await supabase
+        .from("skate_roster")
+        .select("*")
+        .eq("skate_id", skate.id)
+        .eq("guest_skater_id", request.guestSkaterId)
+        .maybeSingle();
+      if (existing) {
+        await supabase.from("join_requests").update({ status: "approved" }).eq("id", id);
+        return { request: { ...request, status: "approved" }, roster: rosterFrom(existing as Row) };
+      }
+      const { data: rosterRows } = await supabase.from("skate_roster").select("status").eq("skate_id", skate.id);
+      const entries = ((rosterRows ?? []) as Row[]).map((row) => ({ status: row.status as RosterStatus }));
+      if (spotsRemaining(skate.totalSpots, entries) <= 0) throw new RepoError("No spots left to approve.");
+      const { data, error } = await supabase
+        .from("skate_roster")
+        .insert({
+          skate_id: skate.id,
+          guest_skater_id: request.guestSkaterId,
+          full_name: request.fullName,
+          email: request.email,
+          phone: request.phone,
+          status: "pending",
+          payment_status: "unpaid",
+          confirm_token: newToken(),
+          unsubscribe_token: newToken(),
+        })
+        .select("*")
+        .single();
+      const roster = rosterFrom(must(data, error) as Row);
+      await supabase.from("join_requests").update({ status: "approved" }).eq("id", id);
+      return { request: { ...request, status: "approved" as const }, roster };
+    },
+
+    async getConnect(captainId) {
+      const { data, error } = await supabase.from("connect_accounts").select("*").eq("captain_id", captainId).maybeSingle();
+      must(data, error);
+      return data ? connectFrom(data as Row) : null;
+    },
+
+    async updateConnectFlags(stripeAccountId, flags) {
+      const service = adminOrThrow(admin);
+      const { error } = await service
+        .from("connect_accounts")
+        .update({
+          charges_enabled: flags.chargesEnabled,
+          payouts_enabled: flags.payoutsEnabled,
+          details_submitted: flags.detailsSubmitted,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("stripe_account_id", stripeAccountId);
+      if (error) throw new RepoError(error.message);
+    },
+
+    async saveConnect(input) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service
+        .from("connect_accounts")
+        .upsert(
+          {
+            captain_id: input.captainId,
+            stripe_account_id: input.stripeAccountId,
+            charges_enabled: input.chargesEnabled,
+            payouts_enabled: input.payoutsEnabled,
+            details_submitted: input.detailsSubmitted,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "captain_id" },
+        )
+        .select("*")
+        .single();
+      return connectFrom(must(data, error) as Row);
+    },
+
+    async createPayment(input) {
+      const service = adminOrThrow(admin);
+      const { data: existing } = await service
+        .from("payments")
+        .select("*")
+        .eq("roster_id", input.rosterId)
+        .eq("status", "pending")
+        .maybeSingle();
+      if (existing) return paymentFrom(existing as Row);
+      const { data, error } = await service
+        .from("payments")
+        .insert({
+          skate_id: input.skateId,
+          roster_id: input.rosterId,
+          join_request_id: input.joinRequestId,
+          guest_skater_id: input.guestSkaterId,
+          amount_cents: input.amountCents,
+          application_fee_cents: input.applicationFeeCents,
+          captain_stripe_account_id: input.captainStripeAccountId,
+        })
+        .select("*")
+        .single();
+      await service.from("skate_roster").update({ payment_status: "pending" }).eq("id", input.rosterId);
+      return paymentFrom(must(data, error) as Row);
+    },
+
+    async attachCheckout(paymentId, sessionId) {
+      const service = adminOrThrow(admin);
+      const { error } = await service.from("payments").update({ stripe_checkout_session_id: sessionId }).eq("id", paymentId);
+      if (error) throw new RepoError(error.message);
+    },
+
+    async getPayment(id) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service.from("payments").select("*").eq("id", id).maybeSingle();
+      must(data, error);
+      return data ? paymentFrom(data as Row) : null;
+    },
+
+    async markPaymentPaid(id, stripe) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service.from("payments").select("*").eq("id", id).maybeSingle();
+      must(data, error);
+      if (!data) return null;
+      const payment = paymentFrom(data as Row);
+      if (payment.status === "paid") return payment;
+      const { data: updated, error: updateError } = await service
+        .from("payments")
+        .update({ status: "paid", stripe_payment_intent_id: stripe?.paymentIntentId ?? payment.stripePaymentIntentId })
+        .eq("id", id)
+        .select("*")
+        .single();
+      if (payment.rosterId) {
+        await service
+          .from("skate_roster")
+          .update({ status: "in", payment_status: "paid", updated_at: new Date().toISOString() })
+          .eq("id", payment.rosterId);
+      }
+      return paymentFrom(must(updated, updateError) as Row);
+    },
+
+    async markPaymentPaidBySession(sessionId, paymentIntentId) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service.from("payments").select("id").eq("stripe_checkout_session_id", sessionId).maybeSingle();
+      must(data, error);
+      if (!data) return null;
+      const id = String((data as Row).id);
+      const current = await service.from("payments").select("*").eq("id", id).maybeSingle();
+      must(current.data, current.error);
+      if (!current.data) return null;
+      const payment = paymentFrom(current.data as Row);
+      if (payment.status === "paid") return payment;
+      const updated = await service
+        .from("payments")
+        .update({ status: "paid", stripe_payment_intent_id: paymentIntentId ?? payment.stripePaymentIntentId })
+        .eq("id", id)
+        .select("*")
+        .single();
+      if (payment.rosterId) {
+        await service
+          .from("skate_roster")
+          .update({ status: "in", payment_status: "paid", updated_at: new Date().toISOString() })
+          .eq("id", payment.rosterId);
+      }
+      return paymentFrom(must(updated.data, updated.error) as Row);
+    },
+
+    async logNotification(entry) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service
+        .from("notification_log")
+        .insert({
+          channel: entry.channel,
+          template: entry.template,
+          recipient: entry.recipient,
+          status: entry.status,
+          provider: entry.provider,
+          provider_id: entry.providerId,
+          error: entry.error,
+          subject: entry.subject,
+          skate_id: entry.skateId,
+          roster_id: entry.rosterId,
+          contact_id: entry.contactId,
+          group_id: entry.groupId,
+          metadata: entry.metadata,
+        })
+        .select("*")
+        .single();
+      return noteFrom(must(data, error) as Row);
+    },
+
+    async listNotifications(filter) {
+      const service = admin ?? supabase;
+      let query = service.from("notification_log").select("*").order("created_at", { ascending: false }).limit(filter?.limit ?? 40);
+      if (filter?.skateId) query = query.eq("skate_id", filter.skateId);
+      const { data, error } = await query;
+      return (must(data, error) as Row[]).map(noteFrom);
+    },
+
+    async hasWeeklyReminder(groupId, recipient, weekKey) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service
+        .from("notification_log")
+        .select("id, status, metadata")
+        .eq("template", "weekly_reminder")
+        .eq("group_id", groupId)
+        .eq("recipient", recipient)
+        .limit(20);
+      const rows = must(data, error) as Row[];
+      return rows.some((row) => {
+        const meta = row.metadata as { weekKey?: string } | null;
+        return meta?.weekKey === weekKey && (row.status === "sent" || row.status === "mock_sent");
+      });
+    },
+
+    async unsubscribe(token, optedOut) {
+      const service = adminOrThrow(admin);
+      let found = false;
+      let email: string | null = null;
+      const tables = ["contacts", "guest_skaters", "skate_roster", "profiles"] as const;
+      for (const table of tables) {
+        const { data } = await service.from(table).select("*").eq("unsubscribe_token", token);
+        for (const row of (data ?? []) as Row[]) {
+          found = true;
+          email = email ?? (row.email as string | null) ?? null;
+          await service.from(table).update({ email_opt_out: optedOut }).eq("id", row.id);
+          if (table === "contacts") {
+            await service.from("skate_roster").update({ email_opt_out: optedOut }).eq("contact_id", row.id);
+          }
+          if (table === "guest_skaters") {
+            await service.from("skate_roster").update({ email_opt_out: optedOut }).eq("guest_skater_id", row.id);
+          }
+        }
+      }
+      return { found, email };
+    },
+
+    async listGroupRegulars(groupId) {
+      const service = admin ?? supabase;
+      const { data, error } = await service.from("contacts").select("*").eq("group_id", groupId).eq("is_regular", true);
+      return (must(data, error) as Row[]).map(contactFrom);
+    },
+
+    async listGroupSkatesUpcoming(groupId, withinDays) {
+      const service = admin ?? supabase;
+      const { data, error } = await service
+        .from("skates")
+        .select("*, rinks(*)")
+        .eq("group_id", groupId)
+        .eq("status", "scheduled");
+      const rows = must(data, error) as Row[];
+      return rows
+        .map((row) => ({ ...skateFrom(row), rink: rinkFrom(row.rinks as Row) }))
+        .filter((skate) => isWithinNextDays(skate.startsAt, withinDays));
+    },
+
+    async findRosterForContact(skateId, contactId) {
+      const service = admin ?? supabase;
+      const { data, error } = await service
+        .from("skate_roster")
+        .select("*")
+        .eq("skate_id", skateId)
+        .eq("contact_id", contactId)
+        .maybeSingle();
+      must(data, error);
+      return data ? rosterFrom(data as Row) : null;
+    },
+
+    async getContact(id) {
+      const service = admin ?? supabase;
+      const { data, error } = await service.from("contacts").select("*").eq("id", id).maybeSingle();
+      must(data, error);
+      return data ? contactFrom(data as Row) : null;
+    },
+
+    async getGuest(id) {
+      const service = admin ?? supabase;
+      const { data, error } = await service.from("guest_skaters").select("*").eq("id", id).maybeSingle();
+      must(data, error);
+      return data ? guestFrom(data as Row) : null;
+    },
+  };
+
+  async function thisGetRoster(id: string): Promise<RosterEntry> {
+    const { data, error } = await supabase.from("skate_roster").select("*").eq("id", id).maybeSingle();
+    must(data, error);
+    if (!data) throw new RepoError("That player is not on the roster.");
+    return rosterFrom(data as Row);
+  }
+}
+
+async function loadSkate(client: SupabaseClient, id: string): Promise<Skate> {
+  const { data, error } = await client.from("skates").select("*").eq("id", id).maybeSingle();
+  if (error || !data) throw new RepoError(error?.message ?? "That skate is missing.");
+  return skateFrom(data as Row);
+}
+
+async function loadRink(client: SupabaseClient, id: string): Promise<Rink> {
+  const { data, error } = await client.from("rinks").select("*").eq("id", id).maybeSingle();
+  if (error || !data) throw new RepoError(error?.message ?? "That rink is missing.");
+  return rinkFrom(data as Row);
+}
+
+async function loadProfile(client: SupabaseClient, id: string): Promise<Profile> {
+  const { data, error } = await client.from("profiles").select("*").eq("id", id).maybeSingle();
+  if (error || !data) throw new RepoError(error?.message ?? "That account is missing.");
+  return profileFrom(data as Row);
+}

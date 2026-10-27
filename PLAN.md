@@ -1,0 +1,105 @@
+# Open Skate — v1 plan
+
+Pickup hockey management and a local open-spot marketplace for Joseph Morel in East Greenwich, RI. This document is the v1 decision record. The web app ships now. A React Native + Expo app can follow later and should import `shared/` for types, geo, roster rules, and email templates.
+
+## Account model (locked)
+
+There is **no public registration** and **no sign-up page**. The app never calls `supabase.auth.signUp`.
+
+Supabase self-signup must be turned off:
+
+- Dashboard: Authentication → Sign In / Providers → Email → disable “Allow new users to sign up” (older UI: “Enable sign ups”).
+- Local CLI: in `supabase/config.toml`, set `[auth] enable_signup = false`.
+
+Roles live on `profiles.role`: `admin` or `captain`. A person with an Auth user but no profile is signed out. That is a backstop if signup is left on by mistake.
+
+**Joseph is the admin.** He is the only person who creates captain accounts.
+
+- Bootstrap the first admin with `npm run bootstrap:admin` (service role) or with the SQL in the README after adding the user in the Supabase dashboard.
+- `/admin` is the admin screen. It asks for email and password. It does not offer account creation for the public.
+- From `/admin`, Joseph creates a captain with name, email, username/slug, and a password he chooses. The server calls the Supabase Auth admin API with the service role key. The service role never ships to the browser.
+- He can reset a captain’s password, deactivate or reactivate the captain, and copy the captain’s link.
+- Deactivated captains cannot sign in, and their skates drop off the marketplace.
+
+**Each captain has one shareable URL:** `/c/[slug]?t=[invite token]`. The token is unguessable. Opening the link shows a login for that captain only. They sign in with the email or username and the password Joseph set.
+
+**Skaters do not get accounts in v1.** To request an open spot they enter name, email, and an optional phone. The app stores a guest row keyed by email. Status, payment, and roster confirmations use tokenized links (`/request/[token]`, `/confirm/[token]`).
+
+## Product
+
+Captains create groups and skates (date and time, rink with address and lat/lng, price per spot, total spots, skill A/B/C/D/Mixed). They keep contacts (name, phone, email), mark each player In / Out / Pending per skate, and assign Light or Dark with a jersey color.
+
+A contact can be flagged as a **regular** in a group. Each group has its own **weekly reminder** on/off switch.
+
+Opening a skate to the public lists the spots still left (total minus everyone who is not Out). The marketplace is public. Default search is a 40-mile radius from East Greenwich (41.6629, -71.4495), which covers Rhode Island, eastern Connecticut, and southern and eastern Massachusetts. Filters are skill and distance.
+
+A skater requests a spot. The captain approves or declines. Approval holds a roster row until the skater pays. Payment uses Stripe Checkout. The webhook marks the roster row paid and In.
+
+Roster players confirm In or Out from their personal link. No account.
+
+## Notifications (email only)
+
+v1 sends **email only**, through Resend (free tier, 3,000 emails/month). There is no Twilio package and no SMS control in the UI.
+
+`notify()` is channel-agnostic: a recipient, a template, and data. The email provider is Resend. When `RESEND_API_KEY` is missing, the app still runs and writes a `mock_sent` row to `notification_log` so local development has a record.
+
+A disabled SMS provider module exists behind `SMS_ENABLED` (default off, and not set in the required env). It does not import Twilio. Push is a no-op hook for Expo later. Neither channel is used by the v1 screens.
+
+Emails:
+
+- Skate invite: date and time (Eastern), rink name and address, team, jersey color, personal `/confirm/[token]` link.
+- Marketplace request received (skater and captain).
+- Accepted / declined.
+- Team or jersey change.
+- Payment receipt.
+- Weekly reminder to a group’s regulars who have not opted out. Sent when the group’s weekly switch is on and the contact’s regular flag is on. Vercel Cron hits `GET /api/cron/weekly-reminders` Mondays at 13:00 UTC. Captains can also send the reminder immediately from the People screen. A Supabase scheduled function can call the same route; see the README.
+
+Every email includes an unsubscribe link. `/unsubscribe/[token]` sets `email_opt_out`. Opted-out addresses are not mailed again. The attempt is logged as `opted_out`.
+
+`notification_log` stores channel, template, recipient, status, provider, provider id, and error.
+
+The per-skate action is **Email confirm links**. It is email, not SMS.
+
+## Payments
+
+Stripe Connect Express. Captains onboard from their account screen. Skaters pay with Checkout (guest, email prefilled). The charge is a destination charge to the captain’s connected account. `STRIPE_APPLICATION_FEE_BPS` is optional (basis points, default 0). `checkout.session.completed` and `account.updated` are handled at `/api/webhooks/stripe`.
+
+Without Stripe keys, Connect onboarding and Checkout run in an obvious demo mode and still update the roster.
+
+## Data and access
+
+Postgres via Supabase. Migrations in `supabase/migrations` create profiles, rinks, groups, contacts, skates, skate_roster, guest_skaters, join_requests, payments, connect_accounts, and notification_log, plus RLS.
+
+Geo search is the `list_open_skates(lat, lng, miles, skill)` RPC. It uses the `earthdistance` extension and returns only public fields. The demo store uses the same radius rule with haversine in `shared/geo.ts`.
+
+Realtime: `skate_roster` is added to the `supabase_realtime` publication. The roster screen subscribes with the captain’s session when Supabase is configured, and refreshes on an interval in demo mode.
+
+RLS is the database backstop. Guest token flows and the Auth admin API use the service role on the server. Captains’ normal reads and writes use the signed-in user so RLS applies.
+
+When Supabase env vars are absent, the app uses a local JSON demo store so every page renders. Do not deploy demo mode.
+
+## Web app
+
+Next.js App Router, TypeScript, Tailwind, mobile-first. Captains are expected to use a phone. Shared domain code lives in `shared/` so a future Expo app can reuse it.
+
+Main routes:
+
+- `/` marketplace
+- `/skates/[id]` public skate and request form
+- `/request/[token]` status and pay
+- `/confirm/[token]` In / Out
+- `/unsubscribe/[token]`
+- `/c/[slug]` captain login
+- `/app` captain home, roster, people, requests, Connect
+- `/admin` captain management
+
+## Roadmap
+
+1. **Now — web MVP.** Demo mode for local use. Supabase, Stripe, Resend, and Vercel for production.
+2. **Go-live for Joseph.** Create the Supabase project, disable signup, bootstrap the admin, Stripe Connect platform, Resend domain (or `onboarding@resend.dev` while testing), Vercel env and cron.
+3. **Later — Expo app.** Reuse `shared/` types, geo, roster rules, and templates. Add Expo push through the existing push hook.
+4. **Later — SMS.** Turn on `SMS_ENABLED` and implement the disabled provider (Twilio or another vendor) without redesigning `notify()` or the log table. Trial accounts can only text verified numbers, prefix messages, and US local numbers need A2P 10DLC (or a verified toll-free number). Not part of v1 setup.
+
+## Out of scope for v1
+
+Public signup, skater accounts, in-app chat, native apps, and SMS in the UI.

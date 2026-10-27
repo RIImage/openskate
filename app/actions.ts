@@ -1,0 +1,592 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect, unstable_rethrow } from "next/navigation";
+import { applicationFeeCents, appUrl, captainLink } from "@/lib/env";
+import { inviteMessage, receiptDetail, rinkLine, rosterTarget, statusMessage, teamUpdateMessage } from "@/lib/messages";
+import { notify, notifyAll } from "@/lib/notify";
+import { getRepo, RepoError } from "@/lib/repo";
+import { sendWeeklyReminders } from "@/lib/reminders";
+import { setFlash } from "@/lib/session";
+import { clearFlash } from "@/lib/session";
+import { getStripe } from "@/lib/stripe";
+import { summarizeDeliveries } from "@/shared/notify-rules";
+import { defaultJersey } from "@/shared/roster";
+import { dollarsToCents } from "@/shared/format";
+import { addMinutes, parseNyLocal } from "@/shared/time";
+import { SKILL_LEVELS, type RosterStatus, type SkillLevel, type TeamSide } from "@/shared/types";
+
+export type ActionState = { error?: string } | null;
+
+function message(error: unknown): string {
+  if (error instanceof RepoError) return error.message;
+  console.error(error);
+  return "Something went wrong. Try again.";
+}
+
+async function captain() {
+  const repo = await getRepo();
+  const profile = await repo.currentProfile();
+  if (!profile || profile.role !== "captain") redirect("/captains");
+  return { repo, profile };
+}
+
+export async function loginCaptain(_state: ActionState, formData: FormData): Promise<ActionState> {
+  const slug = String(formData.get("slug") ?? "");
+  const token = String(formData.get("token") ?? "");
+  const identifier = String(formData.get("identifier") ?? "");
+  const password = String(formData.get("password") ?? "");
+  const repo = await getRepo();
+  const known = await repo.getCaptainBySlug(slug);
+  if (!known || known.inviteToken !== token) return { error: "This captain link is not valid." };
+  if (!known.active) return { error: "This captain account is paused. Ask Joseph to turn it back on." };
+  const profile = await repo.signIn(identifier, password);
+  if (!profile || profile.id !== known.id) {
+    if (profile) await repo.signOut();
+    return { error: "That email and password don't match this captain." };
+  }
+  redirect("/app");
+}
+
+export async function loginAdmin(_state: ActionState, formData: FormData): Promise<ActionState> {
+  const repo = await getRepo();
+  const profile = await repo.signIn(String(formData.get("identifier") ?? ""), String(formData.get("password") ?? ""));
+  if (!profile || profile.role !== "admin") {
+    if (profile) await repo.signOut();
+    return { error: "That is not an admin sign-in." };
+  }
+  redirect("/admin");
+}
+
+export async function logout() {
+  const repo = await getRepo();
+  await repo.signOut();
+  redirect("/");
+}
+
+export async function dismissFlash() {
+  await clearFlash();
+}
+
+export async function createCaptainAction(_state: ActionState, formData: FormData): Promise<ActionState> {
+  const repo = await getRepo();
+  const admin = await repo.currentProfile();
+  if (!admin || admin.role !== "admin") return { error: "Admin only." };
+  const password = String(formData.get("password") ?? "");
+  try {
+    const profile = await repo.createCaptain({
+      fullName: String(formData.get("fullName") ?? ""),
+      email: String(formData.get("email") ?? ""),
+      username: String(formData.get("username") ?? ""),
+      password,
+    });
+    if (!profile.username || !profile.inviteToken) return { error: "Captain was created without a link." };
+    await setFlash({
+      kind: "captain_created",
+      name: profile.fullName,
+      email: profile.email,
+      password,
+      link: captainLink(profile.username, profile.inviteToken),
+    });
+  } catch (error) {
+    return { error: message(error) };
+  }
+  redirect("/admin");
+}
+
+export async function resetCaptainPassword(formData: FormData) {
+  const repo = await getRepo();
+  const admin = await repo.currentProfile();
+  if (!admin || admin.role !== "admin") redirect("/admin");
+  const id = String(formData.get("id") ?? "");
+  const password = String(formData.get("password") ?? "");
+  try {
+    const profile = await repo.resetCaptainPassword(id, password);
+    await setFlash({ kind: "password_reset", name: profile.fullName, password });
+  } catch (error) {
+    redirect(`/admin?notice=${encodeURIComponent(message(error))}`);
+  }
+  redirect("/admin");
+}
+
+export async function setCaptainActive(formData: FormData) {
+  const repo = await getRepo();
+  const admin = await repo.currentProfile();
+  if (!admin || admin.role !== "admin") redirect("/admin");
+  const id = String(formData.get("id") ?? "");
+  const active = String(formData.get("active") ?? "") === "true";
+  try {
+    await repo.setCaptainActive(id, active);
+  } catch (error) {
+    redirect(`/admin?notice=${encodeURIComponent(message(error))}`);
+  }
+  redirect("/admin");
+}
+
+export async function createSkateAction(_state: ActionState, formData: FormData): Promise<ActionState> {
+  const { repo, profile } = await captain();
+  const startsAt = parseNyLocal(String(formData.get("startsAt") ?? ""));
+  if (!startsAt) return { error: "Pick a date and time." };
+  const priceCents = dollarsToCents(String(formData.get("price") ?? ""));
+  if (priceCents === null) return { error: "Enter a price in dollars." };
+  const totalSpots = Number(formData.get("totalSpots"));
+  const skill = String(formData.get("skill") ?? "") as SkillLevel;
+  if (!SKILL_LEVELS.includes(skill)) return { error: "Pick a skill level." };
+  let rinkId = String(formData.get("rinkId") ?? "");
+  try {
+    if (rinkId === "new") {
+      const lat = Number(formData.get("lat"));
+      const lng = Number(formData.get("lng"));
+      const rink = await repo.createRink({
+        name: String(formData.get("rinkName") ?? ""),
+        address: String(formData.get("rinkAddress") ?? ""),
+        city: String(formData.get("rinkCity") ?? ""),
+        region: String(formData.get("rinkRegion") ?? "RI"),
+        lat,
+        lng,
+        createdBy: profile.id,
+      });
+      rinkId = rink.id;
+    }
+    const groupId = String(formData.get("groupId") ?? "") || null;
+    const skate = await repo.createSkate({
+      captainId: profile.id,
+      groupId,
+      rinkId,
+      title: String(formData.get("title") ?? ""),
+      startsAt,
+      endsAt: addMinutes(startsAt, Number(formData.get("minutes") || 90)),
+      priceCents,
+      totalSpots,
+      skillLevel: skill,
+      notes: String(formData.get("notes") ?? ""),
+      openToPublic: formData.get("openToPublic") === "on",
+      addRegulars: formData.get("addRegulars") === "on",
+    });
+    revalidatePath("/app");
+    redirect(`/app/skates/${skate.id}`);
+  } catch (error) {
+    unstable_rethrow(error);
+    return { error: message(error) };
+  }
+}
+
+export async function setSkatePublic(formData: FormData) {
+  const { repo, profile } = await captain();
+  const id = String(formData.get("skateId") ?? "");
+  await repo.setSkatePublic(id, profile.id, formData.get("open") === "true");
+  revalidatePath(`/app/skates/${id}`);
+  revalidatePath("/");
+}
+
+export async function setSkateStatus(formData: FormData) {
+  const { repo, profile } = await captain();
+  const id = String(formData.get("skateId") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (status !== "cancelled" && status !== "scheduled" && status !== "completed") return;
+  await repo.setSkateStatus(id, profile.id, status);
+  revalidatePath(`/app/skates/${id}`);
+  revalidatePath("/");
+}
+
+export async function addContactToRoster(formData: FormData) {
+  const { repo, profile } = await captain();
+  const skateId = String(formData.get("skateId") ?? "");
+  try {
+    await repo.addContactToRoster(skateId, profile.id, String(formData.get("contactId") ?? ""));
+  } catch (error) {
+    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(message(error))}`);
+  }
+  revalidatePath(`/app/skates/${skateId}`);
+}
+
+export async function addManualRoster(formData: FormData) {
+  const { repo, profile } = await captain();
+  const skateId = String(formData.get("skateId") ?? "");
+  try {
+    await repo.addManualRoster(skateId, profile.id, {
+      fullName: String(formData.get("fullName") ?? ""),
+      email: String(formData.get("email") ?? ""),
+      phone: String(formData.get("phone") ?? ""),
+    });
+  } catch (error) {
+    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(message(error))}`);
+  }
+  revalidatePath(`/app/skates/${skateId}`);
+}
+
+export async function setRosterStatus(formData: FormData) {
+  const { repo, profile } = await captain();
+  const skateId = String(formData.get("skateId") ?? "");
+  const status = String(formData.get("status") ?? "") as RosterStatus;
+  if (status !== "in" && status !== "out" && status !== "pending") return;
+  await repo.setRosterStatus(String(formData.get("rosterId") ?? ""), profile.id, status);
+  revalidatePath(`/app/skates/${skateId}`);
+}
+
+export async function saveAssignment(formData: FormData) {
+  const { repo, profile } = await captain();
+  const rosterId = String(formData.get("rosterId") ?? "");
+  const teamRaw = String(formData.get("team") ?? "");
+  const team: TeamSide | null = teamRaw === "light" || teamRaw === "dark" ? teamRaw : null;
+  const typed = String(formData.get("jersey") ?? "").trim();
+  const jersey = typed || defaultJersey(team);
+  const { entry, changed } = await repo.setRosterAssignment(rosterId, profile.id, team, jersey);
+  if (changed) {
+    const skate = await repo.getSkate(entry.skateId);
+    const rink = skate ? await repo.getRink(skate.rinkId) : null;
+    if (skate && rink) {
+      const target = await rosterTarget(repo, entry);
+      await notify(teamUpdateMessage({ ...target, roster: entry, skate, rink }));
+    }
+  }
+  revalidatePath(`/app/skates/${entry.skateId}`);
+}
+
+export async function sendInvites(formData: FormData) {
+  const { repo, profile } = await captain();
+  const skateId = String(formData.get("skateId") ?? "");
+  const skate = await repo.getSkate(skateId);
+  if (!skate || skate.captainId !== profile.id) redirect("/app");
+  const rink = await repo.getRink(skate.rinkId);
+  if (!rink) redirect("/app");
+  const roster = await repo.listRoster(skateId);
+  const messages = [];
+  for (const row of roster) {
+    if (row.status === "out") continue;
+    const target = await rosterTarget(repo, row);
+    messages.push(inviteMessage({ ...target, roster: row, skate, rink }));
+  }
+  const logs = await notifyAll(messages);
+  redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(summarizeDeliveries(logs))}`);
+}
+
+export async function createGroupAction(formData: FormData) {
+  const { repo, profile } = await captain();
+  try {
+    await repo.createGroup(profile.id, String(formData.get("name") ?? ""), formData.get("weekly") === "on");
+  } catch (error) {
+    redirect(`/app/contacts?notice=${encodeURIComponent(message(error))}`);
+  }
+  revalidatePath("/app/contacts");
+}
+
+export async function setGroupReminder(formData: FormData) {
+  const { repo, profile } = await captain();
+  await repo.setGroupReminder(String(formData.get("groupId") ?? ""), profile.id, formData.get("enabled") === "true");
+  revalidatePath("/app/contacts");
+}
+
+export async function sendWeeklyNow(formData: FormData) {
+  const { profile } = await captain();
+  const groupId = String(formData.get("groupId") ?? "");
+  try {
+    const result = await sendWeeklyReminders({ groupId, captainId: profile.id, force: true });
+    const text = result.note ?? `Emailed ${result.emailed} regulars.`;
+    redirect(`/app/contacts?notice=${encodeURIComponent(text)}`);
+  } catch (error) {
+    unstable_rethrow(error);
+    redirect(`/app/contacts?notice=${encodeURIComponent(message(error))}`);
+  }
+}
+
+export async function createContactAction(formData: FormData) {
+  const { repo, profile } = await captain();
+  try {
+    await repo.createContact({
+      captainId: profile.id,
+      groupId: String(formData.get("groupId") ?? "") || null,
+      fullName: String(formData.get("fullName") ?? ""),
+      email: String(formData.get("email") ?? ""),
+      phone: String(formData.get("phone") ?? ""),
+      isRegular: formData.get("isRegular") === "on",
+    });
+  } catch (error) {
+    redirect(`/app/contacts?notice=${encodeURIComponent(message(error))}`);
+  }
+  revalidatePath("/app/contacts");
+}
+
+export async function setContactRegular(formData: FormData) {
+  const { repo, profile } = await captain();
+  await repo.setContactRegular(
+    String(formData.get("contactId") ?? ""),
+    profile.id,
+    formData.get("isRegular") === "true",
+  );
+  revalidatePath("/app/contacts");
+}
+
+export async function decideJoin(formData: FormData) {
+  const { repo, profile } = await captain();
+  const id = String(formData.get("id") ?? "");
+  const status = String(formData.get("status") ?? "");
+  if (status !== "approved" && status !== "declined") return;
+  try {
+    const result = await repo.setJoinStatus(id, profile.id, status);
+    const skate = await repo.getSkate(result.request.skateId);
+    const rink = skate ? await repo.getRink(skate.rinkId) : null;
+    const guest = await repo.getGuest(result.request.guestSkaterId);
+    if (skate && rink && guest) {
+      const actionUrl = `${appUrl()}/request/${result.request.viewToken}`;
+      await notify(
+        statusMessage({
+          template: status === "approved" ? "join_approved" : "join_declined",
+          subject: status === "approved" ? `You're approved — ${skate.title}` : `Request update — ${skate.title}`,
+          detail:
+            status === "approved"
+              ? "The captain approved you. Pay to hold the spot, then you're in."
+              : "The captain can't take this request. The spot was not held.",
+          name: result.request.fullName,
+          email: result.request.email,
+          emailOptOut: guest.emailOptOut,
+          unsubscribeToken: guest.unsubscribeToken,
+          skate,
+          rink,
+          actionLabel: status === "approved" ? "View and pay" : "View request",
+          actionUrl,
+          rosterId: result.roster?.id ?? null,
+        }),
+      );
+    }
+  } catch (error) {
+    redirect(`/app/requests?notice=${encodeURIComponent(message(error))}`);
+  }
+  revalidatePath("/app/requests");
+  redirect("/app/requests");
+}
+
+export async function requestJoin(_state: ActionState, formData: FormData): Promise<ActionState> {
+  const repo = await getRepo();
+  const skateId = String(formData.get("skateId") ?? "");
+  try {
+    const { request, created } = await repo.createJoinRequest({
+      skateId,
+      fullName: String(formData.get("fullName") ?? ""),
+      email: String(formData.get("email") ?? ""),
+      phone: String(formData.get("phone") ?? ""),
+    });
+    if (created) {
+      const skate = await repo.getSkate(skateId);
+      const rink = skate ? await repo.getRink(skate.rinkId) : null;
+      const guest = await repo.getGuest(request.guestSkaterId);
+      const captain = skate ? (await repo.listCaptains()).find((row) => row.id === skate.captainId) : undefined;
+      if (skate && rink && guest) {
+        const view = `${appUrl()}/request/${request.viewToken}`;
+        await notify(
+          statusMessage({
+            template: "join_received",
+            subject: `Request received — ${skate.title}`,
+            detail: "The captain has your request. You'll get another email when it's approved or declined.",
+            name: request.fullName,
+            email: request.email,
+            emailOptOut: guest.emailOptOut,
+            unsubscribeToken: guest.unsubscribeToken,
+            skate,
+            rink,
+            actionLabel: "View your request",
+            actionUrl: view,
+          }),
+        );
+        if (captain && !captain.emailOptOut) {
+          await notify({
+            template: "join_received_captain",
+            toEmail: captain.email,
+            emailOptOut: false,
+            subject: `New request from ${request.fullName}`,
+            text: `${request.fullName} (${request.email}) wants a spot at ${skate.title}, ${formatSafe(skate.startsAt)} at ${rink.name}. Review: ${appUrl()}/app/requests`,
+            html: `<p>${request.fullName} wants a spot at ${skate.title}.</p><p><a href="${appUrl()}/app/requests">Review requests</a></p>`,
+            skateId: skate.id,
+            metadata: { unsubscribeUrl: `${appUrl()}/unsubscribe/${captain.unsubscribeToken}` },
+          });
+        }
+      }
+    }
+    redirect(`/request/${request.viewToken}`);
+  } catch (error) {
+    unstable_rethrow(error);
+    return { error: message(error) };
+  }
+}
+
+function formatSafe(iso: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}
+
+export async function confirmChoice(formData: FormData) {
+  const token = String(formData.get("token") ?? "");
+  const status = String(formData.get("status") ?? "") as RosterStatus;
+  if (status !== "in" && status !== "out") return;
+  const repo = await getRepo();
+  try {
+    await repo.setRosterStatusByToken(token, status);
+  } catch (error) {
+    redirect(`/confirm/${token}?notice=${encodeURIComponent(message(error))}`);
+  }
+  redirect(`/confirm/${token}?notice=${encodeURIComponent(status === "in" ? "You're in." : "You're out.")}`);
+}
+
+export async function setEmailOptOut(formData: FormData) {
+  const token = String(formData.get("token") ?? "");
+  const optedOut = formData.get("optedOut") === "true";
+  const repo = await getRepo();
+  const result = await repo.unsubscribe(token, optedOut);
+  if (!result.found) redirect(`/unsubscribe/${token}?done=missing`);
+  redirect(`/unsubscribe/${token}?done=${optedOut ? "1" : "0"}`);
+}
+
+export async function startCheckout(formData: FormData) {
+  const token = String(formData.get("token") ?? "");
+  const repo = await getRepo();
+  const bundle = await repo.getJoinBundle(token);
+  if (!bundle?.roster || bundle.request.status !== "approved") redirect(`/request/${token}`);
+  if (bundle.roster.paymentStatus === "paid" || bundle.skate.priceCents === 0) {
+    if (bundle.skate.priceCents === 0 && bundle.roster.paymentStatus !== "paid" && bundle.roster.paymentStatus !== "waived") {
+      const payment = await repo.createPayment({
+        skateId: bundle.skate.id,
+        rosterId: bundle.roster.id,
+        joinRequestId: bundle.request.id,
+        guestSkaterId: bundle.request.guestSkaterId,
+        amountCents: 0,
+        applicationFeeCents: 0,
+        captainStripeAccountId: null,
+      });
+      await repo.markPaymentPaid(payment.id);
+    }
+    redirect(`/request/${token}?paid=1`);
+  }
+  const connect = await repo.getConnect(bundle.skate.captainId);
+  const fee = applicationFeeCents(bundle.skate.priceCents);
+  const payment = await repo.createPayment({
+    skateId: bundle.skate.id,
+    rosterId: bundle.roster.id,
+    joinRequestId: bundle.request.id,
+    guestSkaterId: bundle.request.guestSkaterId,
+    amountCents: bundle.skate.priceCents,
+    applicationFeeCents: fee,
+    captainStripeAccountId: connect?.stripeAccountId ?? null,
+  });
+  const stripe = getStripe();
+  if (!stripe || !connect?.chargesEnabled) redirect(`/pay/mock/${payment.id}?token=${encodeURIComponent(token)}`);
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    customer_email: bundle.request.email,
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: "usd",
+          unit_amount: bundle.skate.priceCents,
+          product_data: { name: bundle.skate.title, description: rinkLine(bundle.rink) },
+        },
+      },
+    ],
+    payment_intent_data: {
+      ...(fee > 0 ? { application_fee_amount: fee } : {}),
+      transfer_data: { destination: connect.stripeAccountId },
+    },
+    success_url: `${appUrl()}/request/${token}?paid=1`,
+    cancel_url: `${appUrl()}/request/${token}?canceled=1`,
+    metadata: { payment_id: payment.id, roster_id: bundle.roster.id },
+  });
+  if (session.id) await repo.attachCheckout(payment.id, session.id);
+  if (!session.url) redirect(`/request/${token}?notice=${encodeURIComponent("Stripe did not open checkout.")}`);
+  redirect(session.url);
+}
+
+export async function completeMockPayment(formData: FormData) {
+  const repo = await getRepo();
+  const paymentId = String(formData.get("paymentId") ?? "");
+  const token = String(formData.get("token") ?? "");
+  const payment = await repo.markPaymentPaid(paymentId);
+  if (payment) await sendReceipt(payment.skateId, payment.rosterId, payment.amountCents);
+  redirect(`/request/${token}?paid=1`);
+}
+
+async function sendReceipt(skateId: string, rosterId: string | null, amountCents: number) {
+  const repo = await getRepo();
+  const skate = await repo.getSkate(skateId);
+  const rink = skate ? await repo.getRink(skate.rinkId) : null;
+  if (!skate || !rink || !rosterId) return;
+  const roster = (await repo.listRoster(skateId)).find((row) => row.id === rosterId);
+  if (!roster) return;
+  const target = await rosterTarget(repo, roster);
+  await notify(
+    statusMessage({
+      template: "payment_receipt",
+      subject: `Receipt — ${skate.title}`,
+      detail: receiptDetail(amountCents, skate.title),
+      name: target.name,
+      email: target.email,
+      emailOptOut: target.emailOptOut,
+      unsubscribeToken: target.unsubscribeToken,
+      skate,
+      rink,
+      rosterId: roster.id,
+      contactId: target.contactId,
+      actionLabel: "View your spot",
+      actionUrl: `${appUrl()}/confirm/${roster.confirmToken}`,
+    }),
+  );
+}
+
+export async function startConnect() {
+  const { repo, profile } = await captain();
+  const stripe = getStripe();
+  if (!stripe) {
+    await repo.saveConnect({
+      captainId: profile.id,
+      stripeAccountId: `acct_demo_${profile.id.slice(0, 8)}`,
+      chargesEnabled: true,
+      payoutsEnabled: true,
+      detailsSubmitted: true,
+    });
+    redirect("/app/connect?notice=Demo+payouts+are+on.+Add+Stripe+keys+to+use+a+real+Connect+account.");
+  }
+  let account = await repo.getConnect(profile.id);
+  if (!account) {
+    const created = await stripe.accounts.create({
+      type: "express",
+      email: profile.email,
+      capabilities: {
+        card_payments: { requested: true },
+        transfers: { requested: true },
+      },
+      metadata: { captain_id: profile.id },
+    });
+    account = await repo.saveConnect({
+      captainId: profile.id,
+      stripeAccountId: created.id,
+      chargesEnabled: Boolean(created.charges_enabled),
+      payoutsEnabled: Boolean(created.payouts_enabled),
+      detailsSubmitted: Boolean(created.details_submitted),
+    });
+  }
+  const link = await stripe.accountLinks.create({
+    account: account.stripeAccountId,
+    refresh_url: `${appUrl()}/app/connect?refresh=1`,
+    return_url: `${appUrl()}/app/connect?return=1`,
+    type: "account_onboarding",
+  });
+  redirect(link.url);
+}
+
+export async function refreshConnect() {
+  const { repo, profile } = await captain();
+  const stripe = getStripe();
+  const account = await repo.getConnect(profile.id);
+  if (!stripe || !account) return;
+  const remote = await stripe.accounts.retrieve(account.stripeAccountId);
+  await repo.updateConnectFlags(account.stripeAccountId, {
+    chargesEnabled: Boolean(remote.charges_enabled),
+    payoutsEnabled: Boolean(remote.payouts_enabled),
+    detailsSubmitted: Boolean(remote.details_submitted),
+  });
+}

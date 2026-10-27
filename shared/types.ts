@@ -1,0 +1,194 @@
+export type Role = "admin" | "captain";
+
+export type SkillLevel = "A" | "B" | "C" | "D" | "Mixed";
+
+export type RosterStatus = "in" | "out" | "pending";
+
+export type TeamSide = "light" | "dark";
+
+export type PaymentStatus = "unpaid" | "pending" | "paid" | "refunded" | "waived";
+
+export type JoinStatus = "pending" | "approved" | "declined";
+
+export type SkateStatus = "scheduled" | "cancelled" | "completed";
+
+export type NotifyChannel = "email" | "sms" | "push";
+
+export type NotifyStatus = "sent" | "failed" | "skipped" | "mock_sent" | "opted_out";
+
+export type Profile = {
+  id: string;
+  role: Role;
+  fullName: string;
+  email: string;
+  username: string | null;
+  inviteToken: string | null;
+  active: boolean;
+  phone: string | null;
+  emailOptOut: boolean;
+  unsubscribeToken: string;
+  createdAt: string;
+};
+
+export type Rink = {
+  id: string;
+  name: string;
+  address: string;
+  city: string;
+  region: string;
+  lat: number;
+  lng: number;
+  createdBy: string | null;
+};
+
+export type Group = {
+  id: string;
+  captainId: string;
+  name: string;
+  weeklyReminderEnabled: boolean;
+  createdAt: string;
+};
+
+export type Contact = {
+  id: string;
+  captainId: string;
+  groupId: string | null;
+  fullName: string;
+  email: string | null;
+  phone: string | null;
+  isRegular: boolean;
+  emailOptOut: boolean;
+  unsubscribeToken: string;
+  createdAt: string;
+};
+
+export type Skate = {
+  id: string;
+  captainId: string;
+  groupId: string | null;
+  rinkId: string;
+  title: string;
+  startsAt: string;
+  endsAt: string | null;
+  priceCents: number;
+  totalSpots: number;
+  skillLevel: SkillLevel;
+  notes: string | null;
+  openToPublic: boolean;
+  status: SkateStatus;
+  createdAt: string;
+};
+
+export type RosterEntry = {
+  id: string;
+  skateId: string;
+  contactId: string | null;
+  guestSkaterId: string | null;
+  fullName: string;
+  email: string | null;
+  phone: string | null;
+  status: RosterStatus;
+  team: TeamSide | null;
+  jerseyColor: string | null;
+  paymentStatus: PaymentStatus;
+  confirmToken: string;
+  emailOptOut: boolean;
+  unsubscribeToken: string;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type GuestSkater = {
+  id: string;
+  email: string;
+  fullName: string;
+  phone: string | null;
+  emailOptOut: boolean;
+  unsubscribeToken: string;
+  createdAt: string;
+};
+
+export type JoinRequest = {
+  id: string;
+  skateId: string;
+  guestSkaterId: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  status: JoinStatus;
+  viewToken: string;
+  createdAt: string;
+};
+
+export type Payment = {
+  id: string;
+  skateId: string;
+  rosterId: string | null;
+  joinRequestId: string | null;
+  guestSkaterId: string | null;
+  stripeCheckoutSessionId: string | null;
+  stripePaymentIntentId: string | null;
+  amountCents: number;
+  applicationFeeCents: number;
+  currency: string;
+  status: "pending" | "paid" | "failed" | "refunded";
+  captainStripeAccountId: string | null;
+  createdAt: string;
+};
+
+export type ConnectAccount = {
+  id: string;
+  captainId: string;
+  stripeAccountId: string;
+  chargesEnabled: boolean;
+  payoutsEnabled: boolean;
+  detailsSubmitted: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type NotificationLog = {
+  id: string;
+  channel: NotifyChannel;
+  template: string;
+  recipient: string;
+  status: NotifyStatus;
+  provider: string | null;
+  providerId: string | null;
+  error: string | null;
+  subject: string | null;
+  skateId: string | null;
+  rosterId: string | null;
+  contactId: string | null;
+  groupId: string | null;
+  metadata: Record<string, string> | null;
+  createdAt: string;
+};
+
+export type SkateCard = {
+  id: string;
+  title: string;
+  startsAt: string;
+  endsAt: string | null;
+  priceCents: number;
+  totalSpots: number;
+  spotsRemaining: number;
+  skillLevel: SkillLevel;
+  notes: string | null;
+  openToPublic: boolean;
+  status: SkateStatus;
+  rinkId: string;
+  rinkName: string;
+  rinkAddress: string;
+  rinkCity: string;
+  rinkRegion: string;
+  lat: number;
+  lng: number;
+  captainId: string;
+  captainName: string;
+  distanceMiles: number;
+};
+
+export const SKILL_LEVELS: SkillLevel[] = ["A", "B", "C", "D", "Mixed"];
+
+export const RADIUS_OPTIONS = [10, 25, 40, 75, 120] as const;

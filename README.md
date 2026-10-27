@@ -1,3 +1,206 @@
-# New repo
+# Open Skate
 
-This repo was created by a Cursor cloud agent.
+Pickup hockey for East Greenwich, Rhode Island. Captains run private rosters. Leftover spots go on a public marketplace. Skaters do not create accounts.
+
+Joseph Morel is the admin. He creates every captain. There is no public sign-up page.
+
+## Run it locally
+
+```bash
+npm install
+npm run dev
+```
+
+Open [http://127.0.0.1:43123](http://127.0.0.1:43123).
+
+With Supabase env vars empty, the app uses a local demo store (`data/demo-db.json`, gitignored). Pages render without Stripe or Resend. Email is logged on `/admin` until `RESEND_API_KEY` is set.
+
+Local demo sign-in (demo mode only):
+
+- Admin: `joseph.morel@openskate.demo` / `demo-admin` at `/admin`
+- Captain Dana Ricci: `/c/ricci?t=7f3c9a2e4b81d6c0a5e8` with `dana.ricci@openskate.demo` / `demo-captain`
+
+Do not deploy demo mode. Set Supabase keys and `SESSION_SECRET` before production.
+
+## Account model
+
+- No registration UI. The app never calls `signUp`.
+- Disable Supabase self-signup (see below) before go-live.
+- Roles are `admin` and `captain` on `profiles`.
+- Each captain has one link: `/c/[slug]?t=[invite token]`.
+- Skaters request a spot with name and email. Status and payment use token links (`/request/[token]`, `/confirm/[token]`).
+
+### Create captains
+
+1. Sign in at `/admin`.
+2. Enter name, email, username, and a password you choose.
+3. Copy the link and password. That screen is temporary.
+4. Send them to the link. They sign in with the email and password you set.
+5. From the same page you can reset a password, deactivate a captain, or copy the link again.
+
+The server creates the Auth user with the Supabase service role. The service role key is never sent to the browser.
+
+### Same thing in the Supabase dashboard
+
+1. Authentication → Users → Add user. Email, password, auto-confirm. Copy the UUID.
+2. SQL editor:
+
+```sql
+insert into public.profiles (id, role, full_name, email, username, invite_token, active, unsubscribe_token)
+values (
+  'PASTE-USER-UUID',
+  'captain',
+  'Alex Costa',
+  'alex@example.com',
+  'costa',
+  encode(gen_random_bytes(18), 'hex'),
+  true,
+  encode(gen_random_bytes(18), 'hex')
+);
+```
+
+3. The link is `https://YOUR_DOMAIN/c/costa?t=INVITE_TOKEN`.
+
+### Bootstrap the first admin
+
+Preferred:
+
+```bash
+# .env.local
+ADMIN_BOOTSTRAP_EMAIL=joseph@yourdomain.com
+ADMIN_BOOTSTRAP_PASSWORD=a-long-password
+ADMIN_BOOTSTRAP_NAME=Joseph Morel
+npm run bootstrap:admin
+```
+
+Or in the dashboard: add the user, then:
+
+```sql
+insert into public.profiles (id, role, full_name, email, username, active, unsubscribe_token)
+values (
+  'PASTE-USER-UUID',
+  'admin',
+  'Joseph Morel',
+  'joseph@yourdomain.com',
+  'joseph',
+  true,
+  encode(gen_random_bytes(18), 'hex')
+);
+```
+
+Turn off public sign-up:
+
+- Dashboard: Authentication → Sign In / Providers → Email → disable “Allow new users to sign up” (older UI: “Enable sign ups”).
+- Local CLI, in `supabase/config.toml`:
+
+```toml
+[auth]
+enable_signup = false
+```
+
+A person who somehow gets an Auth user without a profile is signed out.
+
+## Supabase
+
+```bash
+# Install the Supabase CLI, then from this repo:
+supabase init   # if you do not already have config.toml
+# set enable_signup = false as above
+supabase start
+supabase db reset   # runs migrations and supabase/seed.sql (rinks)
+```
+
+Then:
+
+```bash
+npm run bootstrap:admin
+npm run seed:sample
+```
+
+`npm run seed:sample` creates Dana Ricci, a group, a contact, and a Thursday skate. The password defaults to `demo-captain` (override with `SAMPLE_CAPTAIN_PASSWORD`).
+
+Migrations live in `supabase/migrations`. They create profiles, rinks, groups, contacts, skates, roster, guests, join requests, payments, Connect accounts, and `notification_log`, plus RLS. Open spots use `list_open_skates` (earthdistance, miles from a lat/lng). `skate_roster` is added to the realtime publication.
+
+Hosted project: create a project, run the migration SQL (or `supabase link` and `supabase db push`), then the bootstrap and sample commands with the hosted URL and service role key.
+
+## Stripe
+
+1. Create a Stripe account and enable Connect.
+2. Use an Express account type. Captains onboard from **Account → Payouts**.
+3. Put `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET` in `.env.local`.
+4. Optional platform fee: `STRIPE_APPLICATION_FEE_BPS` (100 = 1%).
+5. Checkout is a destination charge onto the captain's connected account.
+
+Local webhooks:
+
+```bash
+stripe listen --forward-to localhost:43123/api/webhooks/stripe
+```
+
+Without Stripe keys, Connect and Checkout run in an obvious demo mode and still mark the roster paid.
+
+## Email (Resend)
+
+v1 is email only.
+
+1. Create a Resend account.
+2. Verify a sending domain, or use the test sender `onboarding@resend.dev` (it only delivers to the Resend account owner's email).
+3. Add the key locally, not in git:
+
+```bash
+# .env.local
+RESEND_API_KEY=re_your_key
+EMAIL_FROM=Open Skate <onboarding@resend.dev>
+```
+
+Restart `npm run dev` after saving `.env.local`.
+
+Messages:
+
+- Skate invite: date and time (Eastern), rink name and address, team, jersey, personal confirm link.
+- Marketplace request, approval, decline.
+- Team or jersey change.
+- Payment receipt.
+- Weekly reminder to a group's regulars. Each group has an on/off switch. Each contact has a Regular flag. Vercel Cron calls `GET /api/cron/weekly-reminders` Mondays at 13:00 UTC. Captains can also send it from People.
+
+Every email has an unsubscribe link. Opted-out addresses are skipped and logged.
+
+`notification_log` stores channel, status, provider id, and error. On `/admin`, recent rows show whether Resend accepted them.
+
+### Weekly job without Vercel
+
+```bash
+curl -H "Authorization: Bearer $CRON_SECRET" http://127.0.0.1:43123/api/cron/weekly-reminders
+```
+
+Supabase `pg_cron` + `pg_net` can hit the same URL. Set `CRON_SECRET` in both places.
+
+### SMS later
+
+Not part of v1. There is no Twilio package and no SMS control in the UI. `notify()` can take an `sms` channel later. `SMS_ENABLED` defaults off. When you add it, US local numbers need A2P 10DLC (or a verified toll-free number). Trial accounts only text verified numbers and prefix the body.
+
+## Vercel
+
+- Framework: Next.js. Root directory: this repo.
+- Set every variable in `.env.example` that you use. `NEXT_PUBLIC_APP_URL` must be the production URL so email links are right.
+- `SESSION_SECRET`: long random string.
+- Cron is in `vercel.json`. Vercel sends `Authorization: Bearer <CRON_SECRET>` when that env var exists.
+- Do not set `DEMO_MODE=true` in production.
+
+## Tests
+
+```bash
+npm test
+npm run lint
+npm run build
+```
+
+Unit tests cover distance, roster spots, weekly-recipient rules, and the invite email body. They do not call Resend, Stripe, or Supabase.
+
+## What this build verified
+
+- `npm test` for geo, roster, phone, time, and email templates.
+- `npm run lint` and `npm run build`.
+- Demo mode pages: marketplace, request form, captain login, dashboard, roster, invite preview, and the admin captain form.
+
+Not verified against a live Supabase project, Stripe account, or Resend delivery. Add `RESEND_API_KEY` and send yourself an invite (the `onboarding@resend.dev` sender only reaches the Resend account owner) to confirm delivery.

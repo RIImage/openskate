@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+import { smsChannelStatus, summarizeDeliveries, weeklyReminderRecipients, shouldSendEmail } from "./notify-rules";
+import { renderSkateInvite, renderWeeklyReminder } from "./templates";
+import type { Contact } from "./types";
+
+const contact = (overrides: Partial<Contact>): Contact => ({
+  id: "c1",
+  captainId: "cap",
+  groupId: "g1",
+  fullName: "Matt Pelletier",
+  email: "matt.pelletier@example.com",
+  phone: "+14015550101",
+  isRegular: true,
+  emailOptOut: false,
+  unsubscribeToken: "tok",
+  createdAt: "2026-10-01T00:00:00.000Z",
+  ...overrides,
+});
+
+describe("email rules", () => {
+  it("skips a missing address and an opt-out", () => {
+    expect(shouldSendEmail({ email: null, emailOptOut: false }).status).toBe("skipped");
+    expect(shouldSendEmail({ email: "a@b.co", emailOptOut: true }).status).toBe("opted_out");
+    expect(shouldSendEmail({ email: "a@b.co", emailOptOut: false }).send).toBe(true);
+  });
+
+  it("only reminds regulars when the group switch is on", () => {
+    const contacts = [
+      contact({}),
+      contact({ id: "c2", isRegular: false, email: "skip@example.com" }),
+      contact({ id: "c3", emailOptOut: true, email: "out@example.com" }),
+      contact({ id: "c4", email: null }),
+    ];
+    expect(weeklyReminderRecipients(contacts, true).map((row) => row.id)).toEqual(["c1"]);
+    expect(weeklyReminderRecipients(contacts, false)).toEqual([]);
+  });
+
+  it("summarizes a send", () => {
+    expect(
+      summarizeDeliveries([
+        { status: "mock_sent" },
+        { status: "opted_out" },
+        { status: "skipped" },
+      ]),
+    ).toBe("Emailed 1 · 1 opted out · 1 skipped (no email)");
+  });
+
+  it("keeps SMS disabled unless the flag is exactly true", () => {
+    expect(smsChannelStatus(undefined)).toBe("disabled");
+    expect(smsChannelStatus("false")).toBe("disabled");
+    expect(smsChannelStatus("true")).toBe("unconfigured");
+  });
+});
+
+describe("skate invite email", () => {
+  const rendered = renderSkateInvite({
+    playerName: "Matt Pelletier",
+    skateTitle: "Thursday B at Thayer",
+    whenLabel: "Thursday, Nov 5, 8:00 PM ET",
+    whenShort: "Thu, Nov 5, 8:00 PM",
+    rinkName: "Thayer Arena",
+    rinkAddress: "975 Sandy Lane, Warwick, RI",
+    teamLabel: "Light",
+    jerseyColor: "White",
+    confirmUrl: "https://open.skate/confirm/cfm_matt",
+    unsubscribeUrl: "https://open.skate/unsubscribe/unsub_matt",
+  });
+
+  it("includes the skate, rink, team, jersey, and confirm link", () => {
+    expect(rendered.subject).toContain("Thayer Arena");
+    for (const part of [
+      "Thursday, Nov 5, 8:00 PM ET",
+      "Thayer Arena",
+      "975 Sandy Lane, Warwick, RI",
+      "Light",
+      "White",
+      "https://open.skate/confirm/cfm_matt",
+      "https://open.skate/unsubscribe/unsub_matt",
+    ]) {
+      expect(rendered.text).toContain(part);
+      expect(rendered.html).toContain(part);
+    }
+  });
+});
+
+describe("weekly reminder email", () => {
+  it("lists each skate and its confirm link", () => {
+    const rendered = renderWeeklyReminder({
+      playerName: "Erin Souza",
+      groupName: "Tuesday Regulars",
+      skates: [
+        {
+          title: "Tuesday regulars",
+          whenLabel: "Tuesday, Nov 3, 8:30 PM ET",
+          rinkName: "Cranston Veterans Memorial Rink",
+          rinkAddress: "900 Phenix Avenue, Cranston, RI",
+          confirmUrl: "https://open.skate/confirm/cfm_erin",
+        },
+      ],
+      unsubscribeUrl: "https://open.skate/unsubscribe/unsub_erin",
+    });
+    expect(rendered.text).toContain("Tuesday Regulars");
+    expect(rendered.html).toContain("https://open.skate/confirm/cfm_erin");
+    expect(rendered.html).toContain("900 Phenix Avenue, Cranston, RI");
+  });
+});

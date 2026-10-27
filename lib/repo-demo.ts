@@ -1,0 +1,813 @@
+import "server-only";
+
+import { loadDb, updateDb, type DemoDb } from "@/lib/demo-db";
+import { newId, newToken } from "@/lib/ids";
+import { hashPassword, verifyPassword } from "@/lib/password";
+import { clearDemoSession, readDemoSession, setDemoSession } from "@/lib/session";
+import { haversineMiles, matchesSkill, type LatLng } from "@/shared/geo";
+import { isEmail, isValidSlug, toE164 } from "@/shared/phone";
+import { applyPaymentPaid, assignmentChanged, spotsRemaining } from "@/shared/roster";
+import { isWithinNextDays } from "@/shared/time";
+import type {
+  ConnectAccount,
+  Contact,
+  Group,
+  GuestSkater,
+  JoinRequest,
+  NotificationLog,
+  Payment,
+  Profile,
+  Rink,
+  RosterEntry,
+  Skate,
+  SkateCard,
+} from "@/shared/types";
+import {
+  RepoError,
+  type ConfirmBundle,
+  type CreateCaptainInput,
+  type CreateContactInput,
+  type CreateRinkInput,
+  type CreateSkateInput,
+  type JoinBundle,
+  type JoinInput,
+  type ManualRosterInput,
+  type Repo,
+  type SkateWithRink,
+} from "@/lib/repo-types";
+
+function nowIso(): string {
+  return new Date().toISOString();
+}
+
+function requireProfile(db: DemoDb, id: string): Profile {
+  const profile = db.profiles.find((row) => row.id === id);
+  if (!profile) throw new RepoError("That account is gone.");
+  return profile;
+}
+
+function requireOwnSkate(db: DemoDb, skateId: string, captainId: string): Skate {
+  const skate = db.skates.find((row) => row.id === skateId);
+  if (!skate || skate.captainId !== captainId) throw new RepoError("That skate is not on your list.");
+  return skate;
+}
+
+function cardFor(db: DemoDb, skate: Skate, origin: LatLng): SkateCard | null {
+  const rink = db.rinks.find((row) => row.id === skate.rinkId);
+  const captain = db.profiles.find((row) => row.id === skate.captainId);
+  if (!rink || !captain) return null;
+  const roster = db.roster.filter((row) => row.skateId === skate.id);
+  return {
+    id: skate.id,
+    title: skate.title,
+    startsAt: skate.startsAt,
+    endsAt: skate.endsAt,
+    priceCents: skate.priceCents,
+    totalSpots: skate.totalSpots,
+    spotsRemaining: spotsRemaining(skate.totalSpots, roster),
+    skillLevel: skate.skillLevel,
+    notes: skate.notes,
+    openToPublic: skate.openToPublic,
+    status: skate.status,
+    rinkId: rink.id,
+    rinkName: rink.name,
+    rinkAddress: `${rink.address}, ${rink.city}, ${rink.region}`,
+    rinkCity: rink.city,
+    rinkRegion: rink.region,
+    lat: rink.lat,
+    lng: rink.lng,
+    captainId: captain.id,
+    captainName: captain.fullName,
+    distanceMiles: haversineMiles(origin, rink),
+  };
+}
+
+function withRink(db: DemoDb, skate: Skate): SkateWithRink {
+  const rink = db.rinks.find((row) => row.id === skate.rinkId);
+  if (!rink) throw new RepoError("That rink is missing.");
+  const roster = db.roster.filter((row) => row.skateId === skate.id);
+  return {
+    ...skate,
+    rink,
+    spotsRemaining: spotsRemaining(skate.totalSpots, roster),
+    inCount: roster.filter((row) => row.status === "in").length,
+    pendingCount: roster.filter((row) => row.status === "pending").length,
+  };
+}
+
+function rosterFromContact(skateId: string, contact: Contact): RosterEntry {
+  const stamp = nowIso();
+  return {
+    id: newId(),
+    skateId,
+    contactId: contact.id,
+    guestSkaterId: null,
+    fullName: contact.fullName,
+    email: contact.email,
+    phone: contact.phone,
+    status: "pending",
+    team: null,
+    jerseyColor: null,
+    paymentStatus: "waived",
+    confirmToken: newToken(),
+    emailOptOut: contact.emailOptOut,
+    unsubscribeToken: newToken(),
+    createdAt: stamp,
+    updatedAt: stamp,
+  };
+}
+
+function applyOpt(db: DemoDb, token: string, optedOut: boolean): { found: boolean; email: string | null } {
+  let found = false;
+  let email: string | null = null;
+  for (const contact of db.contacts) {
+    if (contact.unsubscribeToken !== token) continue;
+    contact.emailOptOut = optedOut;
+    found = true;
+    email = contact.email;
+    for (const row of db.roster) {
+      if (row.contactId === contact.id) row.emailOptOut = optedOut;
+    }
+  }
+  for (const guest of db.guests) {
+    if (guest.unsubscribeToken !== token) continue;
+    guest.emailOptOut = optedOut;
+    found = true;
+    email = guest.email;
+    for (const row of db.roster) {
+      if (row.guestSkaterId === guest.id) row.emailOptOut = optedOut;
+    }
+  }
+  for (const row of db.roster) {
+    if (row.unsubscribeToken !== token) continue;
+    row.emailOptOut = optedOut;
+    found = true;
+    email = email ?? row.email;
+  }
+  for (const profile of db.profiles) {
+    if (profile.unsubscribeToken !== token) continue;
+    profile.emailOptOut = optedOut;
+    found = true;
+    email = profile.email;
+  }
+  return { found, email };
+}
+
+export const demoRepo: Repo = {
+  async signIn(identifier, password) {
+    const db = loadDb();
+    const key = identifier.trim().toLowerCase();
+    const profile = db.profiles.find(
+      (row) => row.email.toLowerCase() === key || row.username?.toLowerCase() === key,
+    );
+    if (!profile || !profile.active) return null;
+    const cred = db.credentials.find((row) => row.userId === profile.id);
+    if (!cred || !verifyPassword(password, cred.passwordHash)) return null;
+    await setDemoSession(profile.id);
+    return profile;
+  },
+
+  async signOut() {
+    await clearDemoSession();
+  },
+
+  async currentProfile() {
+    const id = await readDemoSession();
+    if (!id) return null;
+    const profile = loadDb().profiles.find((row) => row.id === id);
+    if (!profile?.active) return null;
+    return profile;
+  },
+
+  async listCaptains() {
+    return loadDb()
+      .profiles.filter((row) => row.role === "captain")
+      .sort((a, b) => a.fullName.localeCompare(b.fullName));
+  },
+
+  async createCaptain(input: CreateCaptainInput) {
+    const fullName = input.fullName.trim();
+    const email = input.email.trim().toLowerCase();
+    const username = input.username.trim().toLowerCase();
+    if (fullName.length < 2) throw new RepoError("Enter the captain's name.");
+    if (!isEmail(email)) throw new RepoError("Enter a valid email.");
+    if (!isValidSlug(username)) throw new RepoError("Use a short slug: lowercase letters, numbers, and dashes.");
+    if (input.password.length < 8) throw new RepoError("Use at least 8 characters for the password.");
+    return updateDb((db) => {
+      if (db.profiles.some((row) => row.email.toLowerCase() === email)) {
+        throw new RepoError("That email already has an account.");
+      }
+      if (db.profiles.some((row) => row.username === username)) {
+        throw new RepoError("That username is taken.");
+      }
+      const profile: Profile = {
+        id: newId(),
+        role: "captain",
+        fullName,
+        email,
+        username,
+        inviteToken: newToken(),
+        active: true,
+        phone: null,
+        emailOptOut: false,
+        unsubscribeToken: newToken(),
+        createdAt: nowIso(),
+      };
+      db.profiles.push(profile);
+      db.credentials.push({ userId: profile.id, passwordHash: hashPassword(input.password) });
+      return profile;
+    });
+  },
+
+  async resetCaptainPassword(id, password) {
+    if (password.length < 8) throw new RepoError("Use at least 8 characters for the password.");
+    return updateDb((db) => {
+      const profile = requireProfile(db, id);
+      if (profile.role !== "captain") throw new RepoError("That account is not a captain.");
+      const cred = db.credentials.find((row) => row.userId === id);
+      const next = { userId: id, passwordHash: hashPassword(password) };
+      if (cred) cred.passwordHash = next.passwordHash;
+      else db.credentials.push(next);
+      return profile;
+    });
+  },
+
+  async setCaptainActive(id, active) {
+    return updateDb((db) => {
+      const profile = requireProfile(db, id);
+      if (profile.role !== "captain") throw new RepoError("That account is not a captain.");
+      profile.active = active;
+      return profile;
+    });
+  },
+
+  async getCaptainBySlug(slug) {
+    return loadDb().profiles.find((row) => row.role === "captain" && row.username === slug.toLowerCase()) ?? null;
+  },
+
+  async listRinks() {
+    return [...loadDb().rinks].sort((a, b) => a.name.localeCompare(b.name));
+  },
+
+  async createRink(input: CreateRinkInput) {
+    if (!input.name.trim() || !input.address.trim()) throw new RepoError("A rink needs a name and address.");
+    if (!Number.isFinite(input.lat) || !Number.isFinite(input.lng)) throw new RepoError("Enter latitude and longitude.");
+    return updateDb((db) => {
+      const rink: Rink = {
+        id: newId(),
+        name: input.name.trim(),
+        address: input.address.trim(),
+        city: input.city.trim(),
+        region: input.region.trim().toUpperCase(),
+        lat: input.lat,
+        lng: input.lng,
+        createdBy: input.createdBy,
+      };
+      db.rinks.push(rink);
+      return rink;
+    });
+  },
+
+  async listGroups(captainId) {
+    return loadDb().groups.filter((row) => row.captainId === captainId);
+  },
+
+  async createGroup(captainId, name, weeklyReminderEnabled) {
+    const trimmed = name.trim();
+    if (trimmed.length < 2) throw new RepoError("Name the group.");
+    return updateDb((db) => {
+      const group: Group = {
+        id: newId(),
+        captainId,
+        name: trimmed,
+        weeklyReminderEnabled,
+        createdAt: nowIso(),
+      };
+      db.groups.push(group);
+      return group;
+    });
+  },
+
+  async setGroupReminder(groupId, captainId, enabled) {
+    return updateDb((db) => {
+      const group = db.groups.find((row) => row.id === groupId && row.captainId === captainId);
+      if (!group) throw new RepoError("That group is not yours.");
+      group.weeklyReminderEnabled = enabled;
+      return group;
+    });
+  },
+
+  async getGroup(id) {
+    return loadDb().groups.find((row) => row.id === id) ?? null;
+  },
+
+  async listReminderGroups() {
+    return loadDb().groups.filter((row) => row.weeklyReminderEnabled);
+  },
+
+  async listContacts(captainId) {
+    return loadDb()
+      .contacts.filter((row) => row.captainId === captainId)
+      .sort((a, b) => a.fullName.localeCompare(b.fullName));
+  },
+
+  async createContact(input: CreateContactInput) {
+    const fullName = input.fullName.trim();
+    if (fullName.length < 2) throw new RepoError("Enter a name.");
+    const email = input.email?.trim().toLowerCase() || null;
+    if (email && !isEmail(email)) throw new RepoError("That email doesn't look right.");
+    let phone: string | null = null;
+    if (input.phone?.trim()) {
+      phone = toE164(input.phone);
+      if (!phone) throw new RepoError("Use a 10-digit phone number, or leave it blank.");
+    }
+    return updateDb((db) => {
+      const contact: Contact = {
+        id: newId(),
+        captainId: input.captainId,
+        groupId: input.groupId,
+        fullName,
+        email,
+        phone,
+        isRegular: input.isRegular,
+        emailOptOut: false,
+        unsubscribeToken: newToken(),
+        createdAt: nowIso(),
+      };
+      db.contacts.push(contact);
+      return contact;
+    });
+  },
+
+  async setContactRegular(id, captainId, isRegular) {
+    return updateDb((db) => {
+      const contact = db.contacts.find((row) => row.id === id && row.captainId === captainId);
+      if (!contact) throw new RepoError("That contact is not yours.");
+      contact.isRegular = isRegular;
+      return contact;
+    });
+  },
+
+  async listOpenSkates({ origin, miles, skill }) {
+    const db = loadDb();
+    const now = Date.now();
+    return db.skates
+      .filter((skate) => skate.openToPublic && skate.status === "scheduled" && new Date(skate.startsAt).getTime() > now)
+      .map((skate) => cardFor(db, skate, origin))
+      .filter((card): card is SkateCard => {
+        if (!card) return false;
+        const captain = db.profiles.find((row) => row.id === card.captainId);
+        return Boolean(
+          captain?.active &&
+            captain.role === "captain" &&
+            matchesSkill(card.skillLevel, skill) &&
+            card.distanceMiles <= miles &&
+            card.spotsRemaining > 0,
+        );
+      })
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  },
+
+  async getPublicSkate(id, origin) {
+    const db = loadDb();
+    const skate = db.skates.find((row) => row.id === id);
+    if (!skate || !skate.openToPublic || skate.status !== "scheduled") return null;
+    if (new Date(skate.startsAt).getTime() <= Date.now()) return null;
+    const captain = db.profiles.find((row) => row.id === skate.captainId);
+    if (!captain?.active) return null;
+    return cardFor(db, skate, origin);
+  },
+
+  async listCaptainSkates(captainId) {
+    const db = loadDb();
+    return db.skates
+      .filter((row) => row.captainId === captainId)
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt))
+      .map((skate) => withRink(db, skate));
+  },
+
+  async getSkate(id) {
+    return loadDb().skates.find((row) => row.id === id) ?? null;
+  },
+
+  async getRink(id) {
+    return loadDb().rinks.find((row) => row.id === id) ?? null;
+  },
+
+  async createSkate(input: CreateSkateInput) {
+    if (input.title.trim().length < 2) throw new RepoError("Name the skate.");
+    if (input.totalSpots < 2 || input.totalSpots > 40) throw new RepoError("Spots should be between 2 and 40.");
+    return updateDb((db) => {
+      if (!db.rinks.some((row) => row.id === input.rinkId)) throw new RepoError("Pick a rink.");
+      const skate: Skate = {
+        id: newId(),
+        captainId: input.captainId,
+        groupId: input.groupId,
+        rinkId: input.rinkId,
+        title: input.title.trim(),
+        startsAt: input.startsAt,
+        endsAt: input.endsAt,
+        priceCents: input.priceCents,
+        totalSpots: input.totalSpots,
+        skillLevel: input.skillLevel,
+        notes: input.notes?.trim() || null,
+        openToPublic: input.openToPublic,
+        status: "scheduled",
+        createdAt: nowIso(),
+      };
+      db.skates.push(skate);
+      if (input.addRegulars && input.groupId) {
+        const regulars = db.contacts.filter(
+          (row) => row.groupId === input.groupId && row.captainId === input.captainId && row.isRegular,
+        );
+        for (const contact of regulars) db.roster.push(rosterFromContact(skate.id, contact));
+      }
+      return skate;
+    });
+  },
+
+  async setSkatePublic(id, captainId, open) {
+    updateDb((db) => {
+      requireOwnSkate(db, id, captainId).openToPublic = open;
+    });
+  },
+
+  async setSkateStatus(id, captainId, status) {
+    updateDb((db) => {
+      requireOwnSkate(db, id, captainId).status = status;
+    });
+  },
+
+  async listRoster(skateId) {
+    return loadDb()
+      .roster.filter((row) => row.skateId === skateId)
+      .sort((a, b) => a.fullName.localeCompare(b.fullName));
+  },
+
+  async addContactToRoster(skateId, captainId, contactId) {
+    return updateDb((db) => {
+      requireOwnSkate(db, skateId, captainId);
+      const contact = db.contacts.find((row) => row.id === contactId && row.captainId === captainId);
+      if (!contact) throw new RepoError("That contact is not yours.");
+      if (db.roster.some((row) => row.skateId === skateId && row.contactId === contactId)) {
+        throw new RepoError(`${contact.fullName} is already on this skate.`);
+      }
+      const row = rosterFromContact(skateId, contact);
+      db.roster.push(row);
+      return row;
+    });
+  },
+
+  async addManualRoster(skateId, captainId, input: ManualRosterInput) {
+    const fullName = input.fullName.trim();
+    if (fullName.length < 2) throw new RepoError("Enter a name.");
+    const email = input.email?.trim().toLowerCase() || null;
+    if (email && !isEmail(email)) throw new RepoError("That email doesn't look right.");
+    let phone: string | null = null;
+    if (input.phone?.trim()) {
+      phone = toE164(input.phone);
+      if (!phone) throw new RepoError("Use a 10-digit phone number, or leave it blank.");
+    }
+    return updateDb((db) => {
+      requireOwnSkate(db, skateId, captainId);
+      const stamp = nowIso();
+      const row: RosterEntry = {
+        id: newId(),
+        skateId,
+        contactId: null,
+        guestSkaterId: null,
+        fullName,
+        email,
+        phone,
+        status: "pending",
+        team: null,
+        jerseyColor: null,
+        paymentStatus: "waived",
+        confirmToken: newToken(),
+        emailOptOut: false,
+        unsubscribeToken: newToken(),
+        createdAt: stamp,
+        updatedAt: stamp,
+      };
+      db.roster.push(row);
+      return row;
+    });
+  },
+
+  async setRosterStatus(id, captainId, status) {
+    return updateDb((db) => {
+      const row = db.roster.find((entry) => entry.id === id);
+      if (!row) throw new RepoError("That player is not on the roster.");
+      requireOwnSkate(db, row.skateId, captainId);
+      row.status = status;
+      row.updatedAt = nowIso();
+      return row;
+    });
+  },
+
+  async setRosterStatusByToken(token, status) {
+    return updateDb((db) => {
+      const row = db.roster.find((entry) => entry.confirmToken === token);
+      if (!row) throw new RepoError("This confirm link is not valid.");
+      const skate = db.skates.find((entry) => entry.id === row.skateId);
+      if (!skate || skate.status === "cancelled") throw new RepoError("This skate was cancelled.");
+      row.status = status;
+      row.updatedAt = nowIso();
+      return row;
+    });
+  },
+
+  async setRosterAssignment(id, captainId, team, jerseyColor) {
+    return updateDb((db) => {
+      const row = db.roster.find((entry) => entry.id === id);
+      if (!row) throw new RepoError("That player is not on the roster.");
+      requireOwnSkate(db, row.skateId, captainId);
+      const next = { team, jerseyColor };
+      const changed = assignmentChanged(row, next);
+      row.team = team;
+      row.jerseyColor = jerseyColor;
+      row.updatedAt = nowIso();
+      return { entry: row, changed };
+    });
+  },
+
+  async getConfirmBundle(token): Promise<ConfirmBundle | null> {
+    const db = loadDb();
+    const entry = db.roster.find((row) => row.confirmToken === token);
+    if (!entry) return null;
+    const skate = db.skates.find((row) => row.id === entry.skateId);
+    const rink = skate ? db.rinks.find((row) => row.id === skate.rinkId) : undefined;
+    const captain = skate ? db.profiles.find((row) => row.id === skate.captainId) : undefined;
+    if (!skate || !rink || !captain) return null;
+    return { entry, skate, rink, captainName: captain.fullName };
+  },
+
+  async createJoinRequest(input: JoinInput) {
+    const fullName = input.fullName.trim();
+    const email = input.email.trim().toLowerCase();
+    if (fullName.length < 2) throw new RepoError("Enter your name.");
+    if (!isEmail(email)) throw new RepoError("Enter a valid email so we can send updates.");
+    let phone: string | null = null;
+    if (input.phone?.trim()) {
+      phone = toE164(input.phone);
+      if (!phone) throw new RepoError("Use a 10-digit phone number, or leave it blank.");
+    }
+    return updateDb((db) => {
+      const skate = db.skates.find((row) => row.id === input.skateId);
+      const captain = skate ? db.profiles.find((row) => row.id === skate.captainId) : undefined;
+      if (!skate || !skate.openToPublic || skate.status !== "scheduled" || !captain?.active) {
+        throw new RepoError("That skate is not open.");
+      }
+      if (new Date(skate.startsAt).getTime() <= Date.now()) throw new RepoError("That skate already started.");
+      const existing = db.joinRequests.find((row) => row.skateId === skate.id && row.email === email);
+      if (existing) return { request: existing, created: false };
+      const roster = db.roster.filter((row) => row.skateId === skate.id);
+      if (spotsRemaining(skate.totalSpots, roster) <= 0) throw new RepoError("That skate is full.");
+      let guest = db.guests.find((row) => row.email === email);
+      if (!guest) {
+        guest = {
+          id: newId(),
+          email,
+          fullName,
+          phone,
+          emailOptOut: false,
+          unsubscribeToken: newToken(),
+          createdAt: nowIso(),
+        } satisfies GuestSkater;
+        db.guests.push(guest);
+      } else {
+        guest.fullName = fullName;
+        if (phone) guest.phone = phone;
+      }
+      const request: JoinRequest = {
+        id: newId(),
+        skateId: skate.id,
+        guestSkaterId: guest.id,
+        fullName,
+        email,
+        phone,
+        status: "pending",
+        viewToken: newToken(),
+        createdAt: nowIso(),
+      };
+      db.joinRequests.push(request);
+      return { request, created: true };
+    });
+  },
+
+  async listJoinRequests(captainId) {
+    const db = loadDb();
+    const skateIds = new Set(db.skates.filter((row) => row.captainId === captainId).map((row) => row.id));
+    return db.joinRequests
+      .filter((row) => skateIds.has(row.skateId))
+      .map((row) => ({
+        ...row,
+        skateTitle: db.skates.find((skate) => skate.id === row.skateId)?.title ?? "Skate",
+      }))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  },
+
+  async getJoinBundle(token): Promise<JoinBundle | null> {
+    const db = loadDb();
+    const request = db.joinRequests.find((row) => row.viewToken === token);
+    if (!request) return null;
+    const skate = db.skates.find((row) => row.id === request.skateId);
+    const rink = skate ? db.rinks.find((row) => row.id === skate.rinkId) : undefined;
+    const captain = skate ? db.profiles.find((row) => row.id === skate.captainId) : undefined;
+    if (!skate || !rink || !captain) return null;
+    const roster =
+      db.roster.find((row) => row.guestSkaterId === request.guestSkaterId && row.skateId === skate.id) ?? null;
+    const payment = roster
+      ? (db.payments.find((row) => row.rosterId === roster.id && row.status !== "failed") ?? null)
+      : null;
+    return { request, skate, rink, roster, payment, captainName: captain.fullName };
+  },
+
+  async setJoinStatus(id, captainId, status) {
+    return updateDb((db) => {
+      const request = db.joinRequests.find((row) => row.id === id);
+      if (!request) throw new RepoError("That request is gone.");
+      const skate = requireOwnSkate(db, request.skateId, captainId);
+      if (status === "declined") {
+        request.status = "declined";
+        return { request, roster: null };
+      }
+      const existing =
+        db.roster.find((row) => row.skateId === skate.id && row.guestSkaterId === request.guestSkaterId) ?? null;
+      if (existing) {
+        request.status = "approved";
+        return { request, roster: existing };
+      }
+      const taken = db.roster.filter((row) => row.skateId === skate.id);
+      if (spotsRemaining(skate.totalSpots, taken) <= 0) throw new RepoError("No spots left to approve.");
+      const guest = db.guests.find((row) => row.id === request.guestSkaterId);
+      const stamp = nowIso();
+      const roster: RosterEntry = {
+        id: newId(),
+        skateId: skate.id,
+        contactId: null,
+        guestSkaterId: request.guestSkaterId,
+        fullName: request.fullName,
+        email: request.email,
+        phone: request.phone,
+        status: "pending",
+        team: null,
+        jerseyColor: null,
+        paymentStatus: "unpaid",
+        confirmToken: newToken(),
+        emailOptOut: guest?.emailOptOut ?? false,
+        unsubscribeToken: newToken(),
+        createdAt: stamp,
+        updatedAt: stamp,
+      };
+      db.roster.push(roster);
+      request.status = "approved";
+      return { request, roster };
+    });
+  },
+
+  async getConnect(captainId) {
+    return loadDb().connectAccounts.find((row) => row.captainId === captainId) ?? null;
+  },
+
+  async saveConnect(input) {
+    return updateDb((db) => {
+      const existing = db.connectAccounts.find((row) => row.captainId === input.captainId);
+      const stamp = nowIso();
+      if (existing) {
+        Object.assign(existing, input, { updatedAt: stamp });
+        return existing;
+      }
+      const row: ConnectAccount = { ...input, id: newId(), createdAt: stamp, updatedAt: stamp };
+      db.connectAccounts.push(row);
+      return row;
+    });
+  },
+
+  async updateConnectFlags(stripeAccountId, flags) {
+    updateDb((db) => {
+      const row = db.connectAccounts.find((account) => account.stripeAccountId === stripeAccountId);
+      if (!row) return;
+      row.chargesEnabled = flags.chargesEnabled;
+      row.payoutsEnabled = flags.payoutsEnabled;
+      row.detailsSubmitted = flags.detailsSubmitted;
+      row.updatedAt = nowIso();
+    });
+  },
+
+  async createPayment(input) {
+    return updateDb((db) => {
+      const existing = db.payments.find((row) => row.rosterId === input.rosterId && row.status === "pending");
+      if (existing) return existing;
+      const payment: Payment = {
+        id: newId(),
+        skateId: input.skateId,
+        rosterId: input.rosterId,
+        joinRequestId: input.joinRequestId,
+        guestSkaterId: input.guestSkaterId,
+        stripeCheckoutSessionId: null,
+        stripePaymentIntentId: null,
+        amountCents: input.amountCents,
+        applicationFeeCents: input.applicationFeeCents,
+        currency: "usd",
+        status: "pending",
+        captainStripeAccountId: input.captainStripeAccountId,
+        createdAt: nowIso(),
+      };
+      db.payments.push(payment);
+      const roster = db.roster.find((row) => row.id === input.rosterId);
+      if (roster) roster.paymentStatus = "pending";
+      return payment;
+    });
+  },
+
+  async attachCheckout(paymentId, sessionId) {
+    updateDb((db) => {
+      const payment = db.payments.find((row) => row.id === paymentId);
+      if (payment) payment.stripeCheckoutSessionId = sessionId;
+    });
+  },
+
+  async getPayment(id) {
+    return loadDb().payments.find((row) => row.id === id) ?? null;
+  },
+
+  async markPaymentPaid(id, stripe) {
+    return updateDb((db) => {
+      const payment = db.payments.find((row) => row.id === id);
+      if (!payment) return null;
+      if (payment.status === "paid") return payment;
+      payment.status = "paid";
+      if (stripe?.paymentIntentId) payment.stripePaymentIntentId = stripe.paymentIntentId;
+      const roster = db.roster.find((row) => row.id === payment.rosterId);
+      if (roster) Object.assign(roster, applyPaymentPaid(roster), { updatedAt: nowIso() });
+      return payment;
+    });
+  },
+
+  async markPaymentPaidBySession(sessionId, paymentIntentId) {
+    const payment = loadDb().payments.find((row) => row.stripeCheckoutSessionId === sessionId);
+    if (!payment) return null;
+    return this.markPaymentPaid(payment.id, { paymentIntentId });
+  },
+
+  async logNotification(entry) {
+    return updateDb((db) => {
+      const row: NotificationLog = { ...entry, id: newId(), createdAt: nowIso() };
+      db.notifications.unshift(row);
+      return row;
+    });
+  },
+
+  async listNotifications(filter) {
+    const rows = loadDb().notifications.filter((row) => (filter?.skateId ? row.skateId === filter.skateId : true));
+    return rows.slice(0, filter?.limit ?? 40);
+  },
+
+  async hasWeeklyReminder(groupId, recipient, weekKey) {
+    return loadDb().notifications.some(
+      (row) =>
+        row.template === "weekly_reminder" &&
+        row.groupId === groupId &&
+        row.recipient === recipient &&
+        row.metadata?.weekKey === weekKey &&
+        (row.status === "sent" || row.status === "mock_sent"),
+    );
+  },
+
+  async unsubscribe(token, optedOut) {
+    return updateDb((db) => applyOpt(db, token, optedOut));
+  },
+
+  async listGroupRegulars(groupId) {
+    return loadDb().contacts.filter((row) => row.groupId === groupId && row.isRegular);
+  },
+
+  async listGroupSkatesUpcoming(groupId, withinDays) {
+    const db = loadDb();
+    const now = new Date();
+    return db.skates
+      .filter(
+        (skate) =>
+          skate.groupId === groupId &&
+          skate.status === "scheduled" &&
+          isWithinNextDays(skate.startsAt, withinDays, now),
+      )
+      .map((skate) => {
+        const rink = db.rinks.find((row) => row.id === skate.rinkId)!;
+        return { ...skate, rink };
+      });
+  },
+
+  async findRosterForContact(skateId, contactId) {
+    return loadDb().roster.find((row) => row.skateId === skateId && row.contactId === contactId) ?? null;
+  },
+
+  async getContact(id) {
+    return loadDb().contacts.find((row) => row.id === id) ?? null;
+  },
+
+  async getGuest(id) {
+    return loadDb().guests.find((row) => row.id === id) ?? null;
+  },
+};

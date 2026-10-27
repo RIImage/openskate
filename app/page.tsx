@@ -1,0 +1,130 @@
+import Link from "next/link";
+import { Wordmark } from "@/components/brand";
+import { UseLocation } from "@/components/bits";
+import { SkillBadge } from "@/components/ui/badge";
+import { getRepo } from "@/lib/repo";
+import { one } from "@/lib/query";
+import { formatMiles, formatUsd } from "@/shared/format";
+import { DEFAULT_RADIUS_MILES, EAST_GREENWICH } from "@/shared/geo";
+import { formatWhenShort } from "@/shared/time";
+import { RADIUS_OPTIONS, SKILL_LEVELS } from "@/shared/types";
+
+export default async function MarketplacePage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const query = await searchParams;
+  const miles = Number(one(query.miles) ?? DEFAULT_RADIUS_MILES);
+  const radius = RADIUS_OPTIONS.includes(miles as (typeof RADIUS_OPTIONS)[number]) ? miles : DEFAULT_RADIUS_MILES;
+  const skill = one(query.skill) ?? "All";
+  const lat = Number(one(query.lat) ?? EAST_GREENWICH.lat);
+  const lng = Number(one(query.lng) ?? EAST_GREENWICH.lng);
+  const origin = Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : EAST_GREENWICH;
+  const nearYou = one(query.near) === "you";
+  const place = nearYou ? "you" : EAST_GREENWICH.label;
+  const repo = await getRepo();
+  const skates = await repo.listOpenSkates({
+    origin,
+    miles: radius,
+    skill: skill === "All" ? null : skill,
+  });
+
+  function href(next: { miles?: number; skill?: string; clearNear?: boolean }) {
+    const params = new URLSearchParams();
+    params.set("miles", String(next.miles ?? radius));
+    params.set("skill", next.skill ?? skill);
+    if (!next.clearNear && nearYou) {
+      params.set("lat", String(origin.lat));
+      params.set("lng", String(origin.lng));
+      params.set("near", "you");
+    }
+    return `/?${params.toString()}`;
+  }
+
+  return (
+    <div>
+      <header className="ice-sheet text-white">
+        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
+          <Wordmark tone="light" />
+          <Link href="/captains" className="text-sm font-semibold text-white/80">
+            Captains
+          </Link>
+        </div>
+        <div className="mx-auto max-w-3xl px-4 pb-8 pt-2">
+          <p className="font-display text-5xl uppercase leading-none tracking-wide sm:text-6xl">Open ice near East Greenwich</p>
+          <p className="mt-3 max-w-xl text-base text-white/80">
+            Captains post the spots their roster didn&apos;t fill. Browse pickup hockey within {radius} miles of {place} — Rhode Island, eastern Connecticut, and southern Massachusetts.
+          </p>
+        </div>
+      </header>
+      <main className="mx-auto grid max-w-3xl gap-4 px-4 py-5">
+        <div className="flex flex-wrap items-center gap-2">
+          {["All", ...SKILL_LEVELS].map((level) => (
+            <Link
+              key={level}
+              href={href({ skill: level })}
+              className={`rounded-full px-3 py-1.5 text-sm font-semibold ${skill === level ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-line"}`}
+            >
+              {level === "All" ? "All levels" : level}
+            </Link>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {RADIUS_OPTIONS.map((option) => (
+            <Link
+              key={option}
+              href={href({ miles: option })}
+              className={`rounded-full px-3 py-1.5 text-sm font-semibold ${radius === option ? "bg-glacier text-white" : "bg-white text-ink ring-1 ring-line"}`}
+            >
+              {option} mi
+            </Link>
+          ))}
+          <UseLocation />
+          {nearYou ? (
+            <Link href={href({ clearNear: true })} className="text-sm font-semibold text-glacier">
+              Reset to East Greenwich
+            </Link>
+          ) : null}
+        </div>
+        {skates.length === 0 ? (
+          <div className="rounded-3xl bg-white p-6 ring-1 ring-line">
+            <h2 className="font-display text-3xl uppercase">No open ice in this radius</h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Nothing public within {radius} miles of {place}
+              {skill !== "All" ? ` at level ${skill}` : ""}. Widen the distance, or check back after captains post leftover spots.
+            </p>
+          </div>
+        ) : (
+          <ul className="grid gap-3">
+            {skates.map((skate) => (
+              <li key={skate.id}>
+                <Link href={`/skates/${skate.id}`} className="block rounded-3xl bg-white p-4 ring-1 ring-line">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-display text-3xl uppercase leading-none">{formatWhenShort(skate.startsAt)}</p>
+                      <h2 className="mt-1 text-lg font-semibold">{skate.title}</h2>
+                      <p className="text-sm text-slate-600">
+                        {skate.rinkName} · {skate.rinkCity}, {skate.rinkRegion} · {formatMiles(skate.distanceMiles)}
+                      </p>
+                    </div>
+                    <SkillBadge level={skate.skillLevel} />
+                  </div>
+                  <div className="mt-3 flex items-center justify-between text-sm font-semibold">
+                    <span>
+                      {skate.spotsRemaining} spot{skate.spotsRemaining === 1 ? "" : "s"} left
+                    </span>
+                    <span>{formatUsd(skate.priceCents)} / skater</span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="pb-6 text-sm text-slate-500">
+          Run by Joseph Morel in East Greenwich. Skaters don&apos;t need an account. Captains sign in from the link Joseph sends.
+        </p>
+      </main>
+    </div>
+  );
+}

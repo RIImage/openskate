@@ -1,0 +1,66 @@
+import { redirect } from "next/navigation";
+import { decideJoin } from "@/app/actions";
+import { Notice } from "@/components/brand";
+import { SubmitButton } from "@/components/bits";
+import { Pill } from "@/components/ui/badge";
+import { getRepo } from "@/lib/repo";
+import { one } from "@/lib/query";
+
+export default async function RequestsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const notice = one((await searchParams).notice);
+  const repo = await getRepo();
+  const profile = await repo.currentProfile();
+  if (!profile || profile.role !== "captain") redirect("/captains");
+  const requests = await repo.listJoinRequests(profile.id);
+
+  return (
+    <>
+      <h1 className="font-display text-4xl uppercase leading-none">Requests</h1>
+      <Notice text={notice} />
+      {requests.length === 0 ? (
+        <p className="rounded-3xl bg-white p-4 text-sm text-slate-600 ring-1 ring-line">
+          No skaters have asked for a spot yet. Open a skate to the marketplace and they can request with name and email.
+        </p>
+      ) : (
+        <ul className="grid gap-3">
+          {requests.map((request) => (
+            <li key={request.id} className="rounded-3xl bg-white p-4 ring-1 ring-line">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-semibold">{request.fullName}</h2>
+                  <p className="text-sm text-slate-600">{request.email}</p>
+                  <p className="text-sm text-slate-500">{request.skateTitle}</p>
+                </div>
+                <Pill tone={request.status === "approved" ? "good" : request.status === "declined" ? "out" : "warn"}>
+                  {request.status}
+                </Pill>
+              </div>
+              {request.status === "pending" ? (
+                <div className="mt-3 grid grid-cols-2 gap-2">
+                  <form action={decideJoin}>
+                    <input type="hidden" name="id" value={request.id} />
+                    <input type="hidden" name="status" value="approved" />
+                    <SubmitButton className="w-full" variant="good" pendingLabel="…">
+                      Approve
+                    </SubmitButton>
+                  </form>
+                  <form action={decideJoin}>
+                    <input type="hidden" name="id" value={request.id} />
+                    <input type="hidden" name="status" value="declined" />
+                    <SubmitButton className="w-full" variant="outline" pendingLabel="…">
+                      Decline
+                    </SubmitButton>
+                  </form>
+                </div>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,175 @@
+import type { LatLng } from "@/shared/geo";
+import type {
+  ConnectAccount,
+  Contact,
+  Group,
+  GuestSkater,
+  JoinRequest,
+  NotificationLog,
+  Payment,
+  Profile,
+  Rink,
+  RosterEntry,
+  RosterStatus,
+  Skate,
+  SkateCard,
+  SkateStatus,
+  SkillLevel,
+  TeamSide,
+} from "@/shared/types";
+
+export class RepoError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "RepoError";
+  }
+}
+
+export type SkateWithRink = Skate & { rink: Rink; spotsRemaining: number; inCount: number; pendingCount: number };
+
+export type JoinBundle = {
+  request: JoinRequest;
+  skate: Skate;
+  rink: Rink;
+  roster: RosterEntry | null;
+  payment: Payment | null;
+  captainName: string;
+};
+
+export type ConfirmBundle = {
+  entry: RosterEntry;
+  skate: Skate;
+  rink: Rink;
+  captainName: string;
+};
+
+export type CreateCaptainInput = {
+  fullName: string;
+  email: string;
+  username: string;
+  password: string;
+};
+
+export type CreateRinkInput = {
+  name: string;
+  address: string;
+  city: string;
+  region: string;
+  lat: number;
+  lng: number;
+  createdBy: string | null;
+};
+
+export type CreateContactInput = {
+  captainId: string;
+  groupId: string | null;
+  fullName: string;
+  email: string | null;
+  phone: string | null;
+  isRegular: boolean;
+};
+
+export type CreateSkateInput = {
+  captainId: string;
+  groupId: string | null;
+  rinkId: string;
+  title: string;
+  startsAt: string;
+  endsAt: string | null;
+  priceCents: number;
+  totalSpots: number;
+  skillLevel: SkillLevel;
+  notes: string | null;
+  openToPublic: boolean;
+  addRegulars: boolean;
+};
+
+export type ManualRosterInput = {
+  fullName: string;
+  email: string | null;
+  phone: string | null;
+};
+
+export type JoinInput = {
+  skateId: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+};
+
+export type Repo = {
+  signIn(identifier: string, password: string): Promise<Profile | null>;
+  signOut(): Promise<void>;
+  currentProfile(): Promise<Profile | null>;
+  listCaptains(): Promise<Profile[]>;
+  createCaptain(input: CreateCaptainInput): Promise<Profile>;
+  resetCaptainPassword(id: string, password: string): Promise<Profile>;
+  setCaptainActive(id: string, active: boolean): Promise<Profile>;
+  getCaptainBySlug(slug: string): Promise<Profile | null>;
+  listRinks(): Promise<Rink[]>;
+  createRink(input: CreateRinkInput): Promise<Rink>;
+  listGroups(captainId: string): Promise<Group[]>;
+  createGroup(captainId: string, name: string, weeklyReminderEnabled: boolean): Promise<Group>;
+  setGroupReminder(groupId: string, captainId: string, enabled: boolean): Promise<Group>;
+  getGroup(id: string): Promise<Group | null>;
+  listReminderGroups(): Promise<Group[]>;
+  listContacts(captainId: string): Promise<Contact[]>;
+  createContact(input: CreateContactInput): Promise<Contact>;
+  setContactRegular(id: string, captainId: string, isRegular: boolean): Promise<Contact>;
+  listOpenSkates(query: { origin: LatLng; miles: number; skill: string | null }): Promise<SkateCard[]>;
+  getPublicSkate(id: string, origin: LatLng): Promise<SkateCard | null>;
+  listCaptainSkates(captainId: string): Promise<SkateWithRink[]>;
+  getSkate(id: string): Promise<Skate | null>;
+  getRink(id: string): Promise<Rink | null>;
+  createSkate(input: CreateSkateInput): Promise<Skate>;
+  setSkatePublic(id: string, captainId: string, open: boolean): Promise<void>;
+  setSkateStatus(id: string, captainId: string, status: SkateStatus): Promise<void>;
+  listRoster(skateId: string): Promise<RosterEntry[]>;
+  addContactToRoster(skateId: string, captainId: string, contactId: string): Promise<RosterEntry>;
+  addManualRoster(skateId: string, captainId: string, input: ManualRosterInput): Promise<RosterEntry>;
+  setRosterStatus(id: string, captainId: string, status: RosterStatus): Promise<RosterEntry>;
+  setRosterStatusByToken(token: string, status: RosterStatus): Promise<RosterEntry>;
+  setRosterAssignment(
+    id: string,
+    captainId: string,
+    team: TeamSide | null,
+    jerseyColor: string | null,
+  ): Promise<{ entry: RosterEntry; changed: boolean }>;
+  getConfirmBundle(token: string): Promise<ConfirmBundle | null>;
+  createJoinRequest(input: JoinInput): Promise<{ request: JoinRequest; created: boolean }>;
+  listJoinRequests(captainId: string): Promise<Array<JoinRequest & { skateTitle: string }>>;
+  getJoinBundle(token: string): Promise<JoinBundle | null>;
+  setJoinStatus(
+    id: string,
+    captainId: string,
+    status: "approved" | "declined",
+  ): Promise<{ request: JoinRequest; roster: RosterEntry | null }>;
+  getConnect(captainId: string): Promise<ConnectAccount | null>;
+  saveConnect(input: Omit<ConnectAccount, "id" | "createdAt" | "updatedAt">): Promise<ConnectAccount>;
+  updateConnectFlags(
+    stripeAccountId: string,
+    flags: { chargesEnabled: boolean; payoutsEnabled: boolean; detailsSubmitted: boolean },
+  ): Promise<void>;
+  createPayment(input: {
+    skateId: string;
+    rosterId: string;
+    joinRequestId: string | null;
+    guestSkaterId: string | null;
+    amountCents: number;
+    applicationFeeCents: number;
+    captainStripeAccountId: string | null;
+  }): Promise<Payment>;
+  attachCheckout(paymentId: string, sessionId: string): Promise<void>;
+  getPayment(id: string): Promise<Payment | null>;
+  markPaymentPaid(id: string, stripe?: { paymentIntentId?: string | null }): Promise<Payment | null>;
+  markPaymentPaidBySession(sessionId: string, paymentIntentId?: string | null): Promise<Payment | null>;
+  logNotification(entry: Omit<NotificationLog, "id" | "createdAt">): Promise<NotificationLog>;
+  listNotifications(filter?: { skateId?: string; limit?: number }): Promise<NotificationLog[]>;
+  hasWeeklyReminder(groupId: string, recipient: string, weekKey: string): Promise<boolean>;
+  unsubscribe(token: string, optedOut: boolean): Promise<{ found: boolean; email: string | null }>;
+  listGroupRegulars(groupId: string): Promise<Contact[]>;
+  listGroupSkatesUpcoming(groupId: string, withinDays: number): Promise<Array<Skate & { rink: Rink }>>;
+  findRosterForContact(skateId: string, contactId: string): Promise<RosterEntry | null>;
+  getContact(id: string): Promise<Contact | null>;
+  getGuest(id: string): Promise<GuestSkater | null>;
+};
