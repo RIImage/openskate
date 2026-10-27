@@ -3,7 +3,7 @@ import { Notice } from "@/components/brand";
 import { SubmitButton } from "@/components/bits";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
-import { stripeConfigured } from "@/lib/stripe";
+import { stripeConfigured, stripeEnabled } from "@/lib/stripe";
 import { redirect } from "next/navigation";
 
 export default async function ConnectPage({
@@ -12,6 +12,18 @@ export default async function ConnectPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const query = await searchParams;
+  if (!stripeEnabled()) {
+    return (
+      <>
+        <h1 className="font-display text-4xl uppercase leading-none">Payouts</h1>
+        <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
+          <p className="text-sm text-slate-700">
+            Stripe is off. Players pay cash at the rink or through the Venmo, PayPal, or Apple Cash instructions on your account. Joseph can turn card checkout on later without rebuilding this screen.
+          </p>
+        </section>
+      </>
+    );
+  }
   const repo = await getRepo();
   const profile = await repo.currentProfile();
   if (!profile || profile.role !== "captain") redirect("/captains");

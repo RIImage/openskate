@@ -8,6 +8,9 @@ export type TeamSide = "light" | "dark";
 
 export type PaymentStatus = "unpaid" | "pending" | "paid" | "refunded" | "waived";
 
+/** Cash is collected at the rink. App is Venmo, PayPal, Apple Cash, or later Stripe. */
+export type PaymentMethod = "cash" | "app";
+
 export type JoinStatus = "pending" | "approved" | "declined";
 
 export type SkateStatus = "scheduled" | "cancelled" | "completed";
@@ -27,6 +30,7 @@ export type Profile = {
   phone: string | null;
   emailOptOut: boolean;
   unsubscribeToken: string;
+  paymentInstructions: string | null;
   createdAt: string;
 };
 
@@ -74,6 +78,7 @@ export type Skate = {
   totalSpots: number;
   skillLevel: SkillLevel;
   notes: string | null;
+  paymentInstructions: string | null;
   openToPublic: boolean;
   status: SkateStatus;
   createdAt: string;
@@ -90,6 +95,8 @@ export type RosterEntry = {
   status: RosterStatus;
   team: TeamSide | null;
   jerseyColor: string | null;
+  isTeamCaptain: boolean;
+  paymentMethod: PaymentMethod | null;
   paymentStatus: PaymentStatus;
   confirmToken: string;
   emailOptOut: boolean;
@@ -115,6 +122,7 @@ export type JoinRequest = {
   fullName: string;
   email: string;
   phone: string | null;
+  paymentMethod: PaymentMethod | null;
   status: JoinStatus;
   viewToken: string;
   createdAt: string;

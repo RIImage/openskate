@@ -123,21 +123,24 @@ Migrations live in `supabase/migrations`. They create profiles, rinks, groups, c
 
 Hosted project: create a project, run the migration SQL (or `supabase link` and `supabase db push`), then the bootstrap and sample commands with the hosted URL and service role key.
 
-## Stripe
+## Payments
 
-1. Create a Stripe account and enable Connect.
-2. Use an Express account type. Captains onboard from **Account → Payouts**.
-3. Put `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET` in `.env.local`.
-4. Optional platform fee: `STRIPE_APPLICATION_FEE_BPS` (100 = 1%).
-5. Checkout is a destination charge onto the captain's connected account.
+Players choose Cash or App when they confirm In or request a spot. Captains mark Paid or Unpaid on the roster. Post Venmo, PayPal, or Apple Cash instructions on **Account**, or override them on a skate. App payers see those instructions on the confirm page and in email.
 
-Local webhooks:
+## Stripe (later)
+
+Leave `STRIPE_ENABLED=false`. The app does not need Stripe keys, and Connect and Checkout stay hidden.
+
+When Joseph is ready:
+
+1. Create a Stripe account and enable Connect (Express).
+2. Set `STRIPE_ENABLED=true`, plus `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET`.
+3. Optional platform fee: `STRIPE_APPLICATION_FEE_BPS` (100 = 1%).
+4. Captains then see **Account → Payouts**. App payers can use Checkout. The charge is a destination charge onto the captain's connected account.
 
 ```bash
 stripe listen --forward-to localhost:43123/api/webhooks/stripe
 ```
-
-Without Stripe keys, Connect and Checkout run in an obvious demo mode and still mark the roster paid.
 
 ## Email (Resend)
 

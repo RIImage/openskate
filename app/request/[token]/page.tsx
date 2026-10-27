@@ -6,7 +6,9 @@ import { SubmitButton } from "@/components/bits";
 import { Pill } from "@/components/ui/badge";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
+import { stripeEnabled } from "@/lib/stripe";
 import { formatUsd } from "@/shared/format";
+import { paymentMethodLabel } from "@/shared/payments";
 import { formatWhen } from "@/shared/time";
 
 export default async function RequestPage({
@@ -22,6 +24,8 @@ export default async function RequestPage({
   const bundle = await repo.getJoinBundle(token);
   if (!bundle) notFound();
   const paid = bundle.roster?.paymentStatus === "paid" || one(query.paid) === "1";
+  const method = bundle.roster?.paymentMethod ?? bundle.request.paymentMethod;
+  const checkoutOn = stripeEnabled() && method === "app";
 
   return (
     <main className="mx-auto grid min-h-screen max-w-lg gap-4 px-4 py-6">
@@ -38,6 +42,7 @@ export default async function RequestPage({
           <Pill tone={bundle.request.status === "approved" ? "good" : bundle.request.status === "declined" ? "out" : "warn"}>
             {bundle.request.status}
           </Pill>
+          <Pill>{paymentMethodLabel(method)}</Pill>
           {paid ? <Pill tone="good">Paid</Pill> : null}
         </div>
         <p className="mt-3 text-sm text-slate-700">
@@ -47,13 +52,18 @@ export default async function RequestPage({
               ? "The captain couldn't take this one."
               : paid
                 ? "You're paid and on the roster."
-                : `Approved. Pay ${formatUsd(bundle.skate.priceCents)} to lock the spot.`}
+                : method === "cash"
+                  ? `Approved. Bring ${formatUsd(bundle.skate.priceCents)} cash to the rink.`
+                  : `Approved. Pay ${formatUsd(bundle.skate.priceCents)} with the captain's app.`}
         </p>
-        {bundle.request.status === "approved" && !paid ? (
+        {method === "app" && bundle.paymentInstructions ? (
+          <p className="mt-3 rounded-2xl bg-ice px-3 py-3 text-sm">{bundle.paymentInstructions}</p>
+        ) : null}
+        {bundle.request.status === "approved" && !paid && checkoutOn ? (
           <form action={startCheckout} className="mt-4">
             <input type="hidden" name="token" value={token} />
             <SubmitButton variant="puck" pendingLabel="Opening checkout…">
-              Pay {formatUsd(bundle.skate.priceCents)}
+              Pay {formatUsd(bundle.skate.priceCents)} with Stripe
             </SubmitButton>
           </form>
         ) : null}

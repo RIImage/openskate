@@ -1,15 +1,18 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { addContactToRoster, addManualRoster, saveAssignment, sendInvites, setRosterStatus, setSkatePublic, setSkateStatus } from "@/app/actions";
+import { addContactToRoster, addManualRoster, saveSkatePaymentInstructions, sendInvites, setRosterPayment, setRosterStatus, setSkatePublic, setSkateStatus } from "@/app/actions";
+import { AssignmentForm } from "@/components/assignment-form";
 import { Notice } from "@/components/brand";
 import { RosterLive, SubmitButton } from "@/components/bits";
 import { SkillBadge, Pill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/input";
+import { Input, Select, TextArea } from "@/components/ui/input";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { formatUsd } from "@/shared/format";
-import { spotsRemaining, teamLabel } from "@/shared/roster";
+import { paymentMethodLabel, paymentSummary } from "@/shared/payments";
+import { JERSEY_COLORS, spotsRemaining, teamLabel } from "@/shared/roster";
+import type { TeamSide } from "@/shared/types";
 import { formatWhen } from "@/shared/time";
 import type { RosterStatus } from "@/shared/types";
 
@@ -36,6 +39,7 @@ export default async function RosterPage({
   const taken = new Set(roster.map((row) => row.contactId).filter(Boolean));
   const available = contacts.filter((contact) => !taken.has(contact.id));
   const remaining = spotsRemaining(skate.totalSpots, roster);
+  const money = paymentSummary(roster, skate.priceCents);
 
   return (
     <>
@@ -80,6 +84,40 @@ export default async function RosterPage({
       <p className="text-xs text-slate-500">
         Each player gets the time, rink address, team, jersey color, and a personal link to tap In or Out. Out players are skipped. Opted-out emails are skipped.
       </p>
+      <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
+        <h2 className="font-semibold">Payments</h2>
+        <p className="mt-1 text-sm">
+          {money.paidCount} paid · {money.cashDue} cash due · {money.appDue} app due · {formatUsd(money.collectedCents)} collected
+        </p>
+        <p className="mt-1 text-xs text-slate-500">Mark paid when you get the cash or the app transfer. Stripe checkout stays off until you turn it on.</p>
+        <form action={saveSkatePaymentInstructions} className="mt-3 grid gap-2">
+          <input type="hidden" name="skateId" value={skate.id} />
+          <TextArea name="instructions" defaultValue={skate.paymentInstructions ?? ""} placeholder="App instructions for this skate. Leave blank to use your account instructions." />
+          <SubmitButton size="sm" variant="outline" pendingLabel="Saving…">
+            Save skate instructions
+          </SubmitButton>
+        </form>
+      </section>
+      <datalist id="jersey-colors">
+        {JERSEY_COLORS.map((color) => (
+          <option key={color} value={color} />
+        ))}
+      </datalist>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {(["light", "dark"] as TeamSide[]).map((side) => {
+          const players = roster.filter((row) => row.team === side);
+          const captain = players.find((row) => row.isTeamCaptain);
+          return (
+            <div key={side} className="rounded-2xl bg-white px-4 py-3 ring-1 ring-line">
+              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{teamLabel(side)}</p>
+              <p className="font-semibold">{captain ? `${captain.fullName} · captain` : "No team captain"}</p>
+              <p className="text-xs text-slate-500">
+                {players.length} on this side. Jersey color is separate from the side.
+              </p>
+            </div>
+          );
+        })}
+      </div>
       <ul className="grid gap-3">
         {roster.map((row) => (
           <li key={row.id} className="rounded-3xl bg-white p-4 ring-1 ring-line">
@@ -88,9 +126,13 @@ export default async function RosterPage({
                 <h2 className="font-semibold">{row.fullName}</h2>
                 <p className="text-xs text-slate-500">{row.email ?? "No email"}{row.emailOptOut ? " · unsubscribed" : ""}</p>
               </div>
-              <Pill tone={row.paymentStatus === "paid" ? "good" : row.paymentStatus === "unpaid" ? "warn" : "ice"}>
-                {row.paymentStatus}
-              </Pill>
+              <div className="flex flex-wrap justify-end gap-1">
+                {row.isTeamCaptain ? <Pill tone="good">Team captain</Pill> : null}
+                <Pill>{paymentMethodLabel(row.paymentMethod)}</Pill>
+                <Pill tone={row.paymentStatus === "paid" ? "good" : row.paymentStatus === "unpaid" ? "warn" : "ice"}>
+                  {row.paymentStatus}
+                </Pill>
+              </div>
             </div>
             <div className="mt-3 grid grid-cols-3 gap-2">
               {statuses.map((status) => (
@@ -109,18 +151,32 @@ export default async function RosterPage({
                 </form>
               ))}
             </div>
-            <form action={saveAssignment} className="mt-3 grid grid-cols-[1fr_1fr_auto] gap-2">
-              <input type="hidden" name="rosterId" value={row.id} />
-              <Select name="team" defaultValue={row.team ?? ""} aria-label={`Team for ${row.fullName}`}>
-                <option value="">No team</option>
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-              </Select>
-              <Input name="jersey" aria-label={`Jersey for ${row.fullName}`} defaultValue={row.jerseyColor ?? ""} placeholder={teamLabel(row.team) ? "Jersey" : "Jersey color"} />
-              <SubmitButton size="sm" variant="outline" pendingLabel="…">
-                Save
-              </SubmitButton>
-            </form>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <form action={setRosterPayment}>
+                <input type="hidden" name="skateId" value={skate.id} />
+                <input type="hidden" name="rosterId" value={row.id} />
+                <input type="hidden" name="paymentStatus" value="paid" />
+                <SubmitButton size="sm" variant={row.paymentStatus === "paid" ? "good" : "outline"} pendingLabel="…">
+                  Paid
+                </SubmitButton>
+              </form>
+              <form action={setRosterPayment}>
+                <input type="hidden" name="skateId" value={skate.id} />
+                <input type="hidden" name="rosterId" value={row.id} />
+                <input type="hidden" name="paymentStatus" value="unpaid" />
+                <SubmitButton size="sm" variant={row.paymentStatus === "unpaid" ? "ice" : "outline"} pendingLabel="…">
+                  Unpaid
+                </SubmitButton>
+              </form>
+            </div>
+            <AssignmentForm
+              skateId={skate.id}
+              rosterId={row.id}
+              fullName={row.fullName}
+              team={row.team}
+              jerseyColor={row.jerseyColor}
+              isTeamCaptain={row.isTeamCaptain}
+            />
           </li>
         ))}
       </ul>

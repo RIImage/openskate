@@ -3,6 +3,7 @@ import "server-only";
 import { appUrl } from "@/lib/env";
 import type { Outbound } from "@/lib/notify";
 import type { Repo } from "@/lib/repo-types";
+import { invitePaymentLines, paymentMethodLabel, resolvePaymentInstructions } from "@/shared/payments";
 import { teamLabel } from "@/shared/roster";
 import { renderSkateInvite, renderStatusEmail, renderWeeklyReminder, type WeeklyEmail } from "@/shared/templates";
 import { formatUsd } from "@/shared/format";
@@ -40,9 +41,11 @@ export function inviteMessage(input: {
   roster: RosterEntry;
   skate: Skate;
   rink: Rink;
+  profileInstructions?: string | null;
   contactId?: string | null;
 }): Outbound {
   const { confirmUrl, unsubscribeUrl } = urls(input.roster.confirmToken, input.unsubscribeToken);
+  const instructions = resolvePaymentInstructions(input.skate.paymentInstructions, input.profileInstructions);
   const rendered = renderSkateInvite({
     playerName: input.name,
     skateTitle: input.skate.title,
@@ -52,6 +55,8 @@ export function inviteMessage(input: {
     rinkAddress: rinkLine(input.rink),
     teamLabel: teamLabel(input.roster.team),
     jerseyColor: input.roster.jerseyColor,
+    isTeamCaptain: input.roster.isTeamCaptain,
+    paymentLines: invitePaymentLines(input.roster.paymentMethod, instructions),
     confirmUrl: confirmUrl ?? "",
     unsubscribeUrl,
   });
@@ -77,10 +82,20 @@ export function teamUpdateMessage(input: {
   roster: RosterEntry;
   skate: Skate;
   rink: Rink;
+  profileInstructions?: string | null;
+  detail?: string;
 }): Outbound {
   const { confirmUrl, unsubscribeUrl } = urls(input.roster.confirmToken, input.unsubscribeToken);
   const team = teamLabel(input.roster.team) ?? "not assigned";
   const jersey = input.roster.jerseyColor ?? "not assigned";
+  const captain = input.roster.isTeamCaptain ? " You're the team captain." : "";
+  const instructions = resolvePaymentInstructions(input.skate.paymentInstructions, input.profileInstructions);
+  const pay =
+    input.roster.paymentMethod === "app"
+      ? ` Payment: App. ${instructions ?? "The captain hasn't posted app instructions yet."}`
+      : input.roster.paymentMethod
+        ? ` Payment: ${paymentMethodLabel(input.roster.paymentMethod)}.`
+        : "";
   const rendered = renderStatusEmail(
     {
       playerName: input.name,
@@ -88,7 +103,7 @@ export function teamUpdateMessage(input: {
       whenLabel: formatWhen(input.skate.startsAt),
       rinkName: input.rink.name,
       rinkAddress: rinkLine(input.rink),
-      detail: `Your assignment changed. Team: ${team}. Jersey: ${jersey}.`,
+      detail: input.detail ?? `Your assignment changed. Team: ${team}. Jersey: ${jersey}.${captain}${pay}`,
       actionLabel: "Open your confirm link",
       actionUrl: confirmUrl,
       unsubscribeUrl,

@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { confirmChoice } from "@/app/actions";
 import { Wordmark } from "@/components/brand";
 import { Notice } from "@/components/brand";
+import { PaymentChoice } from "@/components/payment-choice";
 import { SubmitButton } from "@/components/bits";
 import { Pill } from "@/components/ui/badge";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
+import { paymentMethodLabel } from "@/shared/payments";
 import { teamLabel } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
 
@@ -22,7 +24,7 @@ export default async function ConfirmPage({
   const repo = await getRepo();
   const bundle = await repo.getConfirmBundle(token);
   if (!bundle) notFound();
-  const { entry, skate, rink, captainName } = bundle;
+  const { entry, skate, rink, captainName, paymentInstructions } = bundle;
 
   return (
     <main className="mx-auto grid min-h-screen max-w-lg gap-4 px-4 py-6">
@@ -35,9 +37,11 @@ export default async function ConfirmPage({
         {rink.address}, {rink.city}, {rink.region}
       </p>
       <p className="text-sm text-slate-500">With {captainName}. Hi {entry.fullName}.</p>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <Pill>{teamLabel(entry.team) ?? "Team not set"}</Pill>
         <Pill>{entry.jerseyColor ? `${entry.jerseyColor} jersey` : "Jersey not set"}</Pill>
+        {entry.isTeamCaptain ? <Pill tone="good">Team captain</Pill> : null}
+        <Pill>{paymentMethodLabel(entry.paymentMethod)}</Pill>
       </div>
       <Notice text={notice} />
       <p className="text-sm">
@@ -46,10 +50,11 @@ export default async function ConfirmPage({
       {skate.status === "cancelled" ? (
         <p className="rounded-2xl bg-amber-50 px-3 py-3 text-sm">This skate was cancelled.</p>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
-          <form action={confirmChoice}>
+        <div className="grid gap-3">
+          <form action={confirmChoice} className="grid gap-3 rounded-3xl bg-white p-4 ring-1 ring-line">
             <input type="hidden" name="token" value={token} />
             <input type="hidden" name="status" value="in" />
+            <PaymentChoice defaultValue={entry.paymentMethod} instructions={paymentInstructions} />
             <SubmitButton className="h-14 w-full" variant="good" pendingLabel="Saving…">
               I&apos;m in
             </SubmitButton>

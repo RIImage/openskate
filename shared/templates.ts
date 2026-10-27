@@ -7,6 +7,8 @@ export type InviteEmail = {
   rinkAddress: string;
   teamLabel: string | null;
   jerseyColor: string | null;
+  isTeamCaptain: boolean;
+  paymentLines: string[];
   confirmUrl: string;
   unsubscribeUrl: string;
 };
@@ -80,6 +82,7 @@ function button(label: string, url: string): string {
 export function renderSkateInvite(data: InviteEmail): RenderedEmail {
   const team = data.teamLabel ?? "Not assigned yet";
   const jersey = data.jerseyColor ?? "Not assigned yet";
+  const captainLine = data.isTeamCaptain ? "You're the team captain." : null;
   const subject = `Confirm ${data.whenShort} — ${data.rinkName}`;
   const text = [
     `Hi ${data.playerName},`,
@@ -91,6 +94,8 @@ export function renderSkateInvite(data: InviteEmail): RenderedEmail {
     data.rinkAddress,
     `Team: ${team}`,
     `Jersey: ${jersey}`,
+    ...(captainLine ? [captainLine] : []),
+    ...data.paymentLines,
     ``,
     `Confirm in or out (no account needed):`,
     data.confirmUrl,
@@ -118,6 +123,8 @@ export function renderSkateInvite(data: InviteEmail): RenderedEmail {
         </td>
       </tr>
     </table>
+    ${captainLine ? `<p style="margin:-8px 0 18px;font-family:Arial,sans-serif;font-size:14px;font-weight:700;color:#0b6e86;">${esc(captainLine)}</p>` : ""}
+    ${data.paymentLines.map((line) => `<p style="margin:0 0 6px;font-family:Arial,sans-serif;font-size:14px;line-height:1.45;">${esc(line)}</p>`).join("")}
     ${button("Confirm in or out", data.confirmUrl)}
     <p style="margin:14px 0 0;font-family:Arial,sans-serif;font-size:12px;color:#5c6b78;word-break:break-all;">${esc(data.confirmUrl)}</p>
     `,

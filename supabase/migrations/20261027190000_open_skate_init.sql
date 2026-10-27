@@ -17,6 +17,7 @@ create table public.profiles (
   invite_token text,
   active boolean not null default true,
   phone text,
+  payment_instructions text,
   email_opt_out boolean not null default false,
   unsubscribe_token text not null unique,
   created_at timestamptz not null default now(),
@@ -79,6 +80,7 @@ create table public.skates (
   total_spots integer not null check (total_spots > 0 and total_spots <= 40),
   skill_level text not null check (skill_level in ('A', 'B', 'C', 'D', 'Mixed')),
   notes text,
+  payment_instructions text,
   open_to_public boolean not null default false,
   status text not null default 'scheduled' check (status in ('scheduled', 'cancelled', 'completed')),
   created_at timestamptz not null default now()
@@ -109,6 +111,8 @@ create table public.skate_roster (
   status text not null default 'pending' check (status in ('in', 'out', 'pending')),
   team text check (team is null or team in ('light', 'dark')),
   jersey_color text,
+  is_team_captain boolean not null default false,
+  payment_method text check (payment_method is null or payment_method in ('cash', 'app')),
   payment_status text not null default 'unpaid' check (payment_status in ('unpaid', 'pending', 'paid', 'refunded', 'waived')),
   confirm_token text not null unique,
   email_opt_out boolean not null default false,
@@ -119,6 +123,7 @@ create table public.skate_roster (
 );
 
 create index skate_roster_skate_idx on public.skate_roster (skate_id);
+create unique index skate_roster_one_captain_per_team on public.skate_roster (skate_id, team) where is_team_captain and team is not null;
 create unique index skate_roster_contact_idx on public.skate_roster (skate_id, contact_id) where contact_id is not null;
 
 create table public.join_requests (
@@ -128,6 +133,7 @@ create table public.join_requests (
   full_name text not null,
   email text not null,
   phone text,
+  payment_method text check (payment_method is null or payment_method in ('cash', 'app')),
   status text not null default 'pending' check (status in ('pending', 'approved', 'declined')),
   view_token text not null unique,
   created_at timestamptz not null default now(),

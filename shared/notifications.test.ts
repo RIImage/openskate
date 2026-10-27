@@ -61,7 +61,9 @@ describe("skate invite email", () => {
     rinkName: "Thayer Arena",
     rinkAddress: "975 Sandy Lane, Warwick, RI",
     teamLabel: "Light",
-    jerseyColor: "White",
+    jerseyColor: "Red",
+    isTeamCaptain: false,
+    paymentLines: ["Payment: Cash — pay at the rink."],
     confirmUrl: "https://open.skate/confirm/cfm_matt",
     unsubscribeUrl: "https://open.skate/unsubscribe/unsub_matt",
   });
@@ -73,7 +75,8 @@ describe("skate invite email", () => {
       "Thayer Arena",
       "975 Sandy Lane, Warwick, RI",
       "Light",
-      "White",
+      "Red",
+      "Payment: Cash — pay at the rink.",
       "https://open.skate/confirm/cfm_matt",
       "https://open.skate/unsubscribe/unsub_matt",
     ]) {

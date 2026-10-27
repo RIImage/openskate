@@ -15,6 +15,7 @@ import type {
   SkateCard,
   SkateStatus,
   SkillLevel,
+  PaymentMethod,
   TeamSide,
 } from "@/shared/types";
 
@@ -34,6 +35,7 @@ export type JoinBundle = {
   roster: RosterEntry | null;
   payment: Payment | null;
   captainName: string;
+  paymentInstructions: string | null;
 };
 
 export type ConfirmBundle = {
@@ -41,6 +43,7 @@ export type ConfirmBundle = {
   skate: Skate;
   rink: Rink;
   captainName: string;
+  paymentInstructions: string | null;
 };
 
 export type CreateCaptainInput = {
@@ -95,6 +98,7 @@ export type JoinInput = {
   fullName: string;
   email: string;
   phone: string | null;
+  paymentMethod: PaymentMethod;
 };
 
 export type Repo = {
@@ -128,13 +132,17 @@ export type Repo = {
   addContactToRoster(skateId: string, captainId: string, contactId: string): Promise<RosterEntry>;
   addManualRoster(skateId: string, captainId: string, input: ManualRosterInput): Promise<RosterEntry>;
   setRosterStatus(id: string, captainId: string, status: RosterStatus): Promise<RosterEntry>;
-  setRosterStatusByToken(token: string, status: RosterStatus): Promise<RosterEntry>;
+  setRosterStatusByToken(token: string, status: RosterStatus, paymentMethod: PaymentMethod | null): Promise<RosterEntry>;
+  setRosterPayment(id: string, captainId: string, status: "paid" | "unpaid"): Promise<RosterEntry>;
+  setPaymentInstructions(captainId: string, text: string): Promise<Profile>;
+  setSkatePaymentInstructions(skateId: string, captainId: string, text: string): Promise<Skate>;
   setRosterAssignment(
     id: string,
     captainId: string,
     team: TeamSide | null,
     jerseyColor: string | null,
-  ): Promise<{ entry: RosterEntry; changed: boolean }>;
+    isTeamCaptain: boolean,
+  ): Promise<{ entry: RosterEntry; changed: boolean; displaced: RosterEntry | null }>;
   getConfirmBundle(token: string): Promise<ConfirmBundle | null>;
   createJoinRequest(input: JoinInput): Promise<{ request: JoinRequest; created: boolean }>;
   listJoinRequests(captainId: string): Promise<Array<JoinRequest & { skateTitle: string }>>;

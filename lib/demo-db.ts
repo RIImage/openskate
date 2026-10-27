@@ -30,7 +30,7 @@ import type {
   Skate,
 } from "@/shared/types";
 
-export const SEED_VERSION = 1;
+export const SEED_VERSION = 2;
 
 export type Credential = { userId: string; passwordHash: string };
 

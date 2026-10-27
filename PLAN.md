@@ -27,7 +27,7 @@ Roles live on `profiles.role`: `admin` or `captain`. A person with an Auth user 
 
 ## Product
 
-Captains create groups and skates (date and time, rink with address and lat/lng, price per spot, total spots, skill A/B/C/D/Mixed). They keep contacts (name, phone, email), mark each player In / Out / Pending per skate, and assign Light or Dark with a jersey color.
+Captains create groups and skates (date and time, rink with address and lat/lng, price per spot, total spots, skill A/B/C/D/Mixed). They keep contacts (name, phone, email), mark each player In / Out / Pending per skate, and assign Light or Dark, a jersey color, and one team captain per side. Team and jersey are separate. Light does not fill in a jersey color.
 
 A contact can be flagged as a **regular** in a group. Each group has its own **weekly reminder** on/off switch.
 
@@ -47,7 +47,7 @@ A disabled SMS provider module exists behind `SMS_ENABLED` (default off, and not
 
 Emails:
 
-- Skate invite: date and time (Eastern), rink name and address, team, jersey color, personal `/confirm/[token]` link.
+- Skate invite: date and time (Eastern), rink name and address, team, jersey color, team captain when set, payment choice, and a personal `/confirm/[token]` link.
 - Marketplace request received (skater and captain).
 - Accepted / declined.
 - Team or jersey change.
@@ -62,9 +62,13 @@ The per-skate action is **Email confirm links**. It is email, not SMS.
 
 ## Payments
 
-Stripe Connect Express. Captains onboard from their account screen. Skaters pay with Checkout (guest, email prefilled). The charge is a destination charge to the captain’s connected account. `STRIPE_APPLICATION_FEE_BPS` is optional (basis points, default 0). `checkout.session.completed` and `account.updated` are handled at `/api/webhooks/stripe`.
+Players choose **Cash** (pay at the rink) or **App** (Venmo, PayPal, Apple Cash, or later in-app Stripe). The choice is stored as `payment_method` on the join request and the roster row. Roster players pick when they confirm In. Marketplace skaters pick when they request a spot.
 
-Without Stripe keys, Connect onboarding and Checkout run in an obvious demo mode and still update the roster.
+Captains see the method on the roster, mark each player Paid or Unpaid by hand, and get a per-skate summary: paid count, cash still due, app still due, and total collected. Waived regulars are not counted as money collected.
+
+Captains can post app instructions on their account, and optionally override them on a skate. App payers see that text on the confirm page, the request page, and in the email.
+
+Stripe Connect and Checkout stay in the code and stay **off** unless `STRIPE_ENABLED=true`. With the flag off, the app builds and runs with no Stripe keys. Connect onboarding and Checkout are hidden. When Joseph turns the flag on and adds the Stripe keys, destination charges and the webhook at `/api/webhooks/stripe` work as before. `STRIPE_APPLICATION_FEE_BPS` is optional (basis points, default 0).
 
 ## Data and access
 
@@ -95,8 +99,8 @@ Main routes:
 
 ## Roadmap
 
-1. **Now — web MVP.** Demo mode for local use. Supabase, Stripe, Resend, and Vercel for production.
-2. **Go-live for Joseph.** Create the Supabase project, disable signup, bootstrap the admin, Stripe Connect platform, Resend domain (or `onboarding@resend.dev` while testing), Vercel env and cron.
+1. **Now — web MVP.** Demo mode for local use. Supabase, Resend, and Vercel for production. Cash and app payments. Stripe stays off.
+2. **Go-live for Joseph.** Create the Supabase project, disable signup, bootstrap the admin, Resend domain (or `onboarding@resend.dev` while testing), Vercel env and cron. Stripe Connect is a later switch (`STRIPE_ENABLED=true`).
 3. **Later — Expo app.** Reuse `shared/` types, geo, roster rules, and templates. Add Expo push through the existing push hook.
 4. **Later — SMS.** Turn on `SMS_ENABLED` and implement the disabled provider (Twilio or another vendor) without redesigning `notify()` or the log table. Trial accounts can only text verified numbers, prefix messages, and US local numbers need A2P 10DLC (or a verified toll-free number). Not part of v1 setup.
 

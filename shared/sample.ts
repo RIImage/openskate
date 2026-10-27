@@ -93,6 +93,7 @@ export function sampleProfiles(): Profile[] {
       phone: null,
       emailOptOut: false,
       unsubscribeToken: "unsub_joseph_admin",
+      paymentInstructions: null,
       createdAt: created,
     },
     {
@@ -106,6 +107,7 @@ export function sampleProfiles(): Profile[] {
       phone: "+14015550100",
       emailOptOut: false,
       unsubscribeToken: "unsub_dana_ricci",
+      paymentInstructions: "Venmo @DanaRicciHockey\nPayPal.me/danaricci — put your name in the note.",
       createdAt: created,
     },
   ];
@@ -182,7 +184,7 @@ export function sampleSkates(now = new Date()): Skate[] {
   const wednesday = nextWeekdayAt(3, 20, 15, now);
   const friday = nextWeekdayAt(5, 21, 0, now);
   return [
-    skate(IDS.skateThursday, "Thursday B at Thayer", thursday, IDS.rinkThayer, IDS.groupWarwick, 2000, 14, "B", true, "Run by Dana. Bring a dark and a light jersey if you have both."),
+    skate(IDS.skateThursday, "Thursday B at Thayer", thursday, IDS.rinkThayer, IDS.groupWarwick, 2000, 14, "B", true, "Run by Dana. Bring a dark and a light jersey if you have both.", "This skate: Venmo @ThayerThursday. Apple Cash 401-555-0100."),
     skate(IDS.skateSunday, "Sunday mixed at West Warwick", sunday, IDS.rinkWestWarwick, null, 1500, 20, "Mixed", true, "Half-ice warmup, then full scrimmage."),
     skate(IDS.skateSaturday, "Saturday A at Schneider", saturday, IDS.rinkSchneider, null, 2500, 12, "A", true, "A skate. Goalies play free."),
     skate(IDS.skateTuesday, "Tuesday regulars", tuesday, IDS.rinkCranston, IDS.groupTuesday, 1500, 10, "B", false, "Private. Regulars first."),
@@ -202,6 +204,7 @@ function skate(
   skillLevel: Skate["skillLevel"],
   openToPublic: boolean,
   notes: string,
+  paymentInstructions: string | null = null,
 ): Skate {
   return {
     id,
@@ -215,6 +218,7 @@ function skate(
     totalSpots,
     skillLevel,
     notes,
+    paymentInstructions,
     openToPublic,
     status: "scheduled",
     createdAt: created,
@@ -236,12 +240,33 @@ export function sampleRoster(now = new Date()): RosterEntry[] {
     ["Casey Lopes", "pending", null, null],
     ["Pat McKenna", "out", null, null],
   ];
-  const rows: RosterEntry[] = thursday.map(([name, status, team, jersey], index) =>
-    rosterRow(`d1000001-0000-4000-8000-${String(index + 1).padStart(12, "0")}`, IDS.skateThursday, byName(name), status, team, jersey, "waived"),
-  );
+  const thursdayCaptains = new Set(["Erin Souza", "Jordan Blake"]);
+  const thursdayPay: Record<string, { status: RosterEntry["paymentStatus"]; method: RosterEntry["paymentMethod"] }> = {
+    "Matt Pelletier": { status: "unpaid", method: "cash" },
+    "Chris Nadeau": { status: "paid", method: "app" },
+    "Erin Souza": { status: "unpaid", method: "app" },
+    "Morgan Silva": { status: "paid", method: "cash" },
+    "Jordan Blake": { status: "unpaid", method: "cash" },
+    "Sam Pires": { status: "unpaid", method: "app" },
+    "Alex Costa": { status: "paid", method: "cash" },
+  };
+  const rows: RosterEntry[] = thursday.map(([name, status, team, jersey], index) => {
+    const pay = thursdayPay[name];
+    return rosterRow(
+      `d1000001-0000-4000-8000-${String(index + 1).padStart(12, "0")}`,
+      IDS.skateThursday,
+      byName(name),
+      status,
+      team,
+      jersey,
+      pay?.status ?? "unpaid",
+      Boolean(team && thursdayCaptains.has(name)),
+      pay?.method ?? null,
+    );
+  });
   rows.push(
-    rosterRow("d1000002-0000-4000-8000-000000000001", IDS.skateSunday, byName("Erin Souza"), "in", "light", "White", "waived"),
-    rosterRow("d1000002-0000-4000-8000-000000000002", IDS.skateSunday, byName("Jordan Blake"), "in", "dark", "Black", "waived"),
+    rosterRow("d1000002-0000-4000-8000-000000000001", IDS.skateSunday, byName("Erin Souza"), "in", "light", "White", "waived", true),
+    rosterRow("d1000002-0000-4000-8000-000000000002", IDS.skateSunday, byName("Jordan Blake"), "in", "dark", "Black", "waived", true),
   );
   const tuesdayNames = ["Matt Pelletier", "Chris Nadeau", "Erin Souza", "Jordan Blake", "Sam Pires"];
   tuesdayNames.forEach((name, index) => {
@@ -269,6 +294,8 @@ export function sampleRoster(now = new Date()): RosterEntry[] {
     status: "pending",
     team: null,
     jerseyColor: null,
+    isTeamCaptain: false,
+    paymentMethod: "app",
     paymentStatus: "unpaid",
     confirmToken: "cfm_taylor_sunday",
     emailOptOut: false,
@@ -287,6 +314,8 @@ function rosterRow(
   team: RosterEntry["team"],
   jerseyColor: string | null,
   paymentStatus: RosterEntry["paymentStatus"],
+  isTeamCaptain = false,
+  paymentMethod: RosterEntry["paymentMethod"] = null,
 ): RosterEntry {
   return {
     id,
@@ -299,6 +328,8 @@ function rosterRow(
     status,
     team,
     jerseyColor,
+    isTeamCaptain,
+    paymentMethod,
     paymentStatus,
     confirmToken: `cfm_${id}`,
     emailOptOut: false,
@@ -340,6 +371,7 @@ export function sampleJoins(): JoinRequest[] {
       fullName: "Taylor Quinn",
       email: "taylor.quinn@example.com",
       phone: "+14015550120",
+      paymentMethod: "app",
       status: "approved",
       viewToken: "taylor-sunday-view",
       createdAt: created,
@@ -351,6 +383,7 @@ export function sampleJoins(): JoinRequest[] {
       fullName: "Jamie Cole",
       email: "jamie.cole@example.com",
       phone: "+15085550121",
+      paymentMethod: "cash",
       status: "pending",
       viewToken: "jamie-sunday-view",
       createdAt: created,

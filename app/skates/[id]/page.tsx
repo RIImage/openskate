@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requestJoin } from "@/app/actions";
 import { Wordmark } from "@/components/brand";
 import { StateForm, SubmitButton } from "@/components/bits";
+import { PaymentChoice } from "@/components/payment-choice";
 import { SkillBadge } from "@/components/ui/badge";
 import { Input, Label } from "@/components/ui/input";
 import { getRepo } from "@/lib/repo";
@@ -72,6 +73,7 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
                 <Label htmlFor="phone">Phone (optional)</Label>
                 <Input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="(401) 555-0100" />
               </div>
+              <PaymentChoice />
               <SubmitButton variant="puck" pendingLabel="Sending request…">
                 Request this spot
               </SubmitButton>

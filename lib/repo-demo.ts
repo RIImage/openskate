@@ -6,7 +6,8 @@ import { hashPassword, verifyPassword } from "@/lib/password";
 import { clearDemoSession, readDemoSession, setDemoSession } from "@/lib/session";
 import { haversineMiles, matchesSkill, type LatLng } from "@/shared/geo";
 import { isEmail, isValidSlug, toE164 } from "@/shared/phone";
-import { applyPaymentPaid, assignmentChanged, spotsRemaining } from "@/shared/roster";
+import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
+import { applyPaymentPaid, assignmentChanged, normalizeAssignment, spotsRemaining } from "@/shared/roster";
 import { isWithinNextDays } from "@/shared/time";
 import type {
   ConnectAccount,
@@ -108,6 +109,8 @@ function rosterFromContact(skateId: string, contact: Contact): RosterEntry {
     status: "pending",
     team: null,
     jerseyColor: null,
+    isTeamCaptain: false,
+    paymentMethod: null,
     paymentStatus: "waived",
     confirmToken: newToken(),
     emailOptOut: contact.emailOptOut,
@@ -211,6 +214,7 @@ export const demoRepo: Repo = {
         phone: null,
         emailOptOut: false,
         unsubscribeToken: newToken(),
+        paymentInstructions: null,
         createdAt: nowIso(),
       };
       db.profiles.push(profile);
@@ -411,6 +415,7 @@ export const demoRepo: Repo = {
         totalSpots: input.totalSpots,
         skillLevel: input.skillLevel,
         notes: input.notes?.trim() || null,
+        paymentInstructions: null,
         openToPublic: input.openToPublic,
         status: "scheduled",
         createdAt: nowIso(),
@@ -482,6 +487,8 @@ export const demoRepo: Repo = {
         status: "pending",
         team: null,
         jerseyColor: null,
+        isTeamCaptain: false,
+        paymentMethod: null,
         paymentStatus: "waived",
         confirmToken: newToken(),
         emailOptOut: false,
@@ -505,29 +512,71 @@ export const demoRepo: Repo = {
     });
   },
 
-  async setRosterStatusByToken(token, status) {
+  async setRosterStatusByToken(token, status, paymentMethod) {
     return updateDb((db) => {
       const row = db.roster.find((entry) => entry.confirmToken === token);
       if (!row) throw new RepoError("This confirm link is not valid.");
       const skate = db.skates.find((entry) => entry.id === row.skateId);
       if (!skate || skate.status === "cancelled") throw new RepoError("This skate was cancelled.");
+      if (status === "in" && paymentMethod !== "cash" && paymentMethod !== "app") {
+        throw new RepoError("Choose cash or app before you confirm in.");
+      }
       row.status = status;
+      if (status === "in" && paymentMethod) row.paymentMethod = paymentMethod;
       row.updatedAt = nowIso();
       return row;
     });
   },
 
-  async setRosterAssignment(id, captainId, team, jerseyColor) {
+  async setRosterPayment(id, captainId, status) {
     return updateDb((db) => {
       const row = db.roster.find((entry) => entry.id === id);
       if (!row) throw new RepoError("That player is not on the roster.");
       requireOwnSkate(db, row.skateId, captainId);
-      const next = { team, jerseyColor };
-      const changed = assignmentChanged(row, next);
-      row.team = team;
-      row.jerseyColor = jerseyColor;
+      row.paymentStatus = status;
       row.updatedAt = nowIso();
-      return { entry: row, changed };
+      return row;
+    });
+  },
+
+  async setPaymentInstructions(captainId, text) {
+    return updateDb((db) => {
+      const profile = db.profiles.find((row) => row.id === captainId && row.role === "captain");
+      if (!profile) throw new RepoError("Captain account not found.");
+      profile.paymentInstructions = text.trim() || null;
+      return profile;
+    });
+  },
+
+  async setSkatePaymentInstructions(skateId, captainId, text) {
+    return updateDb((db) => {
+      const skate = requireOwnSkate(db, skateId, captainId);
+      skate.paymentInstructions = text.trim() || null;
+      return skate;
+    });
+  },
+
+  async setRosterAssignment(id, captainId, team, jerseyColor, isTeamCaptain) {
+    return updateDb((db) => {
+      const row = db.roster.find((entry) => entry.id === id);
+      if (!row) throw new RepoError("That player is not on the roster.");
+      requireOwnSkate(db, row.skateId, captainId);
+      const next = normalizeAssignment({ team, jerseyColor, isTeamCaptain });
+      const changed = assignmentChanged(row, next);
+      let displaced: RosterEntry | null = null;
+      if (next.isTeamCaptain && next.team) {
+        for (const other of db.roster) {
+          if (other.id === row.id || other.skateId !== row.skateId || other.team !== next.team || !other.isTeamCaptain) continue;
+          other.isTeamCaptain = false;
+          other.updatedAt = nowIso();
+          displaced = other;
+        }
+      }
+      row.team = next.team;
+      row.jerseyColor = next.jerseyColor;
+      row.isTeamCaptain = next.isTeamCaptain;
+      row.updatedAt = nowIso();
+      return { entry: row, changed, displaced };
     });
   },
 
@@ -539,7 +588,13 @@ export const demoRepo: Repo = {
     const rink = skate ? db.rinks.find((row) => row.id === skate.rinkId) : undefined;
     const captain = skate ? db.profiles.find((row) => row.id === skate.captainId) : undefined;
     if (!skate || !rink || !captain) return null;
-    return { entry, skate, rink, captainName: captain.fullName };
+    return {
+      entry,
+      skate,
+      rink,
+      captainName: captain.fullName,
+      paymentInstructions: resolvePaymentInstructions(skate.paymentInstructions, captain.paymentInstructions),
+    };
   },
 
   async createJoinRequest(input: JoinInput) {
@@ -547,6 +602,8 @@ export const demoRepo: Repo = {
     const email = input.email.trim().toLowerCase();
     if (fullName.length < 2) throw new RepoError("Enter your name.");
     if (!isEmail(email)) throw new RepoError("Enter a valid email so we can send updates.");
+    const paymentMethod = parsePaymentMethod(input.paymentMethod);
+    if (!paymentMethod) throw new RepoError("Choose cash or app.");
     let phone: string | null = null;
     if (input.phone?.trim()) {
       phone = toE164(input.phone);
@@ -560,7 +617,10 @@ export const demoRepo: Repo = {
       }
       if (new Date(skate.startsAt).getTime() <= Date.now()) throw new RepoError("That skate already started.");
       const existing = db.joinRequests.find((row) => row.skateId === skate.id && row.email === email);
-      if (existing) return { request: existing, created: false };
+      if (existing) {
+        if (existing.status === "pending") existing.paymentMethod = paymentMethod;
+        return { request: existing, created: false };
+      }
       const roster = db.roster.filter((row) => row.skateId === skate.id);
       if (spotsRemaining(skate.totalSpots, roster) <= 0) throw new RepoError("That skate is full.");
       let guest = db.guests.find((row) => row.email === email);
@@ -586,6 +646,7 @@ export const demoRepo: Repo = {
         fullName,
         email,
         phone,
+        paymentMethod,
         status: "pending",
         viewToken: newToken(),
         createdAt: nowIso(),
@@ -620,7 +681,15 @@ export const demoRepo: Repo = {
     const payment = roster
       ? (db.payments.find((row) => row.rosterId === roster.id && row.status !== "failed") ?? null)
       : null;
-    return { request, skate, rink, roster, payment, captainName: captain.fullName };
+    return {
+      request,
+      skate,
+      rink,
+      roster,
+      payment,
+      captainName: captain.fullName,
+      paymentInstructions: resolvePaymentInstructions(skate.paymentInstructions, captain.paymentInstructions),
+    };
   },
 
   async setJoinStatus(id, captainId, status) {
@@ -636,6 +705,7 @@ export const demoRepo: Repo = {
         db.roster.find((row) => row.skateId === skate.id && row.guestSkaterId === request.guestSkaterId) ?? null;
       if (existing) {
         request.status = "approved";
+        if (!existing.paymentMethod && request.paymentMethod) existing.paymentMethod = request.paymentMethod;
         return { request, roster: existing };
       }
       const taken = db.roster.filter((row) => row.skateId === skate.id);
@@ -653,6 +723,8 @@ export const demoRepo: Repo = {
         status: "pending",
         team: null,
         jerseyColor: null,
+        isTeamCaptain: false,
+        paymentMethod: request.paymentMethod,
         paymentStatus: "unpaid",
         confirmToken: newToken(),
         emailOptOut: guest?.emailOptOut ?? false,

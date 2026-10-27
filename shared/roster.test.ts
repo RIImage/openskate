@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  applyPaymentPaid,
-  assignmentChanged,
-  canRequestSpot,
-  defaultJersey,
-  spotsRemaining,
-  spotsTaken,
-} from "./roster";
+import { applyPaymentPaid, assignmentChanged, canRequestSpot, normalizeAssignment, spotsRemaining, spotsTaken } from "./roster";
 
 describe("roster spots", () => {
   const entries = [
@@ -33,17 +26,19 @@ describe("roster spots", () => {
     });
   });
 
-  it("notices team and jersey changes", () => {
-    expect(
-      assignmentChanged(
-        { team: "light", jerseyColor: "White" },
-        { team: "dark", jerseyColor: "Black" },
-      ),
-    ).toBe(true);
-    expect(
-      assignmentChanged({ team: "light", jerseyColor: "White" }, { team: "light", jerseyColor: "White" }),
-    ).toBe(false);
-    expect(defaultJersey("light")).toBe("White");
-    expect(defaultJersey("dark")).toBe("Black");
+  it("keeps team, jersey, and team captain as separate facts", () => {
+    const light = { team: "light" as const, jerseyColor: "Red", isTeamCaptain: false };
+    expect(assignmentChanged(light, { team: "light", jerseyColor: "White", isTeamCaptain: true })).toBe(true);
+    expect(assignmentChanged(light, light)).toBe(false);
+    expect(normalizeAssignment({ team: "light", jerseyColor: "", isTeamCaptain: false })).toEqual({
+      team: "light",
+      jerseyColor: null,
+      isTeamCaptain: false,
+    });
+    expect(normalizeAssignment({ team: null, jerseyColor: "Black", isTeamCaptain: true })).toEqual({
+      team: null,
+      jerseyColor: "Black",
+      isTeamCaptain: false,
+    });
   });
 });

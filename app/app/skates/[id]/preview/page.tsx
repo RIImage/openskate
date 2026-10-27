@@ -27,7 +27,14 @@ export default async function InvitePreviewPage({ params }: { params: Promise<{ 
     );
   }
   const target = await rosterTarget(repo, player);
-  const message = inviteMessage({ ...target, name: player.fullName, roster: player, skate, rink });
+  const message = inviteMessage({
+    ...target,
+    name: player.fullName,
+    roster: player,
+    skate,
+    rink,
+    profileInstructions: profile.paymentInstructions,
+  });
 
   return (
     <>
