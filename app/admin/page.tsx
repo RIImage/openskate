@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
-import { createCaptainAction, loginAdmin, logout, resetCaptainPassword, setCaptainActive } from "@/app/actions";
+import { createCaptainAction, dismissFlash, loginAdmin, logout, resetCaptainPassword, setCaptainActive } from "@/app/actions";
 import { Notice } from "@/components/brand";
-import { ClearFlash, CopyButton, StateForm, SubmitButton } from "@/components/bits";
+import { CopyButton, StateForm, SubmitButton } from "@/components/bits";
 import { Mark } from "@/components/brand";
 import { Input, Label } from "@/components/ui/input";
 import { captainLink, isDemoMode } from "@/lib/env";
@@ -72,7 +72,6 @@ export default async function AdminPage({
       <Notice text={notice} />
       {flash?.kind === "captain_created" ? (
         <section className="rounded-3xl bg-ice p-4">
-          <ClearFlash />
           <h2 className="font-semibold">Captain created — copy this once</h2>
           <p className="mt-1 text-sm">
             {flash.name} · {flash.email}
@@ -81,17 +80,28 @@ export default async function AdminPage({
             Password: <span className="font-mono">{flash.password}</span>
           </p>
           <p className="mt-1 break-all text-sm">{flash.link}</p>
-          <div className="mt-3">
+          <div className="mt-3 flex flex-wrap gap-2">
             <CopyButton value={`${flash.link}\nEmail: ${flash.email}\nPassword: ${flash.password}`} label="Copy link and password" />
+            <form action={dismissFlash}>
+              <SubmitButton variant="ghost" size="sm" pendingLabel="…">
+                Done
+              </SubmitButton>
+            </form>
           </div>
         </section>
       ) : null}
       {flash?.kind === "password_reset" ? (
         <section className="rounded-3xl bg-ice p-4">
-          <ClearFlash />
           <h2 className="font-semibold">New password for {flash.name}</h2>
           <p className="mt-1 font-mono text-sm">{flash.password}</p>
-          <CopyButton value={flash.password} label="Copy password" />
+          <div className="mt-3 flex flex-wrap gap-2">
+            <CopyButton value={flash.password} label="Copy password" />
+            <form action={dismissFlash}>
+              <SubmitButton variant="ghost" size="sm" pendingLabel="…">
+                Done
+              </SubmitButton>
+            </form>
+          </div>
         </section>
       ) : null}
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">

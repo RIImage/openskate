@@ -70,7 +70,7 @@ export async function clearDemoSession(): Promise<void> {
 
 export async function setFlash(payload: FlashPayload): Promise<void> {
   const jar = await cookies();
-  jar.set(FLASH, sign(payload), { ...cookieBase(), maxAge: 180 });
+  jar.set(FLASH, sign(payload), { ...cookieBase(), maxAge: 60 * 15 });
 }
 
 export async function readFlash(): Promise<FlashPayload | null> {

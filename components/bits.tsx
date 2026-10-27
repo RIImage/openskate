@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useActionState } from "react";
-import { dismissFlash, type ActionState } from "@/app/actions";
+import { type ActionState } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 
 export function StateForm({
@@ -59,16 +59,6 @@ export function CopyButton({ value, label = "Copy link" }: { value: string; labe
       {done ? "Copied" : label}
     </Button>
   );
-}
-
-export function ClearFlash() {
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      void dismissFlash();
-    }, 800);
-    return () => clearTimeout(timer);
-  }, []);
-  return null;
 }
 
 export function UseLocation() {
