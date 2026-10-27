@@ -184,7 +184,7 @@ Not part of v1. There is no Twilio package and no SMS control in the UI. `notify
 
 ## Vercel
 
-Production is the Vercel project `open-skate` (team Open Skate), linked to this repo. Pushes to `main` deploy from Git. The Supabase project is `tsitvmyhaperbaffztrf`.
+Production is the Vercel project `open-skate` (team Open Skate) at https://open-skate.vercel.app, linked to this repo. Pushes to `main` deploy from Git. The Supabase project is `tsitvmyhaperbaffztrf`.
 
 Node is `22.x` (`engines` in `package.json`). Next.js 16 needs Node 20.9 or newer, and 22.x is what Vercel should use for this app.
 
@@ -192,7 +192,7 @@ Set these in the Vercel project, along with the Supabase URL, anon key, and serv
 
 - `DEMO_MODE=false`. With Supabase env set, the app uses Postgres. Do not turn demo mode on in production.
 - `STRIPE_ENABLED=false`. Cash and app instructions stay on. Card checkout stays hidden until Stripe is ready.
-- `NEXT_PUBLIC_APP_URL` must be the production URL (the Vercel domain, or the custom domain once it is attached). Email links and confirm links are built from it. A local `http://127.0.0.1:43123` value will send people to the wrong host.
+- `NEXT_PUBLIC_APP_URL=https://open-skate.vercel.app`. Email links and confirm links are built from it. Change this only if a custom domain replaces that host. A local `http://127.0.0.1:43123` value will send people to the wrong host.
 - `SESSION_SECRET`: a long random string.
 - `CRON_SECRET`: Vercel Cron calls `GET /api/cron/weekly-reminders` from `vercel.json` on Mondays at 13:00 UTC (`0 13 * * 1`) and sends `Authorization: Bearer <CRON_SECRET>`.
 
