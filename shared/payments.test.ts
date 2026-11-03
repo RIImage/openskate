@@ -24,7 +24,7 @@ describe("payment choice", () => {
   it("counts paid, cash due, and app due without treating waived as collected", () => {
     const summary = paymentSummary(
       [
-        { status: "in", paymentStatus: "paid", paymentMethod: "app" },
+        { status: "in", paymentStatus: "paid", paymentMethod: "app", amountCents: 1000 },
         { status: "in", paymentStatus: "unpaid", paymentMethod: "cash" },
         { status: "pending", paymentStatus: "unpaid", paymentMethod: "app" },
         { status: "in", paymentStatus: "waived", paymentMethod: "cash" },
@@ -32,7 +32,7 @@ describe("payment choice", () => {
       ],
       2000,
     );
-    expect(summary).toEqual({ paidCount: 1, cashDue: 1, appDue: 1, collectedCents: 2000 });
+    expect(summary).toEqual({ paidCount: 1, cashDue: 1, appDue: 1, collectedCents: 1000 });
   });
 
   it("tells app payers the instructions and cash payers to bring cash", () => {

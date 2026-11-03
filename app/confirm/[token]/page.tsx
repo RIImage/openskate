@@ -9,7 +9,7 @@ import { Pill } from "@/components/ui/badge";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { paymentMethodLabel } from "@/shared/payments";
-import { assignmentLabel } from "@/shared/roster";
+import { assignmentLabel, priceForRole, roleLabel, roleSpotLine, rosterStatusLabel } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
 
 export default async function ConfirmPage({
@@ -25,6 +25,7 @@ export default async function ConfirmPage({
   const bundle = await repo.getConfirmBundle(token);
   if (!bundle) notFound();
   const { entry, skate, rink, captainName, paymentInstructions, team } = bundle;
+  const price = priceForRole(skate, entry.role);
 
   return (
     <main className="mx-auto grid min-h-screen max-w-lg gap-4 px-4 py-6">
@@ -38,13 +39,14 @@ export default async function ConfirmPage({
       </p>
       <p className="text-sm text-slate-500">With {captainName}. Hi {entry.fullName}.</p>
       <div className="flex flex-wrap gap-2">
+        <Pill tone={entry.role === "goalie" ? "ice" : undefined}>{roleLabel(entry.role)}</Pill>
         <Pill>{assignmentLabel(team) ?? "Team not set"}</Pill>
         {entry.isTeamCaptain ? <Pill tone="good">Team captain</Pill> : null}
-        <Pill>{paymentMethodLabel(entry.paymentMethod)}</Pill>
+        <Pill>{price <= 0 ? "No charge" : paymentMethodLabel(entry.paymentMethod)}</Pill>
       </div>
       <Notice text={notice} />
       <p className="text-sm">
-        You&apos;re currently <strong>{entry.status}</strong>. No account needed.
+        You&apos;re currently <strong>{rosterStatusLabel(entry.status).toLowerCase()}</strong>. {roleSpotLine(entry.role, price)} No account needed.
       </p>
       {skate.status === "cancelled" ? (
         <p className="rounded-2xl bg-amber-50 px-3 py-3 text-sm">This skate was cancelled.</p>
@@ -53,7 +55,11 @@ export default async function ConfirmPage({
           <form action={confirmChoice} className="grid gap-3 rounded-3xl bg-white p-4 ring-1 ring-line">
             <input type="hidden" name="token" value={token} />
             <input type="hidden" name="status" value="in" />
-            <PaymentChoice defaultValue={entry.paymentMethod} instructions={paymentInstructions} />
+            {price > 0 ? (
+              <PaymentChoice defaultValue={entry.paymentMethod} instructions={paymentInstructions} />
+            ) : (
+              <p className="rounded-2xl bg-ice px-3 py-3 text-sm">No charge. Tap in and you&apos;re on the ice.</p>
+            )}
             <SubmitButton className="h-14 w-full" variant="good" pendingLabel="Saving…">
               I&apos;m in
             </SubmitButton>

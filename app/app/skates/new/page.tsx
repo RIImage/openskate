@@ -29,7 +29,7 @@ export default async function NewSkatePage() {
             <Input id="minutes" name="minutes" type="number" min={30} max={180} defaultValue={90} />
           </div>
           <div className="grid gap-1">
-            <Label htmlFor="totalSpots">Total spots</Label>
+            <Label htmlFor="totalSpots">Skater spots</Label>
             <Input id="totalSpots" name="totalSpots" type="number" min={2} max={40} defaultValue={16} required />
           </div>
         </div>
@@ -47,6 +47,17 @@ export default async function NewSkatePage() {
             </Select>
           </div>
         </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-1">
+            <Label htmlFor="goalieSpots">Goalie spots</Label>
+            <Input id="goalieSpots" name="goalieSpots" type="number" min={0} max={4} defaultValue={2} required />
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="goaliePrice">Goalie price ($)</Label>
+            <Input id="goaliePrice" name="goaliePrice" inputMode="decimal" defaultValue="0" required />
+          </div>
+        </div>
+        <p className="text-xs text-slate-500">Goalie spots are separate from skaters. 0 means goalies skate free.</p>
         <div className="grid gap-1">
           <Label htmlFor="rinkId">Rink</Label>
           <Select id="rinkId" name="rinkId" defaultValue={rinks[0]?.id}>

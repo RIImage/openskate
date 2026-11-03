@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createContactAction, createGroupAction, sendWeeklyNow, setContactRegular, setGroupReminder } from "@/app/actions";
+import { createContactAction, createGroupAction, sendWeeklyNow, setContactGoalie, setContactRegular, setGroupReminder } from "@/app/actions";
 import { Notice } from "@/components/brand";
 import { SubmitButton } from "@/components/bits";
 import { Pill } from "@/components/ui/badge";
@@ -84,13 +84,22 @@ export default async function ContactsPage({
                   {contact.phone ? ` · ${contact.phone}` : ""}
                 </p>
               </div>
-              <form action={setContactRegular}>
-                <input type="hidden" name="contactId" value={contact.id} />
-                <input type="hidden" name="isRegular" value={contact.isRegular ? "false" : "true"} />
-                <SubmitButton size="sm" variant={contact.isRegular ? "good" : "outline"} pendingLabel="…">
-                  {contact.isRegular ? "Regular" : "Make regular"}
-                </SubmitButton>
-              </form>
+              <div className="flex flex-wrap justify-end gap-2">
+                <form action={setContactGoalie}>
+                  <input type="hidden" name="contactId" value={contact.id} />
+                  <input type="hidden" name="isGoalie" value={contact.isGoalie ? "false" : "true"} />
+                  <SubmitButton size="sm" variant={contact.isGoalie ? "ice" : "outline"} pendingLabel="…">
+                    {contact.isGoalie ? "Goalie" : "Make goalie"}
+                  </SubmitButton>
+                </form>
+                <form action={setContactRegular}>
+                  <input type="hidden" name="contactId" value={contact.id} />
+                  <input type="hidden" name="isRegular" value={contact.isRegular ? "false" : "true"} />
+                  <SubmitButton size="sm" variant={contact.isRegular ? "good" : "outline"} pendingLabel="…">
+                    {contact.isRegular ? "Regular" : "Make regular"}
+                  </SubmitButton>
+                </form>
+              </div>
             </li>
           ))}
         </ul>
@@ -106,6 +115,10 @@ export default async function ContactsPage({
               </option>
             ))}
           </Select>
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" name="isGoalie" className="h-4 w-4" />
+            Goalie
+          </label>
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input type="checkbox" name="isRegular" className="h-4 w-4" />
             Regular — include in the weekly email

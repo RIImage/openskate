@@ -7,7 +7,7 @@ import { clearDemoSession, readDemoSession, setDemoSession } from "@/lib/session
 import { haversineMiles, matchesSkill, type LatLng } from "@/shared/geo";
 import { isEmail, isValidSlug, toE164 } from "@/shared/phone";
 import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
-import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, spotsRemaining } from "@/shared/roster";
+import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, parsePlayerRole, priceForRole, spotsRemaining } from "@/shared/roster";
 import { isWithinNextDays } from "@/shared/time";
 import type {
   ConnectAccount,
@@ -66,7 +66,10 @@ function cardFor(db: DemoDb, skate: Skate, origin: LatLng): SkateCard | null {
     endsAt: skate.endsAt,
     priceCents: skate.priceCents,
     totalSpots: skate.totalSpots,
-    spotsRemaining: spotsRemaining(skate.totalSpots, roster),
+    spotsRemaining: spotsRemaining(skate.totalSpots, roster, "skater"),
+    goalieSpots: skate.goalieSpots,
+    goalieSpotsRemaining: spotsRemaining(skate.goalieSpots, roster, "goalie"),
+    goaliePriceCents: skate.goaliePriceCents,
     skillLevel: skate.skillLevel,
     notes: skate.notes,
     openToPublic: skate.openToPublic,
@@ -91,7 +94,8 @@ function withRink(db: DemoDb, skate: Skate): SkateWithRink {
   return {
     ...skate,
     rink,
-    spotsRemaining: spotsRemaining(skate.totalSpots, roster),
+    spotsRemaining: spotsRemaining(skate.totalSpots, roster, "skater"),
+    goalieSpotsRemaining: spotsRemaining(skate.goalieSpots, roster, "goalie"),
     inCount: roster.filter((row) => row.status === "in").length,
     pendingCount: roster.filter((row) => row.status === "pending").length,
   };
@@ -127,6 +131,7 @@ function rosterFromContact(skateId: string, contact: Contact): RosterEntry {
     team: null,
     jerseyColor: null,
     isTeamCaptain: false,
+    role: contact.isGoalie ? "goalie" : "skater",
     paymentMethod: null,
     paymentStatus: "waived",
     confirmToken: newToken(),
@@ -351,6 +356,7 @@ export const demoRepo: Repo = {
         email,
         phone,
         isRegular: input.isRegular,
+        isGoalie: input.isGoalie,
         emailOptOut: false,
         unsubscribeToken: newToken(),
         createdAt: nowIso(),
@@ -369,6 +375,15 @@ export const demoRepo: Repo = {
     });
   },
 
+  async setContactGoalie(id, captainId, isGoalie) {
+    return updateDb((db) => {
+      const contact = db.contacts.find((row) => row.id === id && row.captainId === captainId);
+      if (!contact) throw new RepoError("That contact is not yours.");
+      contact.isGoalie = isGoalie;
+      return contact;
+    });
+  },
+
   async listOpenSkates({ origin, miles, skill }) {
     const db = loadDb();
     const now = Date.now();
@@ -383,7 +398,7 @@ export const demoRepo: Repo = {
             captain.role === "captain" &&
             matchesSkill(card.skillLevel, skill) &&
             card.distanceMiles <= miles &&
-            card.spotsRemaining > 0,
+            (card.spotsRemaining > 0 || card.goalieSpotsRemaining > 0),
         );
       })
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
@@ -418,6 +433,12 @@ export const demoRepo: Repo = {
   async createSkate(input: CreateSkateInput) {
     if (input.title.trim().length < 2) throw new RepoError("Name the skate.");
     if (input.totalSpots < 2 || input.totalSpots > 40) throw new RepoError("Spots should be between 2 and 40.");
+    if (!Number.isInteger(input.goalieSpots) || input.goalieSpots < 0 || input.goalieSpots > 4) {
+      throw new RepoError("Goalie spots should be between 0 and 4.");
+    }
+    if (!Number.isInteger(input.goaliePriceCents) || input.goaliePriceCents < 0) {
+      throw new RepoError("Enter a goalie price, or 0 if goalies skate free.");
+    }
     return updateDb((db) => {
       if (!db.rinks.some((row) => row.id === input.rinkId)) throw new RepoError("Pick a rink.");
       const skate: Skate = {
@@ -430,6 +451,8 @@ export const demoRepo: Repo = {
         endsAt: input.endsAt,
         priceCents: input.priceCents,
         totalSpots: input.totalSpots,
+        goalieSpots: input.goalieSpots,
+        goaliePriceCents: input.goaliePriceCents,
         skillLevel: input.skillLevel,
         notes: input.notes?.trim() || null,
         paymentInstructions: null,
@@ -460,6 +483,20 @@ export const demoRepo: Repo = {
   async setSkatePublic(id, captainId, open) {
     updateDb((db) => {
       requireOwnSkate(db, id, captainId).openToPublic = open;
+    });
+  },
+
+  async setSkateGoalies(id, captainId, goalieSpots, goaliePriceCents) {
+    if (!Number.isInteger(goalieSpots) || goalieSpots < 0 || goalieSpots > 4) {
+      throw new RepoError("Goalie spots should be between 0 and 4.");
+    }
+    if (!Number.isInteger(goaliePriceCents) || goaliePriceCents < 0) {
+      throw new RepoError("Enter a goalie price, or 0 if goalies skate free.");
+    }
+    updateDb((db) => {
+      const skate = requireOwnSkate(db, id, captainId);
+      skate.goalieSpots = goalieSpots;
+      skate.goaliePriceCents = goaliePriceCents;
     });
   },
 
@@ -556,6 +593,7 @@ export const demoRepo: Repo = {
         email,
         phone,
         status: "pending",
+        role: input.role,
         teamId: null,
         team: null,
         jerseyColor: null,
@@ -584,17 +622,39 @@ export const demoRepo: Repo = {
     });
   },
 
+  async setRosterRole(id, captainId, role) {
+    return updateDb((db) => {
+      const row = db.roster.find((entry) => entry.id === id);
+      if (!row) throw new RepoError("That player is not on the roster.");
+      const skate = requireOwnSkate(db, row.skateId, captainId);
+      row.role = role;
+      if (role === "goalie" && priceForRole(skate, "goalie") === 0 && row.status !== "out") {
+        row.paymentStatus = "waived";
+        row.paymentMethod = null;
+      }
+      row.updatedAt = nowIso();
+      return row;
+    });
+  },
+
   async setRosterStatusByToken(token, status, paymentMethod) {
     return updateDb((db) => {
       const row = db.roster.find((entry) => entry.confirmToken === token);
       if (!row) throw new RepoError("This confirm link is not valid.");
       const skate = db.skates.find((entry) => entry.id === row.skateId);
       if (!skate || skate.status === "cancelled") throw new RepoError("This skate was cancelled.");
-      if (status === "in" && paymentMethod !== "cash" && paymentMethod !== "app") {
+      const price = priceForRole(skate, parsePlayerRole(row.role));
+      if (status === "in" && price > 0 && paymentMethod !== "cash" && paymentMethod !== "app") {
         throw new RepoError("Choose cash or app before you confirm in.");
       }
       row.status = status;
-      if (status === "in" && paymentMethod) row.paymentMethod = paymentMethod;
+      if (status === "in" && price === 0) {
+        row.paymentStatus = "waived";
+        row.paymentMethod = null;
+      } else if (status === "in" && paymentMethod) {
+        row.paymentMethod = paymentMethod;
+        if (row.paymentStatus === "waived") row.paymentStatus = "unpaid";
+      }
       row.updatedAt = nowIso();
       return row;
     });
@@ -675,8 +735,7 @@ export const demoRepo: Repo = {
     const email = input.email.trim().toLowerCase();
     if (fullName.length < 2) throw new RepoError("Enter your name.");
     if (!isEmail(email)) throw new RepoError("Enter a valid email so we can send updates.");
-    const paymentMethod = parsePaymentMethod(input.paymentMethod);
-    if (!paymentMethod) throw new RepoError("Choose cash or app.");
+    const role = parsePlayerRole(input.role);
     let phone: string | null = null;
     if (input.phone?.trim()) {
       phone = toE164(input.phone);
@@ -694,15 +753,23 @@ export const demoRepo: Repo = {
       const teamId = input.teamId;
       if (teams.length && !teamId) throw new RepoError("Pick a team.");
       if (teamId && !teams.some((row) => row.id === teamId)) throw new RepoError("Pick a team from this skate.");
+      if (role === "goalie" && skate.goalieSpots <= 0) throw new RepoError("This skate isn't taking goalies.");
+      const price = priceForRole(skate, role);
+      const paymentMethod = price > 0 ? parsePaymentMethod(input.paymentMethod) : null;
+      if (price > 0 && !paymentMethod) throw new RepoError("Choose cash or app.");
       if (existing) {
         if (existing.status === "pending") {
           existing.paymentMethod = paymentMethod;
           existing.teamId = teamId;
+          existing.role = role;
         }
         return { request: existing, created: false };
       }
       const roster = db.roster.filter((row) => row.skateId === skate.id);
-      if (spotsRemaining(skate.totalSpots, roster) <= 0) throw new RepoError("That skate is full.");
+      const cap = role === "goalie" ? skate.goalieSpots : skate.totalSpots;
+      if (spotsRemaining(cap, roster, role) <= 0) {
+        throw new RepoError(role === "goalie" ? "No goalie spots left." : "No skater spots left.");
+      }
       let guest = db.guests.find((row) => row.email === email);
       if (!guest) {
         guest = {
@@ -728,6 +795,7 @@ export const demoRepo: Repo = {
         phone,
         paymentMethod,
         teamId,
+        role,
         status: "pending",
         viewToken: newToken(),
         createdAt: nowIso(),
@@ -790,14 +858,29 @@ export const demoRepo: Repo = {
       if (existing) {
         request.status = "approved";
         request.teamId = team?.id ?? null;
-        if (!existing.paymentMethod && request.paymentMethod) existing.paymentMethod = request.paymentMethod;
+        const role = parsePlayerRole(request.role);
+        existing.role = role;
+        if (priceForRole(skate, role) === 0) {
+          existing.status = "in";
+          existing.paymentStatus = "waived";
+          existing.paymentMethod = null;
+        } else if (!existing.paymentMethod && request.paymentMethod) {
+          existing.paymentMethod = request.paymentMethod;
+        }
         if (team) applyTeam(existing, team, existing.isTeamCaptain && existing.teamId === team.id);
+        existing.updatedAt = nowIso();
         return { request, roster: existing };
       }
       const taken = db.roster.filter((row) => row.skateId === skate.id);
-      if (spotsRemaining(skate.totalSpots, taken) <= 0) throw new RepoError("No spots left to approve.");
+      const role = parsePlayerRole(request.role);
+      const cap = role === "goalie" ? skate.goalieSpots : skate.totalSpots;
+      if (role === "goalie" && skate.goalieSpots <= 0) throw new RepoError("This skate isn't taking goalies.");
+      if (spotsRemaining(cap, taken, role) <= 0) {
+        throw new RepoError(role === "goalie" ? "No goalie spots left to approve." : "No spots left to approve.");
+      }
       const guest = db.guests.find((row) => row.id === request.guestSkaterId);
       const stamp = nowIso();
+      const free = priceForRole(skate, role) === 0;
       const roster: RosterEntry = {
         id: newId(),
         skateId: skate.id,
@@ -806,13 +889,14 @@ export const demoRepo: Repo = {
         fullName: request.fullName,
         email: request.email,
         phone: request.phone,
-        status: "pending",
+        status: free ? "in" : "pending",
+        role,
         teamId: null,
         team: null,
         jerseyColor: null,
         isTeamCaptain: false,
-        paymentMethod: request.paymentMethod,
-        paymentStatus: "unpaid",
+        paymentMethod: free ? null : request.paymentMethod,
+        paymentStatus: free ? "waived" : "unpaid",
         confirmToken: newToken(),
         emailOptOut: guest?.emailOptOut ?? false,
         unsubscribeToken: newToken(),

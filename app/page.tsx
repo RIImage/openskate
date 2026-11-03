@@ -4,6 +4,7 @@ import { SkillBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getRepo } from "@/lib/repo";
 import { formatMiles, formatUsd } from "@/shared/format";
+import { publicSpotLine } from "@/shared/roster";
 import { EAST_GREENWICH } from "@/shared/geo";
 import { formatWhenShort } from "@/shared/time";
 
@@ -57,7 +58,8 @@ export default async function HomePage() {
                     <SkillBadge level={skate.skillLevel} />
                   </div>
                   <p className="mt-3 text-sm font-semibold">
-                    {skate.spotsRemaining} spot{skate.spotsRemaining === 1 ? "" : "s"} left · {formatUsd(skate.priceCents)}
+                    {publicSpotLine(skate)} · {formatUsd(skate.priceCents)}
+                    {skate.goalieSpots > 0 ? ` · goalies ${skate.goaliePriceCents <= 0 ? "free" : formatUsd(skate.goaliePriceCents)}` : ""}
                   </p>
                 </Link>
               </li>

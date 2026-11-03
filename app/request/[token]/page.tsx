@@ -9,7 +9,7 @@ import { one } from "@/lib/query";
 import { stripeEnabled } from "@/lib/stripe";
 import { formatUsd } from "@/shared/format";
 import { paymentMethodLabel } from "@/shared/payments";
-import { assignmentLabel } from "@/shared/roster";
+import { assignmentLabel, joinStatusLabel, priceForRole, roleLabel, roleSpotLine } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
 
 export default async function RequestPage({
@@ -26,7 +26,9 @@ export default async function RequestPage({
   if (!bundle) notFound();
   const paid = bundle.roster?.paymentStatus === "paid" || one(query.paid) === "1";
   const method = bundle.roster?.paymentMethod ?? bundle.request.paymentMethod;
-  const checkoutOn = stripeEnabled() && method === "app";
+  const role = bundle.roster?.role ?? bundle.request.role;
+  const price = priceForRole(bundle.skate, role);
+  const checkoutOn = stripeEnabled() && method === "app" && price > 0;
 
   return (
     <main className="mx-auto grid min-h-screen max-w-lg gap-4 px-4 py-6">
@@ -41,22 +43,25 @@ export default async function RequestPage({
         </p>
         <div className="mt-3 flex gap-2">
           <Pill tone={bundle.request.status === "approved" ? "good" : bundle.request.status === "declined" ? "out" : "warn"}>
-            {bundle.request.status}
+            {joinStatusLabel(bundle.request.status)}
           </Pill>
+          <Pill tone={role === "goalie" ? "ice" : undefined}>{roleLabel(role)}</Pill>
           <Pill>{assignmentLabel(bundle.team) ?? "Team not set"}</Pill>
-          <Pill>{paymentMethodLabel(method)}</Pill>
+          <Pill>{price <= 0 ? "No charge" : paymentMethodLabel(method)}</Pill>
           {paid ? <Pill tone="good">Paid</Pill> : null}
         </div>
         <p className="mt-3 text-sm text-slate-700">
           {bundle.request.status === "pending"
-            ? `${bundle.captainName} has your request. You'll get an email when it's decided.`
+            ? `${bundle.captainName} has your ${roleLabel(role).toLowerCase()} request. ${joinStatusLabel("pending")}.`
             : bundle.request.status === "declined"
               ? "The captain couldn't take this one."
-              : paid
-                ? "You're paid and on the roster."
-                : method === "cash"
-                  ? `Approved. Bring ${formatUsd(bundle.skate.priceCents)} cash to the rink.`
-                  : `Approved. Pay ${formatUsd(bundle.skate.priceCents)} with the captain's app.`}
+              : price <= 0
+                ? roleSpotLine(role, 0) + " You're in."
+                : paid
+                  ? "You're paid and on the roster."
+                  : method === "cash"
+                    ? `Approved. Bring ${formatUsd(price)} cash to the rink.`
+                    : `Approved. Pay ${formatUsd(price)} with the captain's app.`}
         </p>
         {method === "app" && bundle.paymentInstructions ? (
           <p className="mt-3 rounded-2xl bg-ice px-3 py-3 text-sm">{bundle.paymentInstructions}</p>
@@ -65,7 +70,7 @@ export default async function RequestPage({
           <form action={startCheckout} className="mt-4">
             <input type="hidden" name="token" value={token} />
             <SubmitButton variant="puck" pendingLabel="Opening checkout…">
-              Pay {formatUsd(bundle.skate.priceCents)} with Stripe
+              Pay {formatUsd(price)} with Stripe
             </SubmitButton>
           </form>
         ) : null}

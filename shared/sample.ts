@@ -140,26 +140,28 @@ type Person = {
   phone: string;
   groupId: string;
   regular: boolean;
+  goalie: boolean;
 };
 
 const people: Person[] = [
-  ["c1000001-0000-4000-8000-000000000001", "Matt Pelletier", "matt.pelletier@example.com", "+14015550101", IDS.groupTuesday, true],
-  ["c1000002-0000-4000-8000-000000000002", "Chris Nadeau", "chris.nadeau@example.com", "+14015550102", IDS.groupTuesday, true],
-  ["c1000003-0000-4000-8000-000000000003", "Erin Souza", "erin.souza@example.com", "+14015550103", IDS.groupTuesday, true],
-  ["c1000004-0000-4000-8000-000000000004", "Jordan Blake", "jordan.blake@example.com", "+14015550104", IDS.groupTuesday, true],
-  ["c1000005-0000-4000-8000-000000000005", "Sam Pires", "sam.pires@example.com", "+14015550105", IDS.groupTuesday, true],
-  ["c1000006-0000-4000-8000-000000000006", "Alex Costa", "alex.costa@example.com", "+14015550106", IDS.groupWarwick, true],
-  ["c1000007-0000-4000-8000-000000000007", "Riley Duarte", "riley.duarte@example.com", "+14015550107", IDS.groupWarwick, false],
-  ["c1000008-0000-4000-8000-000000000008", "Pat McKenna", "pat.mckenna@example.com", "+14015550108", IDS.groupWarwick, false],
-  ["c1000009-0000-4000-8000-000000000009", "Casey Lopes", "casey.lopes@example.com", "+14015550109", IDS.groupWarwick, false],
-  ["c1000010-0000-4000-8000-000000000010", "Morgan Silva", "morgan.silva@example.com", "+14015550110", IDS.groupWarwick, true],
-].map(([id, name, email, phone, groupId, regular]) => ({
+  ["c1000001-0000-4000-8000-000000000001", "Matt Pelletier", "matt.pelletier@example.com", "+14015550101", IDS.groupTuesday, true, false],
+  ["c1000002-0000-4000-8000-000000000002", "Chris Nadeau", "chris.nadeau@example.com", "+14015550102", IDS.groupTuesday, true, false],
+  ["c1000003-0000-4000-8000-000000000003", "Erin Souza", "erin.souza@example.com", "+14015550103", IDS.groupTuesday, true, false],
+  ["c1000004-0000-4000-8000-000000000004", "Jordan Blake", "jordan.blake@example.com", "+14015550104", IDS.groupTuesday, true, false],
+  ["c1000005-0000-4000-8000-000000000005", "Sam Pires", "sam.pires@example.com", "+14015550105", IDS.groupTuesday, true, false],
+  ["c1000006-0000-4000-8000-000000000006", "Alex Costa", "alex.costa@example.com", "+14015550106", IDS.groupWarwick, true, false],
+  ["c1000007-0000-4000-8000-000000000007", "Riley Duarte", "riley.duarte@example.com", "+14015550107", IDS.groupWarwick, false, false],
+  ["c1000008-0000-4000-8000-000000000008", "Pat McKenna", "pat.mckenna@example.com", "+14015550108", IDS.groupWarwick, false, true],
+  ["c1000009-0000-4000-8000-000000000009", "Casey Lopes", "casey.lopes@example.com", "+14015550109", IDS.groupWarwick, false, false],
+  ["c1000010-0000-4000-8000-000000000010", "Morgan Silva", "morgan.silva@example.com", "+14015550110", IDS.groupWarwick, true, false],
+].map(([id, name, email, phone, groupId, regular, goalie]) => ({
   id: id as string,
   name: name as string,
   email: email as string,
   phone: phone as string,
   groupId: groupId as string,
   regular: Boolean(regular),
+  goalie: Boolean(goalie),
 }));
 
 export function sampleContacts(): Contact[] {
@@ -171,6 +173,7 @@ export function sampleContacts(): Contact[] {
     email: person.email,
     phone: person.phone,
     isRegular: person.regular,
+    isGoalie: person.goalie,
     emailOptOut: false,
     unsubscribeToken: `unsub_${person.id.slice(0, 8)}`,
     createdAt: created,
@@ -215,12 +218,12 @@ export function sampleSkates(now = new Date()): Skate[] {
   const wednesday = nextWeekdayAt(3, 20, 15, now);
   const friday = nextWeekdayAt(5, 21, 0, now);
   return [
-    skate(IDS.skateThursday, "Thursday B at Thayer", thursday, IDS.rinkThayer, IDS.groupWarwick, 2000, 14, "B", true, "Run by Dana. Bring a dark and a light jersey if you have both.", "This skate: Venmo @ThayerThursday. Apple Cash 401-555-0100."),
-    skate(IDS.skateSunday, "Sunday mixed at West Warwick", sunday, IDS.rinkWestWarwick, null, 1500, 20, "Mixed", true, "Half-ice warmup, then full scrimmage."),
-    skate(IDS.skateSaturday, "Saturday A at Schneider", saturday, IDS.rinkSchneider, null, 2500, 12, "A", true, "A skate. Goalies play free."),
-    skate(IDS.skateTuesday, "Tuesday regulars", tuesday, IDS.rinkCranston, IDS.groupTuesday, 1500, 10, "B", false, "Private. Regulars first."),
-    skate(IDS.skateCanton, "Wednesday C in Canton", wednesday, IDS.rinkCanton, null, 1800, 16, "C", true, "Just over the MA line. Easy pace."),
-    skate(IDS.skateMarlborough, "Friday A in Marlborough", friday, IDS.rinkMarlborough, null, 3000, 18, "A", true, "Outside the default 40-mile radius."),
+    skate(IDS.skateThursday, "Thursday B at Thayer", thursday, IDS.rinkThayer, IDS.groupWarwick, 2000, 14, "B", true, "Run by Dana. Bring a dark and a light jersey if you have both.", "This skate: Venmo @ThayerThursday. Apple Cash 401-555-0100.", 2, 0),
+    skate(IDS.skateSunday, "Sunday mixed at West Warwick", sunday, IDS.rinkWestWarwick, null, 1500, 20, "Mixed", true, "Half-ice warmup, then full scrimmage.", null, 2, 0),
+    skate(IDS.skateSaturday, "Saturday A at Schneider", saturday, IDS.rinkSchneider, null, 2500, 12, "A", true, "A skate. Goalies play free.", null, 2, 0),
+    skate(IDS.skateTuesday, "Tuesday regulars", tuesday, IDS.rinkCranston, IDS.groupTuesday, 1500, 10, "B", false, "Private. Regulars first.", null, 2, 0),
+    skate(IDS.skateCanton, "Wednesday C in Canton", wednesday, IDS.rinkCanton, null, 1800, 16, "C", true, "Just over the MA line. Easy pace.", null, 2, 0),
+    skate(IDS.skateMarlborough, "Friday A in Marlborough", friday, IDS.rinkMarlborough, null, 3000, 18, "A", true, "Outside the default 40-mile radius.", null, 2, 0),
   ];
 }
 
@@ -236,6 +239,8 @@ function skate(
   openToPublic: boolean,
   notes: string,
   paymentInstructions: string | null = null,
+  goalieSpots = 2,
+  goaliePriceCents = 0,
 ): Skate {
   return {
     id,
@@ -247,6 +252,8 @@ function skate(
     endsAt: addMinutes(startsAt, 90),
     priceCents,
     totalSpots,
+    goalieSpots,
+    goaliePriceCents,
     skillLevel,
     notes,
     paymentInstructions,
@@ -323,6 +330,7 @@ export function sampleRoster(now = new Date()): RosterEntry[] {
     email: taylor.email,
     phone: taylor.phone,
     status: "pending",
+    role: "skater",
     teamId: null,
     team: null,
     jerseyColor: null,
@@ -358,6 +366,7 @@ function rosterRow(
     email: contact.email,
     phone: contact.phone,
     status,
+    role: contact.isGoalie ? "goalie" : "skater",
     teamId: sampleTeamId(skateId, team),
     team,
     jerseyColor: team === "light" ? "White" : team === "dark" ? "Dark" : jerseyColor,
@@ -406,6 +415,7 @@ export function sampleJoins(): JoinRequest[] {
       phone: "+14015550120",
       paymentMethod: "app",
       teamId: null,
+      role: "skater",
       status: "approved",
       viewToken: "taylor-sunday-view",
       createdAt: created,
@@ -419,6 +429,7 @@ export function sampleJoins(): JoinRequest[] {
       phone: "+15085550121",
       paymentMethod: "cash",
       teamId: sampleTeamId(IDS.skateSunday, "light"),
+      role: "skater",
       status: "pending",
       viewToken: "jamie-sunday-view",
       createdAt: created,

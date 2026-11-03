@@ -6,7 +6,7 @@ import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase";
 import { matchesSkill } from "@/shared/geo";
 import { isEmail, isValidSlug, toE164 } from "@/shared/phone";
 import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
-import { assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, spotsRemaining } from "@/shared/roster";
+import { assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, parsePlayerRole, priceForRole, spotsRemaining } from "@/shared/roster";
 import { isWithinNextDays } from "@/shared/time";
 import type {
   ConnectAccount,
@@ -90,6 +90,7 @@ function contactFrom(row: Row): Contact {
     email: (row.email as string | null) ?? null,
     phone: (row.phone as string | null) ?? null,
     isRegular: Boolean(row.is_regular),
+    isGoalie: Boolean(row.is_goalie),
     emailOptOut: Boolean(row.email_opt_out),
     unsubscribeToken: String(row.unsubscribe_token),
     createdAt: String(row.created_at),
@@ -107,6 +108,8 @@ function skateFrom(row: Row): Skate {
     endsAt: (row.ends_at as string | null) ?? null,
     priceCents: Number(row.price_cents),
     totalSpots: Number(row.total_spots),
+    goalieSpots: Number(row.goalie_spots ?? 0),
+    goaliePriceCents: Number(row.goalie_price_cents ?? 0),
     skillLevel: row.skill_level as SkillLevel,
     notes: (row.notes as string | null) ?? null,
     paymentInstructions: (row.payment_instructions as string | null) ?? null,
@@ -126,6 +129,7 @@ function rosterFrom(row: Row): RosterEntry {
     email: (row.email as string | null) ?? null,
     phone: (row.phone as string | null) ?? null,
     status: row.status as RosterStatus,
+    role: parsePlayerRole(row.player_role),
     teamId: (row.team_id as string | null) ?? null,
     team: (row.team as TeamSide | null) ?? null,
     jerseyColor: (row.jersey_color as string | null) ?? null,
@@ -150,6 +154,7 @@ function joinFrom(row: Row): JoinRequest {
     phone: (row.phone as string | null) ?? null,
     paymentMethod: parsePaymentMethod(row.payment_method),
     teamId: (row.team_id as string | null) ?? null,
+    role: parsePlayerRole(row.player_role),
     status: row.status as JoinRequest["status"],
     viewToken: String(row.view_token),
     createdAt: String(row.created_at),
@@ -246,6 +251,9 @@ function cardFrom(row: Row): SkateCard {
     priceCents: Number(row.price_cents),
     totalSpots: Number(row.total_spots),
     spotsRemaining: Number(row.spots_remaining),
+    goalieSpots: Number(row.goalie_spots ?? 0),
+    goalieSpotsRemaining: Number(row.goalie_spots_remaining ?? 0),
+    goaliePriceCents: Number(row.goalie_price_cents ?? 0),
     skillLevel: row.skill_level as SkillLevel,
     notes: (row.notes as string | null) ?? null,
     openToPublic: true,
@@ -478,6 +486,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
           email,
           phone,
           is_regular: input.isRegular,
+          is_goalie: input.isGoalie,
           unsubscribe_token: newToken(),
         })
         .select("*")
@@ -489,6 +498,17 @@ export async function createSupabaseRepo(): Promise<Repo> {
       const { data, error } = await supabase
         .from("contacts")
         .update({ is_regular: isRegular })
+        .eq("id", id)
+        .eq("captain_id", captainId)
+        .select("*")
+        .single();
+      return contactFrom(must(data, error) as Row);
+    },
+
+    async setContactGoalie(id, captainId, isGoalie) {
+      const { data, error } = await supabase
+        .from("contacts")
+        .update({ is_goalie: isGoalie })
         .eq("id", id)
         .eq("captain_id", captainId)
         .select("*")
@@ -521,7 +541,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
     async listCaptainSkates(captainId) {
       const { data, error } = await supabase
         .from("skates")
-        .select("*, rinks(*), skate_roster(status)")
+        .select("*, rinks(*), skate_roster(status, player_role)")
         .eq("captain_id", captainId)
         .order("starts_at");
       const rows = must(data, error) as Row[];
@@ -529,11 +549,12 @@ export async function createSupabaseRepo(): Promise<Repo> {
         const skate = skateFrom(row);
         const rink = rinkFrom(row.rinks as Row);
         const roster = (row.skate_roster as Row[]) ?? [];
-        const entries = roster.map((item) => ({ status: item.status as RosterStatus }));
+        const entries = roster.map((item) => ({ status: item.status as RosterStatus, role: parsePlayerRole(item.player_role) }));
         return {
           ...skate,
           rink,
-          spotsRemaining: spotsRemaining(skate.totalSpots, entries),
+          spotsRemaining: spotsRemaining(skate.totalSpots, entries, "skater"),
+          goalieSpotsRemaining: spotsRemaining(skate.goalieSpots, entries, "goalie"),
           inCount: entries.filter((item) => item.status === "in").length,
           pendingCount: entries.filter((item) => item.status === "pending").length,
         } satisfies SkateWithRink;
@@ -556,6 +577,12 @@ export async function createSupabaseRepo(): Promise<Repo> {
     async createSkate(input) {
       if (input.title.trim().length < 2) throw new RepoError("Name the skate.");
       if (input.totalSpots < 2 || input.totalSpots > 40) throw new RepoError("Spots should be between 2 and 40.");
+      if (!Number.isInteger(input.goalieSpots) || input.goalieSpots < 0 || input.goalieSpots > 4) {
+        throw new RepoError("Goalie spots should be between 0 and 4.");
+      }
+      if (!Number.isInteger(input.goaliePriceCents) || input.goaliePriceCents < 0) {
+        throw new RepoError("Enter a goalie price, or 0 if goalies skate free.");
+      }
       const { data, error } = await supabase
         .from("skates")
         .insert({
@@ -567,6 +594,8 @@ export async function createSupabaseRepo(): Promise<Repo> {
           ends_at: input.endsAt,
           price_cents: input.priceCents,
           total_spots: input.totalSpots,
+          goalie_spots: input.goalieSpots,
+          goalie_price_cents: input.goaliePriceCents,
           skill_level: input.skillLevel,
           notes: input.notes?.trim() || null,
           open_to_public: input.openToPublic,
@@ -597,6 +626,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
           email: contact.email,
           phone: contact.phone,
           status: "pending",
+          player_role: contact.is_goalie ? "goalie" : "skater",
           payment_status: "waived",
           confirm_token: newToken(),
           unsubscribe_token: newToken(),
@@ -610,6 +640,21 @@ export async function createSupabaseRepo(): Promise<Repo> {
     async setSkatePublic(id, captainId, open) {
       await ownSkate(id, captainId);
       const { error } = await supabase.from("skates").update({ open_to_public: open }).eq("id", id);
+      if (error) throw new RepoError(error.message);
+    },
+
+    async setSkateGoalies(id, captainId, goalieSpots, goaliePriceCents) {
+      await ownSkate(id, captainId);
+      if (!Number.isInteger(goalieSpots) || goalieSpots < 0 || goalieSpots > 4) {
+        throw new RepoError("Goalie spots should be between 0 and 4.");
+      }
+      if (!Number.isInteger(goaliePriceCents) || goaliePriceCents < 0) {
+        throw new RepoError("Enter a goalie price, or 0 if goalies skate free.");
+      }
+      const { error } = await supabase
+        .from("skates")
+        .update({ goalie_spots: goalieSpots, goalie_price_cents: goaliePriceCents })
+        .eq("id", id);
       if (error) throw new RepoError(error.message);
     },
 
@@ -697,6 +742,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
           email: contact.email,
           phone: contact.phone,
           status: "pending",
+          player_role: contact.isGoalie ? "goalie" : "skater",
           payment_status: "waived",
           confirm_token: newToken(),
           unsubscribe_token: newToken(),
@@ -726,6 +772,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
           email,
           phone,
           status: "pending",
+          player_role: input.role,
           payment_status: "waived",
           confirm_token: newToken(),
           unsubscribe_token: newToken(),
@@ -751,22 +798,42 @@ export async function createSupabaseRepo(): Promise<Repo> {
       return rosterFrom(must(data, updateError) as Row);
     },
 
+    async setRosterRole(id, captainId, role) {
+      const current = await thisGetRoster(id);
+      const skate = await ownSkate(current.skateId, captainId);
+      const patch: Record<string, string | null> = { player_role: role, updated_at: new Date().toISOString() };
+      if (role === "goalie" && priceForRole(skate, "goalie") === 0 && current.status !== "out") {
+        patch.payment_status = "waived";
+        patch.payment_method = null;
+      }
+      const { data, error } = await supabase.from("skate_roster").update(patch).eq("id", id).select("*").single();
+      return rosterFrom(must(data, error) as Row);
+    },
+
     async setRosterStatusByToken(token, status, paymentMethod) {
       const service = adminOrThrow(admin);
       const { data: row, error } = await service.from("skate_roster").select("*").eq("confirm_token", token).maybeSingle();
       must(row, error);
       if (!row) throw new RepoError("This confirm link is not valid.");
-      const skate = await loadSkate(service, String((row as Row).skate_id));
+      const entry = rosterFrom(row as Row);
+      const skate = await loadSkate(service, entry.skateId);
       if (!skate || skate.status === "cancelled") throw new RepoError("This skate was cancelled.");
-      if (status === "in" && paymentMethod !== "cash" && paymentMethod !== "app") {
+      const price = priceForRole(skate, entry.role);
+      if (status === "in" && price > 0 && paymentMethod !== "cash" && paymentMethod !== "app") {
         throw new RepoError("Choose cash or app before you confirm in.");
       }
       const patch: Record<string, string | null> = { status, updated_at: new Date().toISOString() };
-      if (status === "in" && paymentMethod) patch.payment_method = paymentMethod;
+      if (status === "in" && price === 0) {
+        patch.payment_status = "waived";
+        patch.payment_method = null;
+      } else if (status === "in" && paymentMethod) {
+        patch.payment_method = paymentMethod;
+        if (entry.paymentStatus === "waived") patch.payment_status = "unpaid";
+      }
       const { data, error: updateError } = await service
         .from("skate_roster")
         .update(patch)
-        .eq("id", (row as Row).id)
+        .eq("id", entry.id)
         .select("*")
         .single();
       return rosterFrom(must(data, updateError) as Row);
@@ -873,8 +940,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
       const email = input.email.trim().toLowerCase();
       if (fullName.length < 2) throw new RepoError("Enter your name.");
       if (!isEmail(email)) throw new RepoError("Enter a valid email so we can send updates.");
-      const paymentMethod = parsePaymentMethod(input.paymentMethod);
-      if (!paymentMethod) throw new RepoError("Choose cash or app.");
+      const role = parsePlayerRole(input.role);
       let phone: string | null = null;
       if (input.phone?.trim()) {
         phone = toE164(input.phone);
@@ -890,6 +956,10 @@ export async function createSupabaseRepo(): Promise<Repo> {
       const teamIds = ((teamRows ?? []) as Row[]).map((row) => String(row.id));
       if (teamIds.length && !input.teamId) throw new RepoError("Pick a team.");
       if (input.teamId && !teamIds.includes(input.teamId)) throw new RepoError("Pick a team from this skate.");
+      if (role === "goalie" && skate.goalieSpots <= 0) throw new RepoError("This skate isn't taking goalies.");
+      const price = priceForRole(skate, role);
+      const paymentMethod = price > 0 ? parsePaymentMethod(input.paymentMethod) : null;
+      if (price > 0 && !paymentMethod) throw new RepoError("Choose cash or app.");
       const { data: existing } = await service
         .from("join_requests")
         .select("*")
@@ -899,15 +969,22 @@ export async function createSupabaseRepo(): Promise<Repo> {
       if (existing) {
         const current = joinFrom(existing as Row);
         if (current.status === "pending") {
-          await service.from("join_requests").update({ payment_method: paymentMethod, team_id: input.teamId }).eq("id", current.id);
+          await service.from("join_requests").update({ payment_method: paymentMethod, team_id: input.teamId, player_role: role }).eq("id", current.id);
           current.paymentMethod = paymentMethod;
           current.teamId = input.teamId;
+          current.role = role;
         }
         return { request: current, created: false };
       }
-      const { data: rosterRows } = await service.from("skate_roster").select("status").eq("skate_id", skate.id);
-      const entries = ((rosterRows ?? []) as Row[]).map((row) => ({ status: row.status as RosterStatus }));
-      if (spotsRemaining(skate.totalSpots, entries) <= 0) throw new RepoError("That skate is full.");
+      const { data: rosterRows } = await service.from("skate_roster").select("status, player_role").eq("skate_id", skate.id);
+      const entries = ((rosterRows ?? []) as Row[]).map((row) => ({
+        status: row.status as RosterStatus,
+        role: parsePlayerRole(row.player_role),
+      }));
+      const cap = role === "goalie" ? skate.goalieSpots : skate.totalSpots;
+      if (spotsRemaining(cap, entries, role) <= 0) {
+        throw new RepoError(role === "goalie" ? "No goalie spots left." : "No skater spots left.");
+      }
       const { data: guestRow } = await service.from("guest_skaters").select("*").eq("email", email).maybeSingle();
       let guest = guestRow ? guestFrom(guestRow as Row) : null;
       if (!guest) {
@@ -930,6 +1007,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
           phone,
           payment_method: paymentMethod,
           team_id: input.teamId,
+          player_role: role,
           view_token: newToken(),
         })
         .select("*")
@@ -1016,8 +1094,15 @@ export async function createSupabaseRepo(): Promise<Repo> {
       if (existing) {
         await supabase.from("join_requests").update({ status: "approved", team_id: team?.id ?? null }).eq("id", id);
         let roster = rosterFrom(existing as Row);
-        const patch: Record<string, string | boolean | null> = {};
-        if (!roster.paymentMethod && request.paymentMethod) patch.payment_method = request.paymentMethod;
+        const role = parsePlayerRole(request.role);
+        const patch: Record<string, string | boolean | null> = { player_role: role };
+        if (priceForRole(skate, role) === 0) {
+          patch.status = "in";
+          patch.payment_status = "waived";
+          patch.payment_method = null;
+        } else if (!roster.paymentMethod && request.paymentMethod) {
+          patch.payment_method = request.paymentMethod;
+        }
         if (team) {
           const next = assignmentFromTeam(team, roster.isTeamCaptain && roster.teamId === team.id);
           patch.team_id = next.teamId;
@@ -1031,9 +1116,18 @@ export async function createSupabaseRepo(): Promise<Repo> {
         }
         return { request: { ...request, status: "approved" as const, teamId: team?.id ?? null }, roster };
       }
-      const { data: rosterRows } = await supabase.from("skate_roster").select("status").eq("skate_id", skate.id);
-      const entries = ((rosterRows ?? []) as Row[]).map((row) => ({ status: row.status as RosterStatus }));
-      if (spotsRemaining(skate.totalSpots, entries) <= 0) throw new RepoError("No spots left to approve.");
+      const { data: rosterRows } = await supabase.from("skate_roster").select("status, player_role").eq("skate_id", skate.id);
+      const entries = ((rosterRows ?? []) as Row[]).map((row) => ({
+        status: row.status as RosterStatus,
+        role: parsePlayerRole(row.player_role),
+      }));
+      const role = parsePlayerRole(request.role);
+      const cap = role === "goalie" ? skate.goalieSpots : skate.totalSpots;
+      if (role === "goalie" && skate.goalieSpots <= 0) throw new RepoError("This skate isn't taking goalies.");
+      if (spotsRemaining(cap, entries, role) <= 0) {
+        throw new RepoError(role === "goalie" ? "No goalie spots left to approve." : "No spots left to approve.");
+      }
+      const free = priceForRole(skate, role) === 0;
       const { data, error } = await supabase
         .from("skate_roster")
         .insert({
@@ -1042,9 +1136,10 @@ export async function createSupabaseRepo(): Promise<Repo> {
           full_name: request.fullName,
           email: request.email,
           phone: request.phone,
-          status: "pending",
-          payment_method: request.paymentMethod,
-          payment_status: "unpaid",
+          status: free ? "in" : "pending",
+          player_role: role,
+          payment_method: free ? null : request.paymentMethod,
+          payment_status: free ? "waived" : "unpaid",
           team_id: team?.id ?? null,
           team: team ? assignmentFromTeam(team, false).team : null,
           jersey_color: team?.jerseyColor ?? null,

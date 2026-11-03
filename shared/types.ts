@@ -4,6 +4,9 @@ export type SkillLevel = "A" | "B" | "C" | "D" | "Mixed";
 
 export type RosterStatus = "in" | "out" | "pending";
 
+/** Goalies hold their own spots and can skate at a different price. */
+export type PlayerRole = "skater" | "goalie";
+
 export type TeamSide = "light" | "dark";
 
 export type PaymentStatus = "unpaid" | "pending" | "paid" | "refunded" | "waived";
@@ -61,6 +64,7 @@ export type Contact = {
   email: string | null;
   phone: string | null;
   isRegular: boolean;
+  isGoalie: boolean;
   emailOptOut: boolean;
   unsubscribeToken: string;
   createdAt: string;
@@ -76,6 +80,8 @@ export type Skate = {
   endsAt: string | null;
   priceCents: number;
   totalSpots: number;
+  goalieSpots: number;
+  goaliePriceCents: number;
   skillLevel: SkillLevel;
   notes: string | null;
   paymentInstructions: string | null;
@@ -102,6 +108,7 @@ export type RosterEntry = {
   email: string | null;
   phone: string | null;
   status: RosterStatus;
+  role: PlayerRole;
   /** Configured team for this skate. Null until the captain or skater picks one. */
   teamId: string | null;
   /** Legacy light/dark side, kept in sync when the team name maps to one. */
@@ -137,6 +144,7 @@ export type JoinRequest = {
   phone: string | null;
   paymentMethod: PaymentMethod | null;
   teamId: string | null;
+  role: PlayerRole;
   status: JoinStatus;
   viewToken: string;
   createdAt: string;
@@ -195,6 +203,9 @@ export type SkateCard = {
   priceCents: number;
   totalSpots: number;
   spotsRemaining: number;
+  goalieSpots: number;
+  goalieSpotsRemaining: number;
+  goaliePriceCents: number;
   skillLevel: SkillLevel;
   notes: string | null;
   openToPublic: boolean;

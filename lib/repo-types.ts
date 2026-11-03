@@ -17,6 +17,7 @@ import type {
   SkateTeam,
   SkillLevel,
   PaymentMethod,
+  PlayerRole,
 } from "@/shared/types";
 
 export class RepoError extends Error {
@@ -26,7 +27,13 @@ export class RepoError extends Error {
   }
 }
 
-export type SkateWithRink = Skate & { rink: Rink; spotsRemaining: number; inCount: number; pendingCount: number };
+export type SkateWithRink = Skate & {
+  rink: Rink;
+  spotsRemaining: number;
+  goalieSpotsRemaining: number;
+  inCount: number;
+  pendingCount: number;
+};
 
 export type JoinBundle = {
   request: JoinRequest;
@@ -72,6 +79,7 @@ export type CreateContactInput = {
   email: string | null;
   phone: string | null;
   isRegular: boolean;
+  isGoalie: boolean;
 };
 
 export type CreateSkateInput = {
@@ -83,6 +91,8 @@ export type CreateSkateInput = {
   endsAt: string | null;
   priceCents: number;
   totalSpots: number;
+  goalieSpots: number;
+  goaliePriceCents: number;
   skillLevel: SkillLevel;
   notes: string | null;
   openToPublic: boolean;
@@ -93,6 +103,7 @@ export type ManualRosterInput = {
   fullName: string;
   email: string | null;
   phone: string | null;
+  role: PlayerRole;
 };
 
 export type JoinInput = {
@@ -100,8 +111,9 @@ export type JoinInput = {
   fullName: string;
   email: string;
   phone: string | null;
-  paymentMethod: PaymentMethod;
+  paymentMethod: PaymentMethod | null;
   teamId: string | null;
+  role: PlayerRole;
 };
 
 export type Repo = {
@@ -123,6 +135,7 @@ export type Repo = {
   listContacts(captainId: string): Promise<Contact[]>;
   createContact(input: CreateContactInput): Promise<Contact>;
   setContactRegular(id: string, captainId: string, isRegular: boolean): Promise<Contact>;
+  setContactGoalie(id: string, captainId: string, isGoalie: boolean): Promise<Contact>;
   listOpenSkates(query: { origin: LatLng; miles: number; skill: string | null }): Promise<SkateCard[]>;
   getPublicSkate(id: string, origin: LatLng): Promise<SkateCard | null>;
   listCaptainSkates(captainId: string): Promise<SkateWithRink[]>;
@@ -130,6 +143,7 @@ export type Repo = {
   getRink(id: string): Promise<Rink | null>;
   createSkate(input: CreateSkateInput): Promise<Skate>;
   setSkatePublic(id: string, captainId: string, open: boolean): Promise<void>;
+  setSkateGoalies(id: string, captainId: string, goalieSpots: number, goaliePriceCents: number): Promise<void>;
   setSkateStatus(id: string, captainId: string, status: SkateStatus): Promise<void>;
   listRoster(skateId: string): Promise<RosterEntry[]>;
   listTeams(skateId: string): Promise<SkateTeam[]>;
@@ -138,6 +152,7 @@ export type Repo = {
   addContactToRoster(skateId: string, captainId: string, contactId: string): Promise<RosterEntry>;
   addManualRoster(skateId: string, captainId: string, input: ManualRosterInput): Promise<RosterEntry>;
   setRosterStatus(id: string, captainId: string, status: RosterStatus): Promise<RosterEntry>;
+  setRosterRole(id: string, captainId: string, role: PlayerRole): Promise<RosterEntry>;
   setRosterStatusByToken(token: string, status: RosterStatus, paymentMethod: PaymentMethod | null): Promise<RosterEntry>;
   setRosterPayment(id: string, captainId: string, status: "paid" | "unpaid"): Promise<RosterEntry>;
   setPaymentInstructions(captainId: string, text: string): Promise<Profile>;

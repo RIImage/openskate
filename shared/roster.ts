@@ -1,18 +1,69 @@
-import type { RosterStatus, TeamSide } from "./types";
+import { formatUsd } from "./format";
+import type { PlayerRole, RosterStatus, TeamSide } from "./types";
 
-export type SpotEntry = { status: RosterStatus };
+export type SpotEntry = { status: RosterStatus; role?: PlayerRole };
 
-/** Pending confirmations and approved-but-unpaid guests hold a spot. Out does not. */
-export function spotsTaken(entries: SpotEntry[]): number {
-  return entries.filter((entry) => entry.status !== "out").length;
+export function parsePlayerRole(value: unknown): PlayerRole {
+  return value === "goalie" ? "goalie" : "skater";
 }
 
-export function spotsRemaining(totalSpots: number, entries: SpotEntry[]): number {
-  return Math.max(0, totalSpots - spotsTaken(entries));
+export function roleLabel(role: PlayerRole): string {
+  return role === "goalie" ? "Goalie" : "Skater";
 }
 
-export function canRequestSpot(totalSpots: number, entries: SpotEntry[]): boolean {
-  return spotsRemaining(totalSpots, entries) > 0;
+export function priceForRole(skate: { priceCents: number; goaliePriceCents: number }, role: PlayerRole): number {
+  return role === "goalie" ? skate.goaliePriceCents : skate.priceCents;
+}
+
+/** What this player is being asked to do, including a free goalie spot. */
+export function roleSpotLine(role: PlayerRole, priceCents: number): string {
+  if (role === "goalie" && priceCents <= 0) return "You're the goalie. No charge.";
+  if (role === "goalie") return `You're the goalie. ${formatUsd(priceCents)}.`;
+  if (priceCents <= 0) return "Skater spot. No charge.";
+  return `Skater spot. ${formatUsd(priceCents)}.`;
+}
+
+export function rosterStatusLabel(status: RosterStatus): string {
+  if (status === "in") return "In";
+  if (status === "out") return "Out";
+  return "Not confirmed";
+}
+
+export function joinStatusLabel(status: "pending" | "approved" | "declined"): string {
+  if (status === "approved") return "Approved";
+  if (status === "declined") return "Declined";
+  return "Waiting on the captain";
+}
+
+/** Pending confirmations and approved guests hold a spot. Out does not. Goalies and skaters are separate. */
+export function spotsTaken(entries: SpotEntry[], role: PlayerRole = "skater"): number {
+  return entries.filter((entry) => entry.status !== "out" && parsePlayerRole(entry.role) === role).length;
+}
+
+export function spotsRemaining(totalSpots: number, entries: SpotEntry[], role: PlayerRole = "skater"): number {
+  return Math.max(0, totalSpots - spotsTaken(entries, role));
+}
+
+export function canRequestSpot(totalSpots: number, entries: SpotEntry[], role: PlayerRole = "skater"): boolean {
+  return spotsRemaining(totalSpots, entries, role) > 0;
+}
+
+export function hasOpenIce(skate: { totalSpots: number; goalieSpots: number }, entries: SpotEntry[]): boolean {
+  return (
+    spotsRemaining(skate.totalSpots, entries, "skater") > 0 ||
+    (skate.goalieSpots > 0 && spotsRemaining(skate.goalieSpots, entries, "goalie") > 0)
+  );
+}
+
+/** Marketplace line. Skates with no goalie spots keep the older "spots left" wording. */
+export function publicSpotLine(card: { spotsRemaining: number; goalieSpots: number; goalieSpotsRemaining: number }): string {
+  if (card.goalieSpots <= 0) {
+    return card.spotsRemaining === 1 ? "1 spot left" : `${card.spotsRemaining} spots left`;
+  }
+  const skaters = card.spotsRemaining === 0 ? "Skaters full" : `${card.spotsRemaining} skater spot${card.spotsRemaining === 1 ? "" : "s"}`;
+  const goalies =
+    card.goalieSpotsRemaining === 0 ? "Goalies full" : `${card.goalieSpotsRemaining} goalie spot${card.goalieSpotsRemaining === 1 ? "" : "s"}`;
+  return `${skaters} · ${goalies}`;
 }
 
 export function applyPaymentPaid<T extends { status: RosterStatus; paymentStatus: string }>(

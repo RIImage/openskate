@@ -52,7 +52,8 @@ export default async function DashboardPage() {
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Pill tone="good">{skate.inCount} in</Pill>
                   <Pill tone="warn">{skate.pendingCount} pending</Pill>
-                  <Pill>{skate.spotsRemaining} open</Pill>
+                  <Pill>{skate.spotsRemaining} skaters open</Pill>
+                  {skate.goalieSpots > 0 ? <Pill>{skate.goalieSpotsRemaining} goalies open</Pill> : null}
                   {skate.openToPublic ? <Pill tone="ice">Public</Pill> : <Pill tone="out">Private</Pill>}
                   <span className="ml-auto text-sm font-semibold">{formatUsd(skate.priceCents)}</span>
                 </div>

@@ -7,6 +7,7 @@ export type InviteEmail = {
   rinkAddress: string;
   teamLabel: string | null;
   isTeamCaptain: boolean;
+  roleLine: string | null;
   paymentLines: string[];
   confirmUrl: string;
   unsubscribeUrl: string;
@@ -92,6 +93,7 @@ export function renderSkateInvite(data: InviteEmail): RenderedEmail {
     data.rinkAddress,
     `Team: ${team}`,
     ...(captainLine ? [captainLine] : []),
+    ...(data.roleLine ? [data.roleLine] : []),
     ...data.paymentLines,
     ``,
     `Confirm in or out (no account needed):`,
@@ -116,6 +118,7 @@ export function renderSkateInvite(data: InviteEmail): RenderedEmail {
       </tr>
     </table>
     ${captainLine ? `<p style="margin:-8px 0 18px;font-family:Arial,sans-serif;font-size:14px;font-weight:700;color:#0b6e86;">${esc(captainLine)}</p>` : ""}
+    ${data.roleLine ? `<p style="margin:0 0 12px;font-family:Arial,sans-serif;font-size:16px;font-weight:700;">${esc(data.roleLine)}</p>` : ""}
     ${data.paymentLines.map((line) => `<p style="margin:0 0 6px;font-family:Arial,sans-serif;font-size:14px;line-height:1.45;">${esc(line)}</p>`).join("")}
     ${button("Confirm in or out", data.confirmUrl)}
     <p style="margin:14px 0 0;font-family:Arial,sans-serif;font-size:12px;color:#5c6b78;word-break:break-all;">${esc(data.confirmUrl)}</p>

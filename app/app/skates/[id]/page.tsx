@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { addContactToRoster, addManualRoster, addSkateTeam, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, setRosterPayment, setRosterStatus, setSkatePublic, setSkateStatus } from "@/app/actions";
+import { addContactToRoster, addManualRoster, addSkateTeam, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, setRosterPayment, setRosterRole, setRosterStatus, setSkateGoalies, setSkatePublic, setSkateStatus } from "@/app/actions";
 import { AssignmentForm } from "@/components/assignment-form";
 import { Notice } from "@/components/brand";
 import { RosterLive, SubmitButton } from "@/components/bits";
@@ -11,7 +11,7 @@ import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { formatUsd } from "@/shared/format";
 import { paymentMethodLabel, paymentSummary } from "@/shared/payments";
-import { assignmentLabel, spotsRemaining } from "@/shared/roster";
+import { assignmentLabel, priceForRole, spotsRemaining } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
 import type { RosterStatus } from "@/shared/types";
 
@@ -38,8 +38,12 @@ export default async function RosterPage({
   const contacts = await repo.listContacts(profile.id);
   const taken = new Set(roster.map((row) => row.contactId).filter(Boolean));
   const available = contacts.filter((contact) => !taken.has(contact.id));
-  const remaining = spotsRemaining(skate.totalSpots, roster);
-  const money = paymentSummary(roster, skate.priceCents);
+  const remaining = spotsRemaining(skate.totalSpots, roster, "skater");
+  const goaliesLeft = spotsRemaining(skate.goalieSpots, roster, "goalie");
+  const money = paymentSummary(
+    roster.map((row) => ({ ...row, amountCents: priceForRole(skate, row.role) })),
+    skate.priceCents,
+  );
 
   return (
     <>
@@ -57,8 +61,10 @@ export default async function RosterPage({
         <div className="mt-3 flex flex-wrap gap-2">
           <Pill tone="good">{roster.filter((row) => row.status === "in").length} in</Pill>
           <Pill tone="warn">{roster.filter((row) => row.status === "pending").length} pending</Pill>
-          <Pill>{remaining} open</Pill>
+          <Pill>{remaining} skater spots</Pill>
+          {skate.goalieSpots > 0 ? <Pill tone="ice">{goaliesLeft} goalie spots</Pill> : null}
           <Pill>{formatUsd(skate.priceCents)}</Pill>
+          {skate.goalieSpots > 0 ? <Pill>{skate.goaliePriceCents <= 0 ? "Goalies free" : `${formatUsd(skate.goaliePriceCents)} goalie`}</Pill> : null}
         </div>
       </div>
       <Notice text={notice} />
@@ -99,19 +105,38 @@ export default async function RosterPage({
         </form>
       </section>
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
+        <h2 className="font-semibold">Goalies</h2>
+        <p className="mt-1 text-sm text-slate-600">Goalie spots are separate from skaters. 0 price means they skate free. 0 spots turns goalies off.</p>
+        <form action={setSkateGoalies} className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+          <input type="hidden" name="skateId" value={skate.id} />
+          <Input name="goalieSpots" type="number" min={0} max={4} defaultValue={skate.goalieSpots} aria-label="Goalie spots" required />
+          <Input
+            name="goaliePrice"
+            inputMode="decimal"
+            defaultValue={skate.goaliePriceCents % 100 === 0 ? String(skate.goaliePriceCents / 100) : (skate.goaliePriceCents / 100).toFixed(2)}
+            aria-label="Goalie price in dollars"
+            required
+          />
+          <SubmitButton size="sm" variant="outline" pendingLabel="Saving…">
+            Save goalies
+          </SubmitButton>
+        </form>
+      </section>
+      <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <h2 className="font-semibold">Teams</h2>
         <p className="mt-1 text-sm text-slate-600">Each team is a name and a jersey color. Players pick one of these.</p>
         {teams.length === 0 ? <p className="mt-3 text-sm text-slate-500">No teams yet. Add White and Dark, or whatever this skate wears.</p> : null}
         <ul className="mt-3 grid gap-2">
           {teams.map((team) => {
-            const players = roster.filter((row) => row.teamId === team.id);
+            const players = roster.filter((row) => row.teamId === team.id && row.status !== "out");
             const captain = players.find((row) => row.isTeamCaptain);
+            const goalies = players.filter((row) => row.role === "goalie");
             return (
               <li key={team.id} className="flex items-start justify-between gap-3 rounded-2xl bg-ice px-3 py-3">
                 <div>
                   <p className="font-semibold">{assignmentLabel(team)}</p>
                   <p className="text-xs text-slate-600">
-                    {captain ? `${captain.fullName} · captain` : "No team captain"} · {players.length} player{players.length === 1 ? "" : "s"}
+                    {captain ? `${captain.fullName} · captain` : "No team captain"} · {goalies.length ? `${goalies.map((row) => row.fullName).join(", ")} in net` : "No goalie"} · {players.length} player{players.length === 1 ? "" : "s"}
                   </p>
                 </div>
                 <form action={removeSkateTeam}>
@@ -143,11 +168,18 @@ export default async function RosterPage({
                 <p className="text-xs text-slate-500">{row.email ?? "No email"}{row.emailOptOut ? " · unsubscribed" : ""}</p>
               </div>
               <div className="flex flex-wrap justify-end gap-1">
+                {row.role === "goalie" ? <Pill tone="ice">Goalie</Pill> : null}
                 {row.isTeamCaptain ? <Pill tone="good">Team captain</Pill> : null}
-                <Pill>{paymentMethodLabel(row.paymentMethod)}</Pill>
-                <Pill tone={row.paymentStatus === "paid" ? "good" : row.paymentStatus === "unpaid" ? "warn" : "ice"}>
-                  {row.paymentStatus}
-                </Pill>
+                {row.role === "goalie" && !row.paymentMethod ? (
+                  <Pill tone="good">No charge</Pill>
+                ) : (
+                  <>
+                    <Pill>{paymentMethodLabel(row.paymentMethod)}</Pill>
+                    <Pill tone={row.paymentStatus === "paid" ? "good" : row.paymentStatus === "unpaid" ? "warn" : "ice"}>
+                      {row.paymentStatus}
+                    </Pill>
+                  </>
+                )}
               </div>
             </div>
             <div className="mt-3 grid grid-cols-3 gap-2">
@@ -185,6 +217,14 @@ export default async function RosterPage({
                 </SubmitButton>
               </form>
             </div>
+            <form action={setRosterRole} className="mt-3">
+              <input type="hidden" name="skateId" value={skate.id} />
+              <input type="hidden" name="rosterId" value={row.id} />
+              <input type="hidden" name="role" value={row.role === "goalie" ? "skater" : "goalie"} />
+              <SubmitButton size="sm" variant="outline" pendingLabel="…">
+                {row.role === "goalie" ? "Make skater" : "Make goalie"}
+              </SubmitButton>
+            </form>
             <AssignmentForm
               skateId={skate.id}
               rosterId={row.id}
@@ -205,7 +245,7 @@ export default async function RosterPage({
             <Select name="contactId" defaultValue={available[0]?.id} aria-label="Contact">
               {available.map((contact) => (
                 <option key={contact.id} value={contact.id}>
-                  {contact.fullName}
+                  {contact.fullName}{contact.isGoalie ? " · goalie" : ""}
                 </option>
               ))}
             </Select>
@@ -219,6 +259,10 @@ export default async function RosterPage({
           <Input name="fullName" placeholder="Name" required />
           <Input name="email" type="email" placeholder="Email for the confirm link" />
           <Input name="phone" placeholder="Phone (optional)" />
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" name="role" value="goalie" className="h-4 w-4" />
+            Goalie
+          </label>
           <SubmitButton variant="outline" pendingLabel="Adding…">
             Add to roster
           </SubmitButton>

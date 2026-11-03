@@ -12,9 +12,10 @@ import { clearFlash } from "@/lib/session";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
 import { summarizeDeliveries } from "@/shared/notify-rules";
 import { invitePaymentLines, parsePaymentMethod, paymentChoiceDetail, resolvePaymentInstructions } from "@/shared/payments";
-import { dollarsToCents } from "@/shared/format";
+import { parsePlayerRole, priceForRole, roleLabel, roleSpotLine } from "@/shared/roster";
+import { dollarsToCents, formatUsd } from "@/shared/format";
 import { addMinutes, parseNyLocal } from "@/shared/time";
-import { SKILL_LEVELS, type RosterStatus, type SkillLevel } from "@/shared/types";
+import { SKILL_LEVELS, type PlayerRole, type RosterStatus, type SkillLevel } from "@/shared/types";
 
 export type ActionState = { error?: string } | null;
 
@@ -130,7 +131,10 @@ export async function createSkateAction(_state: ActionState, formData: FormData)
   if (!startsAt) return { error: "Pick a date and time." };
   const priceCents = dollarsToCents(String(formData.get("price") ?? ""));
   if (priceCents === null) return { error: "Enter a price in dollars." };
+  const goaliePriceCents = dollarsToCents(String(formData.get("goaliePrice") ?? "0"));
+  if (goaliePriceCents === null) return { error: "Enter a goalie price, or 0 if goalies skate free." };
   const totalSpots = Number(formData.get("totalSpots"));
+  const goalieSpots = Number(formData.get("goalieSpots") ?? 0);
   const skill = String(formData.get("skill") ?? "") as SkillLevel;
   if (!SKILL_LEVELS.includes(skill)) return { error: "Pick a skill level." };
   let rinkId = String(formData.get("rinkId") ?? "");
@@ -159,6 +163,8 @@ export async function createSkateAction(_state: ActionState, formData: FormData)
       endsAt: addMinutes(startsAt, Number(formData.get("minutes") || 90)),
       priceCents,
       totalSpots,
+      goalieSpots,
+      goaliePriceCents,
       skillLevel: skill,
       notes: String(formData.get("notes") ?? ""),
       openToPublic: formData.get("openToPublic") === "on",
@@ -192,6 +198,23 @@ export async function removeSkateTeam(formData: FormData) {
     redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(message(error))}`);
   }
   revalidatePath(`/app/skates/${skateId}`);
+}
+
+export async function setSkateGoalies(formData: FormData) {
+  const { repo, profile } = await captain();
+  const id = String(formData.get("skateId") ?? "");
+  const goalieSpots = Number(formData.get("goalieSpots"));
+  const goaliePriceCents = dollarsToCents(String(formData.get("goaliePrice") ?? "0"));
+  if (goaliePriceCents === null) {
+    redirect(`/app/skates/${id}?notice=${encodeURIComponent("Enter a goalie price, or 0 if goalies skate free.")}`);
+  }
+  try {
+    await repo.setSkateGoalies(id, profile.id, goalieSpots, goaliePriceCents);
+  } catch (error) {
+    redirect(`/app/skates/${id}?notice=${encodeURIComponent(message(error))}`);
+  }
+  revalidatePath(`/app/skates/${id}`);
+  revalidatePath("/");
 }
 
 export async function setSkatePublic(formData: FormData) {
@@ -231,6 +254,7 @@ export async function addManualRoster(formData: FormData) {
       fullName: String(formData.get("fullName") ?? ""),
       email: String(formData.get("email") ?? ""),
       phone: String(formData.get("phone") ?? ""),
+      role: parsePlayerRole(formData.get("role")),
     });
   } catch (error) {
     redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(message(error))}`);
@@ -245,6 +269,16 @@ export async function setRosterStatus(formData: FormData) {
   if (status !== "in" && status !== "out" && status !== "pending") return;
   await repo.setRosterStatus(String(formData.get("rosterId") ?? ""), profile.id, status);
   revalidatePath(`/app/skates/${skateId}`);
+  revalidatePath("/");
+}
+
+export async function setRosterRole(formData: FormData) {
+  const { repo, profile } = await captain();
+  const skateId = String(formData.get("skateId") ?? "");
+  const role = parsePlayerRole(formData.get("role"));
+  await repo.setRosterRole(String(formData.get("rosterId") ?? ""), profile.id, role);
+  revalidatePath(`/app/skates/${skateId}`);
+  revalidatePath("/");
 }
 
 export async function saveAssignment(formData: FormData) {
@@ -340,10 +374,21 @@ export async function createContactAction(formData: FormData) {
       email: String(formData.get("email") ?? ""),
       phone: String(formData.get("phone") ?? ""),
       isRegular: formData.get("isRegular") === "on",
+      isGoalie: formData.get("isGoalie") === "on",
     });
   } catch (error) {
     redirect(`/app/contacts?notice=${encodeURIComponent(message(error))}`);
   }
+  revalidatePath("/app/contacts");
+}
+
+export async function setContactGoalie(formData: FormData) {
+  const { repo, profile } = await captain();
+  await repo.setContactGoalie(
+    String(formData.get("contactId") ?? ""),
+    profile.id,
+    formData.get("isGoalie") === "true",
+  );
   revalidatePath("/app/contacts");
 }
 
@@ -375,7 +420,7 @@ export async function decideJoin(formData: FormData) {
           subject: status === "approved" ? `You're approved — ${skate.title}` : `Request update — ${skate.title}`,
           detail:
             status === "approved"
-              ? "The captain approved you. Pay to hold the spot, then you're in."
+              ? approvedDetail(result.request.role, priceForRole(skate, result.request.role))
               : "The captain can't take this request. The spot was not held.",
           name: result.request.fullName,
           email: result.request.email,
@@ -399,17 +444,22 @@ export async function decideJoin(formData: FormData) {
 export async function requestJoin(_state: ActionState, formData: FormData): Promise<ActionState> {
   const repo = await getRepo();
   const skateId = String(formData.get("skateId") ?? "");
+  const role = parsePlayerRole(formData.get("role"));
   const paymentMethod = parsePaymentMethod(formData.get("paymentMethod"));
-  if (!paymentMethod) return { error: "Choose cash or app." };
   const teamId = String(formData.get("teamId") ?? "") || null;
   try {
+    const skateForPrice = await repo.getSkate(skateId);
+    if (!skateForPrice) return { error: "That skate is not open." };
+    const price = priceForRole(skateForPrice, role);
+    if (price > 0 && !paymentMethod) return { error: "Choose cash or app." };
     const { request, created } = await repo.createJoinRequest({
       skateId,
       fullName: String(formData.get("fullName") ?? ""),
       email: String(formData.get("email") ?? ""),
       phone: String(formData.get("phone") ?? ""),
-      paymentMethod,
+      paymentMethod: price > 0 ? paymentMethod : null,
       teamId,
+      role,
     });
     if (created) {
       const skate = await repo.getSkate(skateId);
@@ -423,7 +473,7 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
           await statusMessage({
             template: "join_received",
             subject: `Request received — ${skate.title}`,
-            detail: `The captain has your request. You'll get another email when it's approved or declined. ${invitePaymentLines(request.paymentMethod, instructions).join(" ")}`,
+            detail: `The captain has your ${roleLabel(request.role).toLowerCase()} request. You'll get another email when it's approved or declined. ${roleSpotLine(request.role, priceForRole(skate, request.role))} ${priceForRole(skate, request.role) > 0 ? invitePaymentLines(request.paymentMethod, instructions).join(" ") : ""}`.trim(),
             name: request.fullName,
             email: request.email,
             emailOptOut: guest.emailOptOut,
@@ -440,8 +490,8 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
             toEmail: captain.email,
             emailOptOut: false,
             subject: `New request from ${request.fullName}`,
-            text: `${request.fullName} (${request.email}) wants a spot at ${skate.title}, ${formatSafe(skate.startsAt)} at ${rink.name}. Payment: ${request.paymentMethod === "app" ? "App" : "Cash"}. Review: ${(await appUrl())}/app/requests`,
-            html: `<p>${request.fullName} wants a spot at ${skate.title}. Payment: ${request.paymentMethod === "app" ? "App" : "Cash"}.</p><p><a href="${(await appUrl())}/app/requests">Review requests</a></p>`,
+            text: `${request.fullName} (${request.email}) wants a ${roleLabel(request.role).toLowerCase()} spot at ${skate.title}, ${formatSafe(skate.startsAt)} at ${rink.name}. ${roleSpotLine(request.role, priceForRole(skate, request.role))} Review: ${(await appUrl())}/app/requests`,
+            html: `<p>${request.fullName} wants a ${roleLabel(request.role).toLowerCase()} spot at ${skate.title}. ${roleSpotLine(request.role, priceForRole(skate, request.role))}</p><p><a href="${(await appUrl())}/app/requests">Review requests</a></p>`,
             skateId: skate.id,
             metadata: { unsubscribeUrl: `${(await appUrl())}/unsubscribe/${captain.unsubscribeToken}` },
           });
@@ -453,6 +503,12 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
     unstable_rethrow(error);
     return { error: message(error) };
   }
+}
+
+function approvedDetail(role: PlayerRole, priceCents: number): string {
+  const who = role === "goalie" ? "as goalie" : "as a skater";
+  if (priceCents <= 0) return `The captain approved you ${who}. No charge. You're in.`;
+  return `The captain approved you ${who}. Pay ${formatUsd(priceCents)} to hold the spot, then you're in.`;
 }
 
 function formatSafe(iso: string): string {
@@ -470,22 +526,26 @@ export async function confirmChoice(formData: FormData) {
   const token = String(formData.get("token") ?? "");
   const status = String(formData.get("status") ?? "") as RosterStatus;
   if (status !== "in" && status !== "out") return;
-  const paymentMethod = status === "in" ? parsePaymentMethod(formData.get("paymentMethod")) : null;
-  if (status === "in" && !paymentMethod) {
+  const repo = await getRepo();
+  const preview = await repo.getConfirmBundle(token);
+  if (!preview) redirect(`/confirm/${token}?notice=${encodeURIComponent("This confirm link is not valid.")}`);
+  const owed = priceForRole(preview.skate, preview.entry.role);
+  const paymentMethod = status === "in" && owed > 0 ? parsePaymentMethod(formData.get("paymentMethod")) : null;
+  if (status === "in" && owed > 0 && !paymentMethod) {
     redirect(`/confirm/${token}?notice=${encodeURIComponent("Choose cash or app before you confirm in.")}`);
   }
-  const repo = await getRepo();
   try {
     const entry = await repo.setRosterStatusByToken(token, status, paymentMethod);
-    if (status === "in" && entry.paymentMethod) {
+    if (status === "in") {
       const bundle = await repo.getConfirmBundle(token);
       if (bundle) {
         const target = await rosterTarget(repo, entry);
+        const detail = owed <= 0 ? roleSpotLine(entry.role, 0) + " You're in." : paymentChoiceDetail(entry.paymentMethod ?? "cash", bundle.paymentInstructions);
         await notify(
           await statusMessage({
             template: "confirm_in",
             subject: `You're in — ${bundle.skate.title}`,
-            detail: paymentChoiceDetail(entry.paymentMethod, bundle.paymentInstructions),
+            detail,
             name: target.name,
             email: target.email,
             emailOptOut: target.emailOptOut,
@@ -548,8 +608,9 @@ export async function startCheckout(formData: FormData) {
   const repo = await getRepo();
   const bundle = await repo.getJoinBundle(token);
   if (!bundle?.roster || bundle.request.status !== "approved") redirect(`/request/${token}`);
-  if (bundle.roster.paymentStatus === "paid" || bundle.skate.priceCents === 0) {
-    if (bundle.skate.priceCents === 0 && bundle.roster.paymentStatus !== "paid" && bundle.roster.paymentStatus !== "waived") {
+  const amount = priceForRole(bundle.skate, bundle.roster.role);
+  if (bundle.roster.paymentStatus === "paid" || amount === 0) {
+    if (amount === 0 && bundle.roster.paymentStatus !== "paid" && bundle.roster.paymentStatus !== "waived") {
       const payment = await repo.createPayment({
         skateId: bundle.skate.id,
         rosterId: bundle.roster.id,
@@ -564,13 +625,13 @@ export async function startCheckout(formData: FormData) {
     redirect(`/request/${token}?paid=1`);
   }
   const connect = await repo.getConnect(bundle.skate.captainId);
-  const fee = applicationFeeCents(bundle.skate.priceCents);
+  const fee = applicationFeeCents(amount);
   const payment = await repo.createPayment({
     skateId: bundle.skate.id,
     rosterId: bundle.roster.id,
     joinRequestId: bundle.request.id,
     guestSkaterId: bundle.request.guestSkaterId,
-    amountCents: bundle.skate.priceCents,
+    amountCents: amount,
     applicationFeeCents: fee,
     captainStripeAccountId: connect?.stripeAccountId ?? null,
   });
@@ -584,7 +645,7 @@ export async function startCheckout(formData: FormData) {
         quantity: 1,
         price_data: {
           currency: "usd",
-          unit_amount: bundle.skate.priceCents,
+          unit_amount: amount,
           product_data: { name: bundle.skate.title, description: rinkLine(bundle.rink) },
         },
       },

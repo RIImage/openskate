@@ -4,7 +4,7 @@ import { appUrl } from "@/lib/env";
 import type { Outbound } from "@/lib/notify";
 import type { Repo } from "@/lib/repo-types";
 import { invitePaymentLines, paymentMethodLabel, resolvePaymentInstructions } from "@/shared/payments";
-import { assignmentLabel } from "@/shared/roster";
+import { assignmentLabel, priceForRole, roleSpotLine } from "@/shared/roster";
 import type { SkateTeam } from "@/shared/types";
 import { renderSkateInvite, renderStatusEmail, renderWeeklyReminder, type WeeklyEmail } from "@/shared/templates";
 import { formatUsd } from "@/shared/format";
@@ -58,7 +58,10 @@ export async function inviteMessage(input: {
     rinkAddress: rinkLine(input.rink),
     teamLabel: assignmentLabel(input.teams.find((team) => team.id === input.roster.teamId)),
     isTeamCaptain: input.roster.isTeamCaptain,
-    paymentLines: invitePaymentLines(input.roster.paymentMethod, instructions),
+    roleLine: roleSpotLine(input.roster.role, priceForRole(input.skate, input.roster.role)),
+    paymentLines: input.roster.role === "goalie" && priceForRole(input.skate, "goalie") === 0
+      ? []
+      : invitePaymentLines(input.roster.paymentMethod, instructions),
     confirmUrl: confirmUrl ?? "",
     unsubscribeUrl,
   });

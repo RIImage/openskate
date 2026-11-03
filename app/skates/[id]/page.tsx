@@ -4,15 +4,15 @@ import { notFound } from "next/navigation";
 import { requestJoin } from "@/app/actions";
 import { Wordmark } from "@/components/brand";
 import { ShareLink, StateForm, SubmitButton } from "@/components/bits";
-import { PaymentChoice } from "@/components/payment-choice";
+import { SpotRequestFields } from "@/components/spot-request";
 import { SkillBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input, Label, Select } from "@/components/ui/input";
+import { Input, Label } from "@/components/ui/input";
 import { appUrl } from "@/lib/env";
 import { getRepo } from "@/lib/repo";
 import { formatMiles, formatUsd } from "@/shared/format";
 import { EAST_GREENWICH } from "@/shared/geo";
-import { assignmentLabel } from "@/shared/roster";
+import { publicSpotLine } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
 
 async function loadPublic(id: string) {
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!loaded) return { title: "Skate" };
   const { skate } = loaded;
   const when = formatWhen(skate.startsAt);
-  const spots = skate.spotsRemaining === 0 ? "Full" : `${skate.spotsRemaining} spot${skate.spotsRemaining === 1 ? "" : "s"} left`;
+  const spots = publicSpotLine(skate);
   const title = skate.title;
   const description = `${when} at ${skate.rinkName}. ${spots}.`;
   const url = `${await appUrl()}/skates/${skate.id}`;
@@ -46,7 +46,9 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
   const loaded = await loadPublic(id);
   if (!loaded) notFound();
   const { skate, teams } = loaded;
-  const full = skate.spotsRemaining <= 0;
+  const skaterOpen = skate.spotsRemaining > 0;
+  const goalieOpen = skate.goalieSpots > 0 && skate.goalieSpotsRemaining > 0;
+  const full = !skaterOpen && !goalieOpen;
   const map = `https://maps.google.com/?q=${skate.lat},${skate.lng}`;
   const publicUrl = `${await appUrl()}/skates/${skate.id}`;
 
@@ -80,7 +82,10 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
           </a>
           <div className="mt-4 flex gap-4 text-sm font-semibold">
             <span>{formatUsd(skate.priceCents)} per skater</span>
-            <span>{full ? "Full" : `${skate.spotsRemaining} spots left`}</span>
+            {skate.goalieSpots > 0 ? (
+              <span>{skate.goaliePriceCents <= 0 ? "Goalies free" : `${formatUsd(skate.goaliePriceCents)} goalie`}</span>
+            ) : null}
+            <span>{full ? "Full" : publicSpotLine(skate)}</span>
           </div>
           {skate.notes ? <p className="mt-3 text-sm text-slate-700">{skate.notes}</p> : null}
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -95,9 +100,9 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
         </div>
         <section id="request" className="rounded-3xl bg-white p-5 ring-1 ring-line">
           <h2 className="font-display text-3xl uppercase">Request a spot</h2>
-          <p className="mt-1 text-sm text-slate-600">Name and email only. You&apos;ll get a link to track the request and pay if the captain says yes. No account.</p>
+          <p className="mt-1 text-sm text-slate-600">Name and email only. Pick skater or goalie. You&apos;ll get a link to track the request. No account.</p>
           {full ? (
-            <p className="mt-4 rounded-2xl bg-amber-50 px-3 py-3 text-sm text-amber-950">This skate is full.</p>
+            <p className="mt-4 rounded-2xl bg-amber-50 px-3 py-3 text-sm text-amber-950">Skater and goalie spots are full.</p>
           ) : (
             <StateForm action={requestJoin} className="mt-4 grid gap-3">
               <input type="hidden" name="skateId" value={skate.id} />
@@ -113,19 +118,15 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
                 <Label htmlFor="phone">Phone (optional)</Label>
                 <Input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="(401) 555-0100" />
               </div>
-              {teams.length > 0 ? (
-                <div className="grid gap-1">
-                  <Label htmlFor="teamId">Team</Label>
-                  <Select id="teamId" name="teamId" defaultValue={teams[0]?.id} required aria-label="Team">
-                    {teams.map((team) => (
-                      <option key={team.id} value={team.id}>
-                        {assignmentLabel(team)}
-                      </option>
-                    ))}
-                  </Select>
-                </div>
-              ) : null}
-              <PaymentChoice />
+              <SpotRequestFields
+                teams={teams}
+                skaterOpen={skaterOpen}
+                goalieOpen={goalieOpen}
+                goalieSpots={skate.goalieSpots}
+                skaterPriceCents={skate.priceCents}
+                goaliePriceCents={skate.goaliePriceCents}
+                instructions={null}
+              />
               <SubmitButton variant="puck" pendingLabel="Sending request…">
                 Request a spot
               </SubmitButton>

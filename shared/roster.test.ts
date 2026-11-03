@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, assignmentLabel, canRequestSpot, spotsRemaining, spotsTaken } from "./roster";
+import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, assignmentLabel, canRequestSpot, priceForRole, publicSpotLine, roleSpotLine, spotsRemaining, spotsTaken } from "./roster";
 
 describe("roster spots", () => {
   const entries = [
@@ -17,6 +17,21 @@ describe("roster spots", () => {
   it("blocks a request when the skate is full", () => {
     expect(canRequestSpot(2, entries)).toBe(false);
     expect(canRequestSpot(3, entries)).toBe(true);
+  });
+
+  it("keeps goalies out of the skater count", () => {
+    const mixed = [
+      { status: "in" as const, role: "skater" as const },
+      { status: "pending" as const, role: "goalie" as const },
+      { status: "out" as const, role: "goalie" as const },
+    ];
+    expect(spotsTaken(mixed, "skater")).toBe(1);
+    expect(spotsTaken(mixed, "goalie")).toBe(1);
+    expect(spotsRemaining(10, mixed, "goalie")).toBe(9);
+    expect(publicSpotLine({ spotsRemaining: 4, goalieSpots: 2, goalieSpotsRemaining: 1 })).toBe("4 skater spots · 1 goalie spot");
+    expect(publicSpotLine({ spotsRemaining: 3, goalieSpots: 0, goalieSpotsRemaining: 0 })).toBe("3 spots left");
+    expect(roleSpotLine("goalie", 0)).toBe("You're the goalie. No charge.");
+    expect(priceForRole({ priceCents: 2000, goaliePriceCents: 0 }, "goalie")).toBe(0);
   });
 
   it("marks a paid guest in", () => {

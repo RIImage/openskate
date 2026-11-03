@@ -76,6 +76,8 @@ const { error: skateError } = await admin.from("skates").upsert(
     ends_at: new Date(new Date(starts).getTime() + 90 * 60 * 1000).toISOString(),
     price_cents: 2000,
     total_spots: 14,
+    goalie_spots: 2,
+    goalie_price_cents: 0,
     skill_level: "B",
     notes: "Sample skate. Bring a light and a dark jersey.",
     open_to_public: true,

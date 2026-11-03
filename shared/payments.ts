@@ -4,6 +4,8 @@ export type Payable = {
   status: RosterStatus;
   paymentStatus: string;
   paymentMethod: PaymentMethod | null;
+  /** This player's price. Falls back to the skate's skater price when omitted. */
+  amountCents?: number;
 };
 
 export function parsePaymentMethod(value: unknown): PaymentMethod | null {
@@ -34,7 +36,7 @@ export function paymentSummary(entries: Payable[], priceCents: number) {
     paidCount: paid.length,
     cashDue: active.filter((entry) => entry.paymentMethod === "cash" && !settled(entry)).length,
     appDue: active.filter((entry) => entry.paymentMethod === "app" && !settled(entry)).length,
-    collectedCents: paid.length * Math.max(0, priceCents),
+    collectedCents: paid.reduce((sum, entry) => sum + Math.max(0, entry.amountCents ?? priceCents), 0),
   };
 }
 

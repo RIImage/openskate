@@ -11,6 +11,7 @@ const contact = (overrides: Partial<Contact>): Contact => ({
   email: "matt.pelletier@example.com",
   phone: "+14015550101",
   isRegular: true,
+  isGoalie: false,
   emailOptOut: false,
   unsubscribeToken: "tok",
   createdAt: "2026-10-01T00:00:00.000Z",
@@ -62,6 +63,7 @@ describe("skate invite email", () => {
     rinkAddress: "975 Sandy Lane, Warwick, RI",
     teamLabel: "White",
     isTeamCaptain: false,
+    roleLine: "You're the goalie. No charge.",
     paymentLines: ["Payment: Cash — pay at the rink."],
     confirmUrl: "https://open.skate/confirm/cfm_matt",
     unsubscribeUrl: "https://open.skate/unsubscribe/unsub_matt",
@@ -81,6 +83,8 @@ describe("skate invite email", () => {
       expect(rendered.text).toContain(part);
       expect(rendered.html).toContain(part);
     }
+    expect(rendered.text).toContain("You're the goalie. No charge.");
+    expect(rendered.html).toContain("You&#39;re the goalie. No charge.");
     expect(rendered.text).toContain("Team: White");
     expect(rendered.html).not.toContain("Jersey");
   });

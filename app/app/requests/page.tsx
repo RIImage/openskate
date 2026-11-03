@@ -4,7 +4,7 @@ import { Notice } from "@/components/brand";
 import { SubmitButton } from "@/components/bits";
 import { Pill } from "@/components/ui/badge";
 import { paymentMethodLabel } from "@/shared/payments";
-import { assignmentLabel } from "@/shared/roster";
+import { assignmentLabel, joinStatusLabel, roleLabel } from "@/shared/roster";
 import { Select } from "@/components/ui/input";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
@@ -44,11 +44,13 @@ export default async function RequestsPage({
                   <h2 className="font-semibold">{request.fullName}</h2>
                   <p className="text-sm text-slate-600">{request.email}</p>
                   <p className="text-sm text-slate-500">{request.skateTitle}</p>
-                  <p className="text-sm font-semibold">{paymentMethodLabel(request.paymentMethod)}</p>
+                  <p className="text-sm font-semibold">
+                    {roleLabel(request.role)} · {request.role === "goalie" && !request.paymentMethod ? "No charge" : paymentMethodLabel(request.paymentMethod)}
+                  </p>
                   <p className="text-sm">{assignmentLabel(chosen) ?? "No team picked"}</p>
                 </div>
                 <Pill tone={request.status === "approved" ? "good" : request.status === "declined" ? "out" : "warn"}>
-                  {request.status}
+                  {joinStatusLabel(request.status)}
                 </Pill>
               </div>
               {request.status === "pending" ? (

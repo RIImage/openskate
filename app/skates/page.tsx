@@ -6,6 +6,7 @@ import { SkillBadge } from "@/components/ui/badge";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { formatMiles, formatUsd } from "@/shared/format";
+import { publicSpotLine } from "@/shared/roster";
 import { DEFAULT_RADIUS_MILES, EAST_GREENWICH } from "@/shared/geo";
 import { formatWhenShort } from "@/shared/time";
 import { RADIUS_OPTIONS, SKILL_LEVELS } from "@/shared/types";
@@ -118,9 +119,12 @@ export default async function MarketplacePage({
                   </div>
                   <div className="mt-3 flex items-center justify-between text-sm font-semibold">
                     <span>
-                      {skate.spotsRemaining} spot{skate.spotsRemaining === 1 ? "" : "s"} left
+                      {publicSpotLine(skate)}
                     </span>
-                    <span>{formatUsd(skate.priceCents)} / skater</span>
+                    <span>
+                      {formatUsd(skate.priceCents)} / skater
+                      {skate.goalieSpots > 0 ? ` · ${skate.goaliePriceCents <= 0 ? "goalies free" : `${formatUsd(skate.goaliePriceCents)} goalie`}` : ""}
+                    </span>
                   </div>
                 </Link>
               </li>
