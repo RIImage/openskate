@@ -16,6 +16,7 @@ import type {
   SkateStatus,
   SkateTeam,
   SkillLevel,
+  GoaliePriceMode,
   PaymentMethod,
   PlayerRole,
 } from "@/shared/types";
@@ -53,6 +54,7 @@ export type ConfirmBundle = {
   captainName: string;
   paymentInstructions: string | null;
   team: SkateTeam | null;
+  counts: { goaliesIn: number; goalieSpots: number; skatersIn: number; skaterSpots: number };
 };
 
 export type CreateCaptainInput = {
@@ -93,9 +95,11 @@ export type CreateSkateInput = {
   totalSpots: number;
   goalieSpots: number;
   goaliePriceCents: number;
+  goaliePriceMode: GoaliePriceMode;
   skillLevel: SkillLevel;
   notes: string | null;
   openToPublic: boolean;
+  openGoaliesToPublic: boolean;
   addRegulars: boolean;
 };
 
@@ -143,7 +147,14 @@ export type Repo = {
   getRink(id: string): Promise<Rink | null>;
   createSkate(input: CreateSkateInput): Promise<Skate>;
   setSkatePublic(id: string, captainId: string, open: boolean): Promise<void>;
-  setSkateGoalies(id: string, captainId: string, goalieSpots: number, goaliePriceCents: number): Promise<void>;
+  setOpenGoalies(id: string, captainId: string, open: boolean): Promise<void>;
+  setSkateGoalies(
+    id: string,
+    captainId: string,
+    goalieSpots: number,
+    goaliePriceCents: number,
+    goaliePriceMode: GoaliePriceMode,
+  ): Promise<void>;
   setSkateStatus(id: string, captainId: string, status: SkateStatus): Promise<void>;
   listRoster(skateId: string): Promise<RosterEntry[]>;
   listTeams(skateId: string): Promise<SkateTeam[]>;
@@ -166,12 +177,14 @@ export type Repo = {
   getConfirmBundle(token: string): Promise<ConfirmBundle | null>;
   createJoinRequest(input: JoinInput): Promise<{ request: JoinRequest; created: boolean }>;
   listJoinRequests(captainId: string): Promise<Array<JoinRequest & { skateTitle: string }>>;
+  markRequestsSeen(captainId: string): Promise<void>;
   getJoinBundle(token: string): Promise<JoinBundle | null>;
   setJoinStatus(
     id: string,
     captainId: string,
     status: "approved" | "declined",
     teamId: string | null,
+    asRole: PlayerRole | null,
   ): Promise<{ request: JoinRequest; roster: RosterEntry | null }>;
   getConnect(captainId: string): Promise<ConnectAccount | null>;
   saveConnect(input: Omit<ConnectAccount, "id" | "createdAt" | "updatedAt">): Promise<ConnectAccount>;

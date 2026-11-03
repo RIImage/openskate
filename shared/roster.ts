@@ -1,5 +1,5 @@
 import { formatUsd } from "./format";
-import type { PlayerRole, RosterStatus, TeamSide } from "./types";
+import type { GoaliePriceMode, PlayerRole, RosterStatus, TeamSide } from "./types";
 
 export type SpotEntry = { status: RosterStatus; role?: PlayerRole };
 
@@ -11,8 +11,72 @@ export function roleLabel(role: PlayerRole): string {
   return role === "goalie" ? "Goalie" : "Skater";
 }
 
-export function priceForRole(skate: { priceCents: number; goaliePriceCents: number }, role: PlayerRole): number {
-  return role === "goalie" ? skate.goaliePriceCents : skate.priceCents;
+export function parseGoaliePriceMode(value: unknown): GoaliePriceMode {
+  return value === "same" || value === "custom" ? value : "free";
+}
+
+export function priceForRole(
+  skate: { priceCents: number; goaliePriceCents: number; goaliePriceMode?: GoaliePriceMode },
+  role: PlayerRole,
+): number {
+  if (role !== "goalie") return skate.priceCents;
+  const mode = skate.goaliePriceMode ?? "free";
+  if (mode === "same") return skate.priceCents;
+  if (mode === "custom") return skate.goaliePriceCents;
+  return 0;
+}
+
+export function goaliesConfirmed(entries: Array<{ status: RosterStatus; role?: PlayerRole }>): number {
+  return entries.filter((entry) => entry.status === "in" && parsePlayerRole(entry.role) === "goalie").length;
+}
+
+export function skatersConfirmed(entries: Array<{ status: RosterStatus; role?: PlayerRole }>): number {
+  return entries.filter((entry) => entry.status === "in" && parsePlayerRole(entry.role) === "skater").length;
+}
+
+export function goaliesNeeded(goalieSpots: number, confirmedGoalies: number): number {
+  return Math.max(0, goalieSpots - confirmedGoalies);
+}
+
+export function needGoalieLabel(needed: number): string {
+  return needed === 1 ? "Need 1 goalie" : `Need ${needed} goalies`;
+}
+
+export type MarketplacePosition = "any" | "skater" | "goalie";
+
+export function skateIsListed(
+  card: { openToPublic: boolean; spotsRemaining: number; openGoaliesToPublic: boolean; goalieSpotsRemaining: number },
+  position: MarketplacePosition = "any",
+): boolean {
+  const skater = card.openToPublic && card.spotsRemaining > 0;
+  const goalie = card.openGoaliesToPublic && card.goalieSpotsRemaining > 0;
+  if (position === "skater") return skater;
+  if (position === "goalie") return goalie;
+  return skater || goalie;
+}
+
+export function marketplaceSpotLine(card: {
+  openToPublic: boolean;
+  spotsRemaining: number;
+  openGoaliesToPublic: boolean;
+  goalieSpotsRemaining: number;
+}): string {
+  const parts: string[] = [];
+  if (card.openToPublic) {
+    parts.push(card.spotsRemaining === 0 ? "Skaters full" : `${card.spotsRemaining} skater spot${card.spotsRemaining === 1 ? "" : "s"}`);
+  }
+  if (card.openGoaliesToPublic) {
+    parts.push(
+      card.goalieSpotsRemaining === 0
+        ? "Goalies full"
+        : `${card.goalieSpotsRemaining} goalie spot${card.goalieSpotsRemaining === 1 ? "" : "s"}`,
+    );
+  }
+  return parts.join(" · ") || "Full";
+}
+
+export function captainRequestSubject(role: PlayerRole, name: string, when: string): string {
+  return `${role === "goalie" ? "Goalie" : "Skater"} request: ${name} for ${when}`;
 }
 
 /** What this player is being asked to do, including a free goalie spot. */

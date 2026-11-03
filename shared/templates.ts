@@ -8,6 +8,7 @@ export type InviteEmail = {
   teamLabel: string | null;
   isTeamCaptain: boolean;
   roleLine: string | null;
+  inNet: boolean;
   paymentLines: string[];
   confirmUrl: string;
   unsubscribeUrl: string;
@@ -82,7 +83,7 @@ function button(label: string, url: string): string {
 export function renderSkateInvite(data: InviteEmail): RenderedEmail {
   const team = data.teamLabel ?? "Not assigned yet";
   const captainLine = data.isTeamCaptain ? "You're the team captain." : null;
-  const subject = `Confirm ${data.whenShort} — ${data.rinkName}`;
+  const subject = `Confirm ${data.whenShort} — ${data.rinkName}${data.inNet ? ": we need you in net" : ""}`;
   const text = [
     `Hi ${data.playerName},`,
     ``,

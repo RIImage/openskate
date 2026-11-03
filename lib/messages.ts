@@ -58,7 +58,13 @@ export async function inviteMessage(input: {
     rinkAddress: rinkLine(input.rink),
     teamLabel: assignmentLabel(input.teams.find((team) => team.id === input.roster.teamId)),
     isTeamCaptain: input.roster.isTeamCaptain,
-    roleLine: roleSpotLine(input.roster.role, priceForRole(input.skate, input.roster.role)),
+    roleLine:
+      input.roster.role === "goalie"
+        ? priceForRole(input.skate, "goalie") <= 0
+          ? "You're in net. Goalies skate free."
+          : "You're in net."
+        : roleSpotLine(input.roster.role, priceForRole(input.skate, input.roster.role)),
+    inNet: input.roster.role === "goalie",
     paymentLines: input.roster.role === "goalie" && priceForRole(input.skate, "goalie") === 0
       ? []
       : invitePaymentLines(input.roster.paymentMethod, instructions),

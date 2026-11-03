@@ -12,9 +12,9 @@ import { clearFlash } from "@/lib/session";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
 import { summarizeDeliveries } from "@/shared/notify-rules";
 import { invitePaymentLines, parsePaymentMethod, paymentChoiceDetail, resolvePaymentInstructions } from "@/shared/payments";
-import { parsePlayerRole, priceForRole, roleLabel, roleSpotLine } from "@/shared/roster";
+import { captainRequestSubject, parseGoaliePriceMode, parsePlayerRole, priceForRole, roleLabel, roleSpotLine } from "@/shared/roster";
 import { dollarsToCents, formatUsd } from "@/shared/format";
-import { addMinutes, parseNyLocal } from "@/shared/time";
+import { addMinutes, formatWhenShort, parseNyLocal } from "@/shared/time";
 import { SKILL_LEVELS, type PlayerRole, type RosterStatus, type SkillLevel } from "@/shared/types";
 
 export type ActionState = { error?: string } | null;
@@ -131,8 +131,9 @@ export async function createSkateAction(_state: ActionState, formData: FormData)
   if (!startsAt) return { error: "Pick a date and time." };
   const priceCents = dollarsToCents(String(formData.get("price") ?? ""));
   if (priceCents === null) return { error: "Enter a price in dollars." };
-  const goaliePriceCents = dollarsToCents(String(formData.get("goaliePrice") ?? "0"));
-  if (goaliePriceCents === null) return { error: "Enter a goalie price, or 0 if goalies skate free." };
+  const goaliePriceMode = parseGoaliePriceMode(formData.get("goaliePriceMode"));
+  const goaliePriceCents = goaliePriceMode === "custom" ? dollarsToCents(String(formData.get("goaliePrice") ?? "")) : 0;
+  if (goaliePriceCents === null) return { error: "Enter a custom goalie price." };
   const totalSpots = Number(formData.get("totalSpots"));
   const goalieSpots = Number(formData.get("goalieSpots") ?? 0);
   const skill = String(formData.get("skill") ?? "") as SkillLevel;
@@ -165,9 +166,11 @@ export async function createSkateAction(_state: ActionState, formData: FormData)
       totalSpots,
       goalieSpots,
       goaliePriceCents,
+      goaliePriceMode,
       skillLevel: skill,
       notes: String(formData.get("notes") ?? ""),
       openToPublic: formData.get("openToPublic") === "on",
+      openGoaliesToPublic: formData.get("openGoalies") === "on",
       addRegulars: formData.get("addRegulars") === "on",
     });
     revalidatePath("/app");
@@ -200,16 +203,26 @@ export async function removeSkateTeam(formData: FormData) {
   revalidatePath(`/app/skates/${skateId}`);
 }
 
+export async function setOpenGoalies(formData: FormData) {
+  const { repo, profile } = await captain();
+  const id = String(formData.get("skateId") ?? "");
+  await repo.setOpenGoalies(id, profile.id, formData.get("open") === "true");
+  revalidatePath(`/app/skates/${id}`);
+  revalidatePath("/");
+  revalidatePath("/skates");
+}
+
 export async function setSkateGoalies(formData: FormData) {
   const { repo, profile } = await captain();
   const id = String(formData.get("skateId") ?? "");
   const goalieSpots = Number(formData.get("goalieSpots"));
-  const goaliePriceCents = dollarsToCents(String(formData.get("goaliePrice") ?? "0"));
+  const goaliePriceMode = parseGoaliePriceMode(formData.get("goaliePriceMode"));
+  const goaliePriceCents = goaliePriceMode === "custom" ? dollarsToCents(String(formData.get("goaliePrice") ?? "")) : 0;
   if (goaliePriceCents === null) {
-    redirect(`/app/skates/${id}?notice=${encodeURIComponent("Enter a goalie price, or 0 if goalies skate free.")}`);
+    redirect(`/app/skates/${id}?notice=${encodeURIComponent("Enter a custom goalie price.")}`);
   }
   try {
-    await repo.setSkateGoalies(id, profile.id, goalieSpots, goaliePriceCents);
+    await repo.setSkateGoalies(id, profile.id, goalieSpots, goaliePriceCents, goaliePriceMode);
   } catch (error) {
     redirect(`/app/skates/${id}?notice=${encodeURIComponent(message(error))}`);
   }
@@ -223,6 +236,7 @@ export async function setSkatePublic(formData: FormData) {
   await repo.setSkatePublic(id, profile.id, formData.get("open") === "true");
   revalidatePath(`/app/skates/${id}`);
   revalidatePath("/");
+  revalidatePath("/skates");
 }
 
 export async function setSkateStatus(formData: FormData) {
@@ -402,13 +416,20 @@ export async function setContactRegular(formData: FormData) {
   revalidatePath("/app/contacts");
 }
 
+export async function markRequestsSeen() {
+  const { repo, profile } = await captain();
+  await repo.markRequestsSeen(profile.id);
+  revalidatePath("/app", "layout");
+}
+
 export async function decideJoin(formData: FormData) {
   const { repo, profile } = await captain();
   const id = String(formData.get("id") ?? "");
   const status = String(formData.get("status") ?? "");
   if (status !== "approved" && status !== "declined") return;
   try {
-    const result = await repo.setJoinStatus(id, profile.id, status, String(formData.get("teamId") ?? "") || null);
+    const placeAs = formData.get("asRole") ? parsePlayerRole(formData.get("asRole")) : null;
+    const result = await repo.setJoinStatus(id, profile.id, status, String(formData.get("teamId") ?? "") || null, placeAs);
     const skate = await repo.getSkate(result.request.skateId);
     const rink = skate ? await repo.getRink(skate.rinkId) : null;
     const guest = await repo.getGuest(result.request.guestSkaterId);
@@ -489,7 +510,7 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
             template: "join_received_captain",
             toEmail: captain.email,
             emailOptOut: false,
-            subject: `New request from ${request.fullName}`,
+            subject: captainRequestSubject(request.role, request.fullName, formatWhenShort(skate.startsAt)),
             text: `${request.fullName} (${request.email}) wants a ${roleLabel(request.role).toLowerCase()} spot at ${skate.title}, ${formatSafe(skate.startsAt)} at ${rink.name}. ${roleSpotLine(request.role, priceForRole(skate, request.role))} Review: ${(await appUrl())}/app/requests`,
             html: `<p>${request.fullName} wants a ${roleLabel(request.role).toLowerCase()} spot at ${skate.title}. ${roleSpotLine(request.role, priceForRole(skate, request.role))}</p><p><a href="${(await appUrl())}/app/requests">Review requests</a></p>`,
             skateId: skate.id,

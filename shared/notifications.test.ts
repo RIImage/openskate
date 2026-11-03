@@ -63,7 +63,8 @@ describe("skate invite email", () => {
     rinkAddress: "975 Sandy Lane, Warwick, RI",
     teamLabel: "White",
     isTeamCaptain: false,
-    roleLine: "You're the goalie. No charge.",
+    roleLine: "You're in net. Goalies skate free.",
+    inNet: true,
     paymentLines: ["Payment: Cash — pay at the rink."],
     confirmUrl: "https://open.skate/confirm/cfm_matt",
     unsubscribeUrl: "https://open.skate/unsubscribe/unsub_matt",
@@ -83,8 +84,9 @@ describe("skate invite email", () => {
       expect(rendered.text).toContain(part);
       expect(rendered.html).toContain(part);
     }
-    expect(rendered.text).toContain("You're the goalie. No charge.");
-    expect(rendered.html).toContain("You&#39;re the goalie. No charge.");
+    expect(rendered.subject.endsWith(": we need you in net")).toBe(true);
+    expect(rendered.text).toContain("You're in net. Goalies skate free.");
+    expect(rendered.html).toContain("You&#39;re in net. Goalies skate free.");
     expect(rendered.text).toContain("Team: White");
     expect(rendered.html).not.toContain("Jersey");
   });

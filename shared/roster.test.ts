@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, assignmentLabel, canRequestSpot, priceForRole, publicSpotLine, roleSpotLine, spotsRemaining, spotsTaken } from "./roster";
+import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, assignmentLabel, canRequestSpot, captainRequestSubject, goaliesNeeded, needGoalieLabel, priceForRole, publicSpotLine, roleSpotLine, skateIsListed, spotsRemaining, spotsTaken } from "./roster";
 
 describe("roster spots", () => {
   const entries = [
@@ -31,7 +31,16 @@ describe("roster spots", () => {
     expect(publicSpotLine({ spotsRemaining: 4, goalieSpots: 2, goalieSpotsRemaining: 1 })).toBe("4 skater spots · 1 goalie spot");
     expect(publicSpotLine({ spotsRemaining: 3, goalieSpots: 0, goalieSpotsRemaining: 0 })).toBe("3 spots left");
     expect(roleSpotLine("goalie", 0)).toBe("You're the goalie. No charge.");
-    expect(priceForRole({ priceCents: 2000, goaliePriceCents: 0 }, "goalie")).toBe(0);
+    expect(priceForRole({ priceCents: 2000, goaliePriceCents: 500, goaliePriceMode: "free" }, "goalie")).toBe(0);
+    expect(priceForRole({ priceCents: 2000, goaliePriceCents: 0, goaliePriceMode: "same" }, "goalie")).toBe(2000);
+    expect(priceForRole({ priceCents: 2000, goaliePriceCents: 500, goaliePriceMode: "custom" }, "goalie")).toBe(500);
+    expect(goaliesNeeded(2, 0)).toBe(2);
+    expect(needGoalieLabel(1)).toBe("Need 1 goalie");
+    expect(needGoalieLabel(2)).toBe("Need 2 goalies");
+    expect(skateIsListed({ openToPublic: false, spotsRemaining: 4, openGoaliesToPublic: true, goalieSpotsRemaining: 1 }, "goalie")).toBe(true);
+    expect(skateIsListed({ openToPublic: true, spotsRemaining: 0, openGoaliesToPublic: false, goalieSpotsRemaining: 2 }, "any")).toBe(false);
+    expect(captainRequestSubject("goalie", "Casey Net", "Sun, Nov 1, 6:00 PM")).toBe("Goalie request: Casey Net for Sun, Nov 1, 6:00 PM");
+    expect(captainRequestSubject("skater", "Matt", "Thu, Nov 5, 8:00 PM")).toBe("Skater request: Matt for Thu, Nov 5, 8:00 PM");
   });
 
   it("marks a paid guest in", () => {

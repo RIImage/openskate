@@ -9,7 +9,7 @@ import { Pill } from "@/components/ui/badge";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { paymentMethodLabel } from "@/shared/payments";
-import { assignmentLabel, priceForRole, roleLabel, roleSpotLine, rosterStatusLabel } from "@/shared/roster";
+import { assignmentLabel, priceForRole, roleLabel, rosterStatusLabel } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
 
 export default async function ConfirmPage({
@@ -24,8 +24,9 @@ export default async function ConfirmPage({
   const repo = await getRepo();
   const bundle = await repo.getConfirmBundle(token);
   if (!bundle) notFound();
-  const { entry, skate, rink, captainName, paymentInstructions, team } = bundle;
+  const { entry, skate, rink, captainName, paymentInstructions, team, counts } = bundle;
   const price = priceForRole(skate, entry.role);
+  const inNet = entry.role === "goalie";
 
   return (
     <main className="mx-auto grid min-h-screen max-w-lg gap-4 px-4 py-6">
@@ -42,11 +43,22 @@ export default async function ConfirmPage({
         <Pill tone={entry.role === "goalie" ? "ice" : undefined}>{roleLabel(entry.role)}</Pill>
         <Pill>{assignmentLabel(team) ?? "Team not set"}</Pill>
         {entry.isTeamCaptain ? <Pill tone="good">Team captain</Pill> : null}
-        <Pill>{price <= 0 ? "No charge" : paymentMethodLabel(entry.paymentMethod)}</Pill>
+        <Pill>{inNet && price <= 0 ? "Goalies skate free" : price <= 0 ? "No charge" : paymentMethodLabel(entry.paymentMethod)}</Pill>
       </div>
+      <p className="text-sm font-semibold">
+        Goalies {counts.goaliesIn}/{counts.goalieSpots} · Skaters {counts.skatersIn}/{counts.skaterSpots}
+      </p>
       <Notice text={notice} />
       <p className="text-sm">
-        You&apos;re currently <strong>{rosterStatusLabel(entry.status).toLowerCase()}</strong>. {roleSpotLine(entry.role, price)} No account needed.
+        {inNet ? (
+          <>
+            <strong>You&apos;re in net.</strong> {price <= 0 ? "Goalies skate free." : null} You&apos;re currently {rosterStatusLabel(entry.status).toLowerCase()}.
+          </>
+        ) : (
+          <>
+            You&apos;re currently <strong>{rosterStatusLabel(entry.status).toLowerCase()}</strong>. No account needed.
+          </>
+        )}
       </p>
       {skate.status === "cancelled" ? (
         <p className="rounded-2xl bg-amber-50 px-3 py-3 text-sm">This skate was cancelled.</p>
@@ -58,7 +70,7 @@ export default async function ConfirmPage({
             {price > 0 ? (
               <PaymentChoice defaultValue={entry.paymentMethod} instructions={paymentInstructions} />
             ) : (
-              <p className="rounded-2xl bg-ice px-3 py-3 text-sm">No charge. Tap in and you&apos;re on the ice.</p>
+              <p className="rounded-2xl bg-ice px-3 py-3 text-sm">{inNet ? "Goalies skate free. Tap in and you're in net." : "No charge. Tap in and you're on the ice."}</p>
             )}
             <SubmitButton className="h-14 w-full" variant="good" pendingLabel="Saving…">
               I&apos;m in

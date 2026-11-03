@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SubmitButton } from "@/components/bits";
 import { PaymentChoice } from "@/components/payment-choice";
 import { Label, Select } from "@/components/ui/input";
 import { formatUsd } from "@/shared/format";
@@ -79,9 +80,28 @@ export function SpotRequestFields({
           </Select>
         </div>
       ) : null}
+      {!goalieOpen && showGoalie ? (
+        <div className="rounded-2xl bg-amber-50 px-3 py-3 text-sm text-amber-950">
+          <p>Goalie spots are full.</p>
+          {skaterOpen ? (
+            <button type="button" className="mt-2 font-semibold underline" onClick={() => setRole("skater")}>
+              Request a skater spot instead
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       {price > 0 ? <PaymentChoice instructions={instructions} /> : (
-        <p className="rounded-2xl bg-ice px-3 py-3 text-sm">No charge for this spot. The captain still has to say yes.</p>
+        <p className="rounded-2xl bg-ice px-3 py-3 text-sm">
+          {role === "goalie" ? "Goalies skate free. The captain still has to say yes." : "No charge for this spot. The captain still has to say yes."}
+        </p>
       )}
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 p-3 backdrop-blur">
+        <div className="mx-auto max-w-lg">
+          <SubmitButton variant="puck" className="h-14 w-full" pendingLabel="Sending request…">
+            {role === "goalie" ? "Request goalie spot" : "Request a spot"}
+          </SubmitButton>
+        </div>
+      </div>
     </>
   );
 }

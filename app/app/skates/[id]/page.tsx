@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { addContactToRoster, addManualRoster, addSkateTeam, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, setRosterPayment, setRosterRole, setRosterStatus, setSkateGoalies, setSkatePublic, setSkateStatus } from "@/app/actions";
+import { addContactToRoster, addManualRoster, addSkateTeam, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, setOpenGoalies, setRosterPayment, setRosterRole, setRosterStatus, setSkateGoalies, setSkatePublic, setSkateStatus } from "@/app/actions";
+import { GoaliePriceChoice } from "@/components/goalie-price-choice";
 import { AssignmentForm } from "@/components/assignment-form";
 import { Notice } from "@/components/brand";
 import { RosterLive, SubmitButton } from "@/components/bits";
@@ -11,7 +12,7 @@ import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { formatUsd } from "@/shared/format";
 import { paymentMethodLabel, paymentSummary } from "@/shared/payments";
-import { assignmentLabel, priceForRole, spotsRemaining } from "@/shared/roster";
+import { assignmentLabel, goaliesConfirmed, goaliesNeeded, needGoalieLabel, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
 import type { RosterStatus } from "@/shared/types";
 
@@ -40,6 +41,11 @@ export default async function RosterPage({
   const available = contacts.filter((contact) => !taken.has(contact.id));
   const remaining = spotsRemaining(skate.totalSpots, roster, "skater");
   const goaliesLeft = spotsRemaining(skate.goalieSpots, roster, "goalie");
+  const goaliesIn = goaliesConfirmed(roster);
+  const skatersIn = skatersConfirmed(roster);
+  const needed = goaliesNeeded(skate.goalieSpots, goaliesIn);
+  const goalieRows = roster.filter((row) => row.role === "goalie");
+  const skaterRows = roster.filter((row) => row.role !== "goalie");
   const money = paymentSummary(
     roster.map((row) => ({ ...row, amountCents: priceForRole(skate, row.role) })),
     skate.priceCents,
@@ -69,15 +75,38 @@ export default async function RosterPage({
       </div>
       <Notice text={notice} />
       <RosterLive skateId={skate.id} />
+      {needed > 0 ? (
+        <div className="rounded-3xl bg-amber-50 px-4 py-3 ring-1 ring-amber-200">
+          <p className="font-semibold">{needGoalieLabel(needed)}</p>
+          {skate.openGoaliesToPublic ? (
+            <p className="mt-1 text-sm">Goalie spots are on the marketplace.</p>
+          ) : (
+            <form action={setOpenGoalies} className="mt-2">
+              <input type="hidden" name="skateId" value={skate.id} />
+              <input type="hidden" name="open" value="true" />
+              <SubmitButton size="sm" variant="puck" pendingLabel="Posting…">
+                Post goalie spot
+              </SubmitButton>
+            </form>
+          )}
+        </div>
+      ) : null}
       <div className="grid gap-2 sm:grid-cols-2">
         <form action={setSkatePublic}>
           <input type="hidden" name="skateId" value={skate.id} />
           <input type="hidden" name="open" value={skate.openToPublic ? "false" : "true"} />
           <SubmitButton variant={skate.openToPublic ? "outline" : "ice"} className="w-full" pendingLabel="Saving…">
-            {skate.openToPublic ? "Hide from marketplace" : "Open remaining spots"}
+            {skate.openToPublic ? "Hide skater spots" : "Open skater spots to marketplace"}
           </SubmitButton>
         </form>
-        <Button asChild variant="outline">
+        <form action={setOpenGoalies}>
+          <input type="hidden" name="skateId" value={skate.id} />
+          <input type="hidden" name="open" value={skate.openGoaliesToPublic ? "false" : "true"} />
+          <SubmitButton variant={skate.openGoaliesToPublic ? "outline" : "ice"} className="w-full" pendingLabel="Saving…">
+            {skate.openGoaliesToPublic ? "Hide goalie spots" : "Open goalie spots to marketplace"}
+          </SubmitButton>
+        </form>
+        <Button asChild variant="outline" className="sm:col-span-2">
           <Link href={`/app/skates/${skate.id}/preview`}>Preview invite email</Link>
         </Button>
       </div>
@@ -107,15 +136,15 @@ export default async function RosterPage({
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <h2 className="font-semibold">Goalies</h2>
         <p className="mt-1 text-sm text-slate-600">Goalie spots are separate from skaters. 0 price means they skate free. 0 spots turns goalies off.</p>
-        <form action={setSkateGoalies} className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+        <form action={setSkateGoalies} className="mt-3 grid gap-3">
           <input type="hidden" name="skateId" value={skate.id} />
-          <Input name="goalieSpots" type="number" min={0} max={4} defaultValue={skate.goalieSpots} aria-label="Goalie spots" required />
-          <Input
-            name="goaliePrice"
-            inputMode="decimal"
-            defaultValue={skate.goaliePriceCents % 100 === 0 ? String(skate.goaliePriceCents / 100) : (skate.goaliePriceCents / 100).toFixed(2)}
-            aria-label="Goalie price in dollars"
-            required
+          <div className="grid gap-1">
+            <label className="text-sm font-semibold" htmlFor="goalieSpots">Goalie spots</label>
+            <Input id="goalieSpots" name="goalieSpots" type="number" min={0} max={4} defaultValue={skate.goalieSpots} required />
+          </div>
+          <GoaliePriceChoice
+            mode={skate.goaliePriceMode}
+            customDollars={skate.goaliePriceCents % 100 === 0 ? String(skate.goaliePriceCents / 100) : (skate.goaliePriceCents / 100).toFixed(2)}
           />
           <SubmitButton size="sm" variant="outline" pendingLabel="Saving…">
             Save goalies
@@ -159,8 +188,19 @@ export default async function RosterPage({
           </SubmitButton>
         </form>
       </section>
+      {(
+        [
+          { title: "Goalies", rows: goalieRows, count: `${goaliesIn}/${skate.goalieSpots}` },
+          { title: "Skaters", rows: skaterRows, count: `${skatersIn}/${skate.totalSpots}` },
+        ] as const
+      ).map((section) => (
+        <section key={section.title} className="grid gap-3">
+          <h2 className="font-display text-3xl uppercase leading-none">
+            {section.title} <span className="text-lg font-semibold normal-case text-slate-500">{section.count}</span>
+          </h2>
+          {section.rows.length === 0 ? <p className="text-sm text-slate-500">No {section.title.toLowerCase()} yet.</p> : null}
       <ul className="grid gap-3">
-        {roster.map((row) => (
+        {section.rows.map((row) => (
           <li key={row.id} className="rounded-3xl bg-white p-4 ring-1 ring-line">
             <div className="flex items-start justify-between gap-2">
               <div>
@@ -236,6 +276,8 @@ export default async function RosterPage({
           </li>
         ))}
       </ul>
+        </section>
+      ))}
       {roster.length === 0 ? <p className="rounded-3xl bg-white p-4 text-sm text-slate-600 ring-1 ring-line">Nobody&apos;s on this skate yet. Add a contact or type a name.</p> : null}
       <section className="grid gap-3 rounded-3xl bg-white p-4 ring-1 ring-line">
         <h2 className="font-semibold">Add a player</h2>

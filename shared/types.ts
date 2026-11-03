@@ -7,6 +7,9 @@ export type RosterStatus = "in" | "out" | "pending";
 /** Goalies hold their own spots and can skate at a different price. */
 export type PlayerRole = "skater" | "goalie";
 
+/** How a skate prices its goalie spots. */
+export type GoaliePriceMode = "free" | "same" | "custom";
+
 export type TeamSide = "light" | "dark";
 
 export type PaymentStatus = "unpaid" | "pending" | "paid" | "refunded" | "waived";
@@ -82,10 +85,14 @@ export type Skate = {
   totalSpots: number;
   goalieSpots: number;
   goaliePriceCents: number;
+  goaliePriceMode: GoaliePriceMode;
   skillLevel: SkillLevel;
   notes: string | null;
   paymentInstructions: string | null;
+  /** Skater spots posted on the marketplace. */
   openToPublic: boolean;
+  /** Goalie spots posted on the marketplace. */
+  openGoaliesToPublic: boolean;
   status: SkateStatus;
   createdAt: string;
 };
@@ -146,6 +153,7 @@ export type JoinRequest = {
   teamId: string | null;
   role: PlayerRole;
   status: JoinStatus;
+  seenAt: string | null;
   viewToken: string;
   createdAt: string;
 };
@@ -206,9 +214,11 @@ export type SkateCard = {
   goalieSpots: number;
   goalieSpotsRemaining: number;
   goaliePriceCents: number;
+  goaliePriceMode: GoaliePriceMode;
   skillLevel: SkillLevel;
   notes: string | null;
   openToPublic: boolean;
+  openGoaliesToPublic: boolean;
   status: SkateStatus;
   rinkId: string;
   rinkName: string;

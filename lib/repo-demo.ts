@@ -7,7 +7,7 @@ import { clearDemoSession, readDemoSession, setDemoSession } from "@/lib/session
 import { haversineMiles, matchesSkill, type LatLng } from "@/shared/geo";
 import { isEmail, isValidSlug, toE164 } from "@/shared/phone";
 import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
-import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, parsePlayerRole, priceForRole, spotsRemaining } from "@/shared/roster";
+import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, parsePlayerRole, priceForRole, skateIsListed, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { isWithinNextDays } from "@/shared/time";
 import type {
   ConnectAccount,
@@ -70,9 +70,11 @@ function cardFor(db: DemoDb, skate: Skate, origin: LatLng): SkateCard | null {
     goalieSpots: skate.goalieSpots,
     goalieSpotsRemaining: spotsRemaining(skate.goalieSpots, roster, "goalie"),
     goaliePriceCents: skate.goaliePriceCents,
+    goaliePriceMode: skate.goaliePriceMode,
     skillLevel: skate.skillLevel,
     notes: skate.notes,
     openToPublic: skate.openToPublic,
+    openGoaliesToPublic: skate.openGoaliesToPublic,
     status: skate.status,
     rinkId: rink.id,
     rinkName: rink.name,
@@ -114,6 +116,16 @@ function applyTeam(row: RosterEntry, team: SkateTeam | null, isTeamCaptain: bool
   row.team = next.team;
   row.jerseyColor = next.jerseyColor;
   row.isTeamCaptain = next.isTeamCaptain;
+}
+
+function confirmCounts(db: DemoDb, skate: Skate) {
+  const roster = db.roster.filter((row) => row.skateId === skate.id);
+  return {
+    goaliesIn: goaliesConfirmed(roster),
+    goalieSpots: skate.goalieSpots,
+    skatersIn: skatersConfirmed(roster),
+    skaterSpots: skate.totalSpots,
+  };
 }
 
 function rosterFromContact(skateId: string, contact: Contact): RosterEntry {
@@ -388,7 +400,7 @@ export const demoRepo: Repo = {
     const db = loadDb();
     const now = Date.now();
     return db.skates
-      .filter((skate) => skate.openToPublic && skate.status === "scheduled" && new Date(skate.startsAt).getTime() > now)
+      .filter((skate) => (skate.openToPublic || skate.openGoaliesToPublic) && skate.status === "scheduled" && new Date(skate.startsAt).getTime() > now)
       .map((skate) => cardFor(db, skate, origin))
       .filter((card): card is SkateCard => {
         if (!card) return false;
@@ -398,7 +410,7 @@ export const demoRepo: Repo = {
             captain.role === "captain" &&
             matchesSkill(card.skillLevel, skill) &&
             card.distanceMiles <= miles &&
-            (card.spotsRemaining > 0 || card.goalieSpotsRemaining > 0),
+            skateIsListed(card),
         );
       })
       .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
@@ -407,7 +419,7 @@ export const demoRepo: Repo = {
   async getPublicSkate(id, origin) {
     const db = loadDb();
     const skate = db.skates.find((row) => row.id === id);
-    if (!skate || !skate.openToPublic || skate.status !== "scheduled") return null;
+    if (!skate || skate.status !== "scheduled" || (!skate.openToPublic && !skate.openGoaliesToPublic)) return null;
     if (new Date(skate.startsAt).getTime() <= Date.now()) return null;
     const captain = db.profiles.find((row) => row.id === skate.captainId);
     if (!captain?.active) return null;
@@ -452,11 +464,13 @@ export const demoRepo: Repo = {
         priceCents: input.priceCents,
         totalSpots: input.totalSpots,
         goalieSpots: input.goalieSpots,
-        goaliePriceCents: input.goaliePriceCents,
+        goaliePriceCents: input.goaliePriceMode === "custom" ? input.goaliePriceCents : 0,
+        goaliePriceMode: input.goaliePriceMode,
         skillLevel: input.skillLevel,
         notes: input.notes?.trim() || null,
         paymentInstructions: null,
         openToPublic: input.openToPublic,
+        openGoaliesToPublic: input.openGoaliesToPublic,
         status: "scheduled",
         createdAt: nowIso(),
       };
@@ -486,7 +500,13 @@ export const demoRepo: Repo = {
     });
   },
 
-  async setSkateGoalies(id, captainId, goalieSpots, goaliePriceCents) {
+  async setOpenGoalies(id, captainId, open) {
+    updateDb((db) => {
+      requireOwnSkate(db, id, captainId).openGoaliesToPublic = open;
+    });
+  },
+
+  async setSkateGoalies(id, captainId, goalieSpots, goaliePriceCents, goaliePriceMode) {
     if (!Number.isInteger(goalieSpots) || goalieSpots < 0 || goalieSpots > 4) {
       throw new RepoError("Goalie spots should be between 0 and 4.");
     }
@@ -496,7 +516,8 @@ export const demoRepo: Repo = {
     updateDb((db) => {
       const skate = requireOwnSkate(db, id, captainId);
       skate.goalieSpots = goalieSpots;
-      skate.goaliePriceCents = goaliePriceCents;
+      skate.goaliePriceCents = goaliePriceMode === "custom" ? goaliePriceCents : 0;
+      skate.goaliePriceMode = goaliePriceMode;
     });
   },
 
@@ -727,6 +748,7 @@ export const demoRepo: Repo = {
       captainName: captain.fullName,
       paymentInstructions: resolvePaymentInstructions(skate.paymentInstructions, captain.paymentInstructions),
       team,
+      counts: confirmCounts(db, skate),
     };
   },
 
@@ -744,9 +766,11 @@ export const demoRepo: Repo = {
     return updateDb((db) => {
       const skate = db.skates.find((row) => row.id === input.skateId);
       const captain = skate ? db.profiles.find((row) => row.id === skate.captainId) : undefined;
-      if (!skate || !skate.openToPublic || skate.status !== "scheduled" || !captain?.active) {
+      if (!skate || skate.status !== "scheduled" || !captain?.active) {
         throw new RepoError("That skate is not open.");
       }
+      if (role === "goalie" && !skate.openGoaliesToPublic) throw new RepoError("Goalie spots are not on the marketplace.");
+      if (role === "skater" && !skate.openToPublic) throw new RepoError("Skater spots are not on the marketplace.");
       if (new Date(skate.startsAt).getTime() <= Date.now()) throw new RepoError("That skate already started.");
       const existing = db.joinRequests.find((row) => row.skateId === skate.id && row.email === email);
       const teams = db.teams.filter((row) => row.skateId === skate.id);
@@ -762,6 +786,7 @@ export const demoRepo: Repo = {
           existing.paymentMethod = paymentMethod;
           existing.teamId = teamId;
           existing.role = role;
+          existing.seenAt = null;
         }
         return { request: existing, created: false };
       }
@@ -797,6 +822,7 @@ export const demoRepo: Repo = {
         teamId,
         role,
         status: "pending",
+        seenAt: null,
         viewToken: newToken(),
         createdAt: nowIso(),
       };
@@ -842,11 +868,22 @@ export const demoRepo: Repo = {
     };
   },
 
-  async setJoinStatus(id, captainId, status, teamId) {
+  async markRequestsSeen(captainId) {
+    updateDb((db) => {
+      const skateIds = new Set(db.skates.filter((row) => row.captainId === captainId).map((row) => row.id));
+      const stamp = nowIso();
+      for (const request of db.joinRequests) {
+        if (request.status === "pending" && !request.seenAt && skateIds.has(request.skateId)) request.seenAt = stamp;
+      }
+    });
+  },
+
+  async setJoinStatus(id, captainId, status, teamId, asRole) {
     return updateDb((db) => {
       const request = db.joinRequests.find((row) => row.id === id);
       if (!request) throw new RepoError("That request is gone.");
       const skate = requireOwnSkate(db, request.skateId, captainId);
+      if (status === "approved" && asRole) request.role = asRole;
       if (status === "declined") {
         request.status = "declined";
         return { request, roster: null };

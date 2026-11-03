@@ -6,7 +6,7 @@ import { SkillBadge } from "@/components/ui/badge";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { formatMiles, formatUsd } from "@/shared/format";
-import { publicSpotLine } from "@/shared/roster";
+import { marketplaceSpotLine, priceForRole, skateIsListed, type MarketplacePosition } from "@/shared/roster";
 import { DEFAULT_RADIUS_MILES, EAST_GREENWICH } from "@/shared/geo";
 import { formatWhenShort } from "@/shared/time";
 import { RADIUS_OPTIONS, SKILL_LEVELS } from "@/shared/types";
@@ -25,22 +25,25 @@ export default async function MarketplacePage({
   const miles = Number(one(query.miles) ?? DEFAULT_RADIUS_MILES);
   const radius = RADIUS_OPTIONS.includes(miles as (typeof RADIUS_OPTIONS)[number]) ? miles : DEFAULT_RADIUS_MILES;
   const skill = one(query.skill) ?? "All";
+  const positionRaw = one(query.position) ?? "any";
+  const position: MarketplacePosition = positionRaw === "skater" || positionRaw === "goalie" ? positionRaw : "any";
   const lat = Number(one(query.lat) ?? EAST_GREENWICH.lat);
   const lng = Number(one(query.lng) ?? EAST_GREENWICH.lng);
   const origin = Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : EAST_GREENWICH;
   const nearYou = one(query.near) === "you";
   const place = nearYou ? "you" : EAST_GREENWICH.label;
   const repo = await getRepo();
-  const skates = await repo.listOpenSkates({
+  const skates = (await repo.listOpenSkates({
     origin,
     miles: radius,
     skill: skill === "All" ? null : skill,
-  });
+  })).filter((skate) => skateIsListed(skate, position));
 
-  function href(next: { miles?: number; skill?: string; clearNear?: boolean }) {
+  function href(next: { miles?: number; skill?: string; position?: MarketplacePosition; clearNear?: boolean }) {
     const params = new URLSearchParams();
     params.set("miles", String(next.miles ?? radius));
     params.set("skill", next.skill ?? skill);
+    params.set("position", next.position ?? position);
     if (!next.clearNear && nearYou) {
       params.set("lat", String(origin.lat));
       params.set("lng", String(origin.lng));
@@ -66,6 +69,17 @@ export default async function MarketplacePage({
         </div>
       </header>
       <main className="mx-auto grid max-w-3xl gap-4 px-4 py-5">
+        <div className="flex flex-wrap items-center gap-2">
+          {(["any", "skater", "goalie"] as const).map((option) => (
+            <Link
+              key={option}
+              href={href({ position: option })}
+              className={`rounded-full px-3 py-1.5 text-sm font-semibold ${position === option ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-line"}`}
+            >
+              {option === "any" ? "Any" : option === "skater" ? "Skater" : "Goalie"}
+            </Link>
+          ))}
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           {["All", ...SKILL_LEVELS].map((level) => (
             <Link
@@ -99,7 +113,8 @@ export default async function MarketplacePage({
             <h2 className="font-display text-3xl uppercase">No open ice in this radius</h2>
             <p className="mt-2 text-sm text-slate-600">
               Nothing public within {radius} miles of {place}
-              {skill !== "All" ? ` at level ${skill}` : ""}. Widen the distance, or check back after captains post leftover spots.
+              {skill !== "All" ? ` at level ${skill}` : ""}
+              {position !== "any" ? ` for ${position}s` : ""}. Widen the distance, or check back after captains post leftover spots.
             </p>
           </div>
         ) : (
@@ -115,15 +130,22 @@ export default async function MarketplacePage({
                         {skate.rinkName} · {skate.rinkCity}, {skate.rinkRegion} · {formatMiles(skate.distanceMiles)}
                       </p>
                     </div>
-                    <SkillBadge level={skate.skillLevel} />
+                    <div className="flex flex-col items-end gap-2">
+                      <SkillBadge level={skate.skillLevel} />
+                      {skate.openGoaliesToPublic && skate.goalieSpotsRemaining > 0 ? (
+                        <span className="rounded-full bg-ice px-2.5 py-1 text-xs font-semibold text-ink">Goalie needed</span>
+                      ) : null}
+                    </div>
                   </div>
                   <div className="mt-3 flex items-center justify-between text-sm font-semibold">
                     <span>
-                      {publicSpotLine(skate)}
+                      {marketplaceSpotLine(skate)}
                     </span>
                     <span>
                       {formatUsd(skate.priceCents)} / skater
-                      {skate.goalieSpots > 0 ? ` · ${skate.goaliePriceCents <= 0 ? "goalies free" : `${formatUsd(skate.goaliePriceCents)} goalie`}` : ""}
+                      {skate.openGoaliesToPublic && skate.goalieSpots > 0
+                        ? ` · ${priceForRole(skate, "goalie") <= 0 ? "goalies free" : `${formatUsd(priceForRole(skate, "goalie"))} goalie`}`
+                        : ""}
                     </span>
                   </div>
                 </Link>

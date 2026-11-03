@@ -78,6 +78,8 @@ const { error: skateError } = await admin.from("skates").upsert(
     total_spots: 14,
     goalie_spots: 2,
     goalie_price_cents: 0,
+    goalie_price_mode: "free",
+    open_goalies_to_public: true,
     skill_level: "B",
     notes: "Sample skate. Bring a light and a dark jersey.",
     open_to_public: true,

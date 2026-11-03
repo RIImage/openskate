@@ -1,4 +1,5 @@
 import { createSkateAction } from "@/app/actions";
+import { GoaliePriceChoice } from "@/components/goalie-price-choice";
 import { StateForm, SubmitButton } from "@/components/bits";
 import { Input, Label, Select, TextArea } from "@/components/ui/input";
 import { getRepo } from "@/lib/repo";
@@ -47,17 +48,12 @@ export default async function NewSkatePage() {
             </Select>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
-          <div className="grid gap-1">
-            <Label htmlFor="goalieSpots">Goalie spots</Label>
-            <Input id="goalieSpots" name="goalieSpots" type="number" min={0} max={4} defaultValue={2} required />
-          </div>
-          <div className="grid gap-1">
-            <Label htmlFor="goaliePrice">Goalie price ($)</Label>
-            <Input id="goaliePrice" name="goaliePrice" inputMode="decimal" defaultValue="0" required />
-          </div>
+        <div className="grid gap-1">
+          <Label htmlFor="goalieSpots">Goalie spots</Label>
+          <Input id="goalieSpots" name="goalieSpots" type="number" min={0} max={4} defaultValue={2} required />
         </div>
-        <p className="text-xs text-slate-500">Goalie spots are separate from skaters. 0 means goalies skate free.</p>
+        <GoaliePriceChoice mode="free" customDollars="0" />
+        <p className="text-xs text-slate-500">Free is the default. Same as skaters uses the skater price. Custom amount is your own number.</p>
         <div className="grid gap-1">
           <Label htmlFor="rinkId">Rink</Label>
           <Select id="rinkId" name="rinkId" defaultValue={rinks[0]?.id}>
@@ -102,7 +98,11 @@ export default async function NewSkatePage() {
         </label>
         <label className="flex items-center gap-2 text-sm font-semibold">
           <input type="checkbox" name="openToPublic" className="h-4 w-4" />
-          List open spots on the marketplace
+          Open skater spots to marketplace
+        </label>
+        <label className="flex items-center gap-2 text-sm font-semibold">
+          <input type="checkbox" name="openGoalies" className="h-4 w-4" />
+          Open goalie spots to marketplace
         </label>
         <div className="grid gap-1">
           <Label htmlFor="notes">Public note</Label>

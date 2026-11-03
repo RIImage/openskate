@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requestJoin } from "@/app/actions";
 import { Wordmark } from "@/components/brand";
-import { ShareLink, StateForm, SubmitButton } from "@/components/bits";
+import { ShareLink, StateForm } from "@/components/bits";
 import { SpotRequestFields } from "@/components/spot-request";
 import { SkillBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { appUrl } from "@/lib/env";
 import { getRepo } from "@/lib/repo";
 import { formatMiles, formatUsd } from "@/shared/format";
 import { EAST_GREENWICH } from "@/shared/geo";
-import { publicSpotLine } from "@/shared/roster";
+import { marketplaceSpotLine, priceForRole } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
 
 async function loadPublic(id: string) {
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!loaded) return { title: "Skate" };
   const { skate } = loaded;
   const when = formatWhen(skate.startsAt);
-  const spots = publicSpotLine(skate);
+  const spots = marketplaceSpotLine(skate);
   const title = skate.title;
   const description = `${when} at ${skate.rinkName}. ${spots}.`;
   const url = `${await appUrl()}/skates/${skate.id}`;
@@ -46,8 +46,10 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
   const loaded = await loadPublic(id);
   if (!loaded) notFound();
   const { skate, teams } = loaded;
-  const skaterOpen = skate.spotsRemaining > 0;
-  const goalieOpen = skate.goalieSpots > 0 && skate.goalieSpotsRemaining > 0;
+  const skaterOpen = skate.openToPublic && skate.spotsRemaining > 0;
+  const goalieOpen = skate.openGoaliesToPublic && skate.goalieSpots > 0 && skate.goalieSpotsRemaining > 0;
+  const goaliePrice = priceForRole(skate, "goalie");
+  const spots = marketplaceSpotLine(skate);
   const full = !skaterOpen && !goalieOpen;
   const map = `https://maps.google.com/?q=${skate.lat},${skate.lng}`;
   const publicUrl = `${await appUrl()}/skates/${skate.id}`;
@@ -62,7 +64,7 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
           </Link>
         </div>
       </header>
-      <main className="mx-auto grid max-w-lg gap-4 px-4 py-5">
+      <main className="mx-auto grid max-w-lg gap-4 px-4 py-5 pb-28">
         <div className="rounded-3xl bg-white p-5 ring-1 ring-line">
           <div className="flex items-start justify-between gap-3">
             <p className="font-display text-4xl uppercase leading-none">{formatWhen(skate.startsAt)}</p>
@@ -82,10 +84,10 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
           </a>
           <div className="mt-4 flex gap-4 text-sm font-semibold">
             <span>{formatUsd(skate.priceCents)} per skater</span>
-            {skate.goalieSpots > 0 ? (
-              <span>{skate.goaliePriceCents <= 0 ? "Goalies free" : `${formatUsd(skate.goaliePriceCents)} goalie`}</span>
+            {skate.openGoaliesToPublic && skate.goalieSpots > 0 ? (
+              <span>{goaliePrice <= 0 ? "Goalies skate free" : `${formatUsd(goaliePrice)} goalie`}</span>
             ) : null}
-            <span>{full ? "Full" : publicSpotLine(skate)}</span>
+            <span>{full ? "Full" : spots}</span>
           </div>
           {skate.notes ? <p className="mt-3 text-sm text-slate-700">{skate.notes}</p> : null}
           <div className="mt-4 flex flex-wrap items-center gap-2">
@@ -124,12 +126,9 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
                 goalieOpen={goalieOpen}
                 goalieSpots={skate.goalieSpots}
                 skaterPriceCents={skate.priceCents}
-                goaliePriceCents={skate.goaliePriceCents}
+                goaliePriceCents={goaliePrice}
                 instructions={null}
               />
-              <SubmitButton variant="puck" pendingLabel="Sending request…">
-                Request a spot
-              </SubmitButton>
             </StateForm>
           )}
         </section>

@@ -4,7 +4,7 @@ import { SkillBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getRepo } from "@/lib/repo";
 import { formatMiles, formatUsd } from "@/shared/format";
-import { publicSpotLine } from "@/shared/roster";
+import { marketplaceSpotLine, priceForRole } from "@/shared/roster";
 import { EAST_GREENWICH } from "@/shared/geo";
 import { formatWhenShort } from "@/shared/time";
 
@@ -58,8 +58,10 @@ export default async function HomePage() {
                     <SkillBadge level={skate.skillLevel} />
                   </div>
                   <p className="mt-3 text-sm font-semibold">
-                    {publicSpotLine(skate)} · {formatUsd(skate.priceCents)}
-                    {skate.goalieSpots > 0 ? ` · goalies ${skate.goaliePriceCents <= 0 ? "free" : formatUsd(skate.goaliePriceCents)}` : ""}
+                    {marketplaceSpotLine(skate)} · {formatUsd(skate.priceCents)}
+                    {skate.openGoaliesToPublic && skate.goalieSpotsRemaining > 0
+                      ? ` · Goalie needed${priceForRole(skate, "goalie") <= 0 ? " · goalies free" : ""}`
+                      : ""}
                   </p>
                 </Link>
               </li>
