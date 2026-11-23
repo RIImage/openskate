@@ -270,6 +270,23 @@ export const demoRepo: Repo = {
     });
   },
 
+  async changeOwnPassword(currentPassword, newPassword) {
+    if (newPassword.length < 8) throw new RepoError("Use at least 8 characters for the password.");
+    const id = await readDemoSession();
+    if (!id) throw new RepoError("Sign in again to change your password.");
+    updateDb((db) => {
+      const profile = requireProfile(db, id);
+      if (profile.role !== "admin" && profile.role !== "captain") {
+        throw new RepoError("Sign in again to change your password.");
+      }
+      const cred = db.credentials.find((row) => row.userId === id);
+      if (!cred || !verifyPassword(currentPassword, cred.passwordHash)) {
+        throw new RepoError("Current password is incorrect.");
+      }
+      cred.passwordHash = hashPassword(newPassword);
+    });
+  },
+
   async setCaptainActive(id, active) {
     return updateDb((db) => {
       const profile = requireProfile(db, id);

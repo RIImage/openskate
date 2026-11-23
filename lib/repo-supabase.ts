@@ -396,6 +396,24 @@ export async function createSupabaseRepo(): Promise<Repo> {
       return profileFrom(must(data, readError) as Row);
     },
 
+    async changeOwnPassword(currentPassword, newPassword) {
+      if (newPassword.length < 8) throw new RepoError("Use at least 8 characters for the password.");
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      const email = userData.user?.email;
+      const userId = userData.user?.id;
+      if (userError || !email || !userId) throw new RepoError("Sign in again to change your password.");
+      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password: currentPassword });
+      if (signInError) throw new RepoError("Current password is incorrect.");
+      if (admin) {
+        const { error } = await admin.auth.admin.updateUserById(userId, { password: newPassword });
+        if (error) throw new RepoError("Could not update the password.");
+        await supabase.auth.signInWithPassword({ email, password: newPassword });
+        return;
+      }
+      const { error } = await supabase.auth.updateUser({ password: newPassword });
+      if (error) throw new RepoError("Could not update the password.");
+    },
+
     async setCaptainActive(id, active) {
       const service = adminOrThrow(admin);
       const { error: banError } = await service.auth.admin.updateUserById(id, {

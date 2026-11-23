@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createCaptainAction, dismissFlash, loginAdmin, logout, resetCaptainPassword, setCaptainActive } from "@/app/actions";
 import { Notice } from "@/components/brand";
@@ -34,14 +35,19 @@ export default async function AdminPage({
           </div>
           <h1 className="mt-6 text-2xl font-semibold">Sign in</h1>
           <p className="mt-1 text-sm text-slate-600">Joseph&apos;s admin account. There is no registration page.</p>
+          {notice ? (
+            <div className="mt-4">
+              <Notice text={notice} />
+            </div>
+          ) : null}
           <StateForm action={loginAdmin} className="mt-5 grid gap-3">
             <div className="grid gap-1">
-              <Label htmlFor="identifier">Email</Label>
-              <Input id="identifier" name="identifier" type="email" autoComplete="username" required />
+              <Label htmlFor="email">Email</Label>
+              <Input id="email" name="email" type="email" autoComplete="email" required />
             </div>
             <div className="grid gap-1">
-              <Label htmlFor="password">Password</Label>
-              <Input id="password" name="password" type="password" autoComplete="current-password" required />
+              <Label htmlFor="current-password">Password</Label>
+              <Input id="current-password" name="current-password" type="password" autoComplete="current-password" required />
             </div>
             <SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton>
           </StateForm>
@@ -62,13 +68,18 @@ export default async function AdminPage({
 
   return (
     <main className="mx-auto grid max-w-3xl gap-5 px-4 py-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-5xl uppercase leading-none">Captains</h1>
-        <form action={logout}>
-          <SubmitButton variant="outline" size="sm" pendingLabel="…">
-            Sign out
-          </SubmitButton>
-        </form>
+        <div className="flex items-center gap-3">
+          <Link href="/admin/password" className="text-sm font-semibold">
+            Change password
+          </Link>
+          <form action={logout}>
+            <SubmitButton variant="outline" size="sm" pendingLabel="…">
+              Sign out
+            </SubmitButton>
+          </form>
+        </div>
       </div>
       <Notice text={notice} />
       {flash?.kind === "captain_created" ? (
