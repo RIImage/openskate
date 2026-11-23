@@ -1062,11 +1062,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
       }
       if (role === "goalie" && !skate.openGoaliesToPublic) throw new RepoError("Goalie spots are not on the marketplace.");
       if (role === "skater" && !skate.openToPublic) throw new RepoError("Skater spots are not on the marketplace.");
-      const { data: teamRows, error: teamError } = await service.from("skate_teams").select("id").eq("skate_id", skate.id);
-      must(teamRows, teamError);
-      const teamIds = ((teamRows ?? []) as Row[]).map((row) => String(row.id));
-      if (teamIds.length && !input.teamId) throw new RepoError("Pick a team.");
-      if (input.teamId && !teamIds.includes(input.teamId)) throw new RepoError("Pick a team from this skate.");
+      const teamId = null;
       if (role === "goalie" && skate.goalieSpots <= 0) throw new RepoError("This skate isn't taking goalies.");
       const price = priceForRole(skate, role);
       const paymentMethod = price > 0 ? parsePaymentMethod(input.paymentMethod) : null;
@@ -1094,7 +1090,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
             .from("join_requests")
             .update({
               payment_method: paymentMethod,
-              team_id: input.teamId,
+              team_id: teamId,
               player_role: role,
               seen_at: null,
               full_name: fullName,
@@ -1103,7 +1099,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
             })
             .eq("id", current.id);
           current.paymentMethod = paymentMethod;
-          current.teamId = input.teamId;
+          current.teamId = teamId;
           current.role = role;
           current.seenAt = null;
           current.fullName = fullName;
@@ -1154,7 +1150,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
           email,
           phone,
           payment_method: paymentMethod,
-          team_id: input.teamId,
+          team_id: teamId,
           player_role: role,
           seen_at: null,
           view_token: newToken(),

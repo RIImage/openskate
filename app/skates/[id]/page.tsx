@@ -20,8 +20,7 @@ async function loadPublic(id: string) {
   const repo = await getRepo();
   const skate = await repo.getPublicSkate(id, EAST_GREENWICH);
   if (!skate) return null;
-  const teams = await repo.listTeams(id);
-  return { skate, teams };
+  return { skate };
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
@@ -46,7 +45,7 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const loaded = await loadPublic(id);
   if (!loaded) notFound();
-  const { skate, teams } = loaded;
+  const { skate } = loaded;
   const skaterOpen = skate.openToPublic && skate.spotsRemaining > 0;
   const goalieOpen = skate.openGoaliesToPublic && skate.goalieSpots > 0 && skate.goalieSpotsRemaining > 0;
   const goaliePrice = priceForRole(skate, "goalie");
@@ -134,7 +133,6 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
                 <Input id="email" name="email" type="email" autoComplete="email" />
               </div>
               <SpotRequestFields
-                teams={teams}
                 skaterOpen={skaterOpen}
                 goalieOpen={goalieOpen}
                 goalieSpots={skate.goalieSpots}

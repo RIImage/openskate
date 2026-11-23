@@ -3,13 +3,10 @@
 import { useState } from "react";
 import { SubmitButton } from "@/components/bits";
 import { PaymentChoice } from "@/components/payment-choice";
-import { Label, Select } from "@/components/ui/input";
 import { formatUsd } from "@/shared/format";
-import { assignmentLabel } from "@/shared/roster";
-import type { PlayerRole, SkateTeam } from "@/shared/types";
+import type { PlayerRole } from "@/shared/types";
 
 export function SpotRequestFields({
-  teams,
   skaterOpen,
   goalieOpen,
   goalieSpots,
@@ -17,7 +14,6 @@ export function SpotRequestFields({
   goaliePriceCents,
   instructions,
 }: {
-  teams: SkateTeam[];
   skaterOpen: boolean;
   goalieOpen: boolean;
   goalieSpots: number;
@@ -68,18 +64,6 @@ export function SpotRequestFields({
           </label>
         ) : null}
       </fieldset>
-      {teams.length > 0 ? (
-        <div className="grid gap-1">
-          <Label htmlFor="teamId">Team</Label>
-          <Select id="teamId" name="teamId" defaultValue={teams[0]?.id} required aria-label="Team">
-            {teams.map((team) => (
-              <option key={team.id} value={team.id}>
-                {assignmentLabel(team)}
-              </option>
-            ))}
-          </Select>
-        </div>
-      ) : null}
       {!goalieOpen && showGoalie ? (
         <div className="rounded-2xl bg-amber-50 px-3 py-3 text-sm text-amber-950">
           <p>Goalie spots are full.</p>

@@ -917,10 +917,7 @@ export const demoRepo: Repo = {
       const existing =
         db.joinRequests.find((row) => row.skateId === skate.id && row.phone === phone) ??
         (email ? db.joinRequests.find((row) => row.skateId === skate.id && row.email === email) : undefined);
-      const teams = db.teams.filter((row) => row.skateId === skate.id);
-      const teamId = input.teamId;
-      if (teams.length && !teamId) throw new RepoError("Pick a team.");
-      if (teamId && !teams.some((row) => row.id === teamId)) throw new RepoError("Pick a team from this skate.");
+      const teamId = null;
       if (role === "goalie" && skate.goalieSpots <= 0) throw new RepoError("This skate isn't taking goalies.");
       const price = priceForRole(skate, role);
       const paymentMethod = price > 0 ? parsePaymentMethod(input.paymentMethod) : null;
