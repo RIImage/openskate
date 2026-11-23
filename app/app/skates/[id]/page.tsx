@@ -45,6 +45,8 @@ export default async function RosterPage({
   const smsByRoster = new Map(smsRows.map((row) => [row.rosterId, row]));
   const opted = new Set(optedOut);
   const contacts = await repo.listContacts(profile.id);
+  const balances = await repo.listPlayerBalances(profile.id);
+  const owedByContact = new Map(balances.map((player) => [player.contactId, player.owedCents]));
   const taken = new Set(roster.map((row) => row.contactId).filter(Boolean));
   const available = contacts.filter((contact) => !taken.has(contact.id));
   const remaining = spotsRemaining(skate.totalSpots, roster, "skater");
@@ -235,6 +237,9 @@ export default async function RosterPage({
                     </Pill>
                   );
                 })()}
+                {row.contactId && (owedByContact.get(row.contactId) ?? 0) > 0 ? (
+                  <Pill tone="warn">Owes {formatUsd(owedByContact.get(row.contactId) ?? 0)}</Pill>
+                ) : null}
                 {row.role === "goalie" ? <Pill tone="ice">Goalie</Pill> : null}
                 {row.isTeamCaptain ? <Pill tone="good">Team captain</Pill> : null}
                 {row.role === "goalie" && !row.paymentMethod ? (

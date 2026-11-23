@@ -6,16 +6,18 @@ import { hashPassword, verifyPassword } from "@/lib/password";
 import { clearDemoSession, readDemoSession, setDemoSession } from "@/lib/session";
 import { haversineMiles, matchesSkill, type LatLng } from "@/shared/geo";
 import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone";
+import { chargeDecision } from "@/shared/charges";
 import { inviteReplyPatch } from "@/shared/sms";
 import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
 import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, parsePlayerRole, priceForRole, skateIsListed, skatersConfirmed, spotsRemaining } from "@/shared/roster";
-import { isWithinNextDays } from "@/shared/time";
+import { formatWhenShort, isWithinNextDays } from "@/shared/time";
 import type {
   ConnectAccount,
   Contact,
   Group,
   GuestSkater,
   JoinRequest,
+  Charge,
   NotificationLog,
   Payment,
   Profile,
@@ -155,6 +157,94 @@ function rosterFromContact(skateId: string, contact: Contact): RosterEntry {
     createdAt: stamp,
     updatedAt: stamp,
   };
+}
+
+function linkRosterContact(db: DemoDb, roster: RosterEntry, captainId: string) {
+  if (roster.contactId && db.contacts.some((contact) => contact.id === roster.contactId && contact.captainId === captainId)) return;
+  const phone = roster.phone;
+  const email = roster.email?.toLowerCase() ?? null;
+  const name = roster.fullName.trim().toLowerCase();
+  let contact =
+    (phone ? db.contacts.find((item) => item.captainId === captainId && item.phone === phone) : undefined) ??
+    (email ? db.contacts.find((item) => item.captainId === captainId && item.email === email) : undefined) ??
+    (!phone && !email
+      ? db.contacts.find((item) => item.captainId === captainId && item.fullName.trim().toLowerCase() === name && !item.phone && !item.email)
+      : undefined);
+  if (!contact) {
+    contact = {
+      id: newId(),
+      captainId,
+      groupId: null,
+      fullName: roster.fullName.trim() || "Player",
+      email,
+      phone,
+      isRegular: false,
+      isGoalie: roster.role === "goalie",
+      emailOptOut: roster.emailOptOut,
+      unsubscribeToken: newToken(),
+      createdAt: nowIso(),
+    };
+    db.contacts.push(contact);
+  }
+  roster.contactId = contact.id;
+}
+
+function syncRosterCharge(db: DemoDb, roster: RosterEntry) {
+  try {
+    db.charges ??= [];
+    const skate = db.skates.find((item) => item.id === roster.skateId);
+    if (!skate) return;
+    linkRosterContact(db, roster, skate.captainId);
+    const decision = chargeDecision({
+      rosterStatus: roster.status,
+      paymentStatus: roster.paymentStatus,
+      paymentMethod: roster.paymentMethod,
+      priceCents: priceForRole(skate, roster.role),
+      skateStartsAt: skate.startsAt,
+    });
+    const existing = db.charges.find((charge) => charge.rosterId === roster.id);
+    const stamp = nowIso();
+    if (decision.action === "leave") return;
+    if (decision.action === "void") {
+      if (existing && existing.status !== "paid") {
+        existing.status = "void";
+        existing.updatedAt = stamp;
+      }
+      return;
+    }
+    if (existing?.status === "paid" && decision.status === "paid") {
+      existing.paymentMethod = decision.method ?? existing.paymentMethod;
+      existing.contactId = roster.contactId;
+      existing.updatedAt = stamp;
+      return;
+    }
+    if (existing) {
+      existing.captainId = skate.captainId;
+      existing.contactId = roster.contactId;
+      existing.amountCents = decision.amountCents;
+      existing.status = decision.status;
+      existing.paymentMethod = decision.method;
+      existing.paidAt = decision.status === "paid" ? existing.paidAt ?? stamp : null;
+      existing.updatedAt = stamp;
+      return;
+    }
+    const created: Charge = {
+      id: newId(),
+      captainId: skate.captainId,
+      contactId: roster.contactId,
+      rosterId: roster.id,
+      skateId: skate.id,
+      amountCents: decision.amountCents,
+      status: decision.status,
+      paymentMethod: decision.method,
+      paidAt: decision.status === "paid" ? stamp : null,
+      createdAt: stamp,
+      updatedAt: stamp,
+    };
+    db.charges.push(created);
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 function applyOpt(db: DemoDb, token: string, optedOut: boolean): { found: boolean; email: string | null } {
@@ -614,6 +704,7 @@ export const demoRepo: Repo = {
       }
       const row = rosterFromContact(skateId, contact);
       db.roster.push(row);
+      syncRosterCharge(db, row);
       return row;
     });
   },
@@ -650,6 +741,7 @@ export const demoRepo: Repo = {
         updatedAt: stamp,
       };
       db.roster.push(row);
+      syncRosterCharge(db, row);
       return row;
     });
   },
@@ -661,6 +753,7 @@ export const demoRepo: Repo = {
       requireOwnSkate(db, row.skateId, captainId);
       row.status = status;
       row.updatedAt = nowIso();
+      syncRosterCharge(db, row);
       return row;
     });
   },
@@ -676,6 +769,7 @@ export const demoRepo: Repo = {
         row.paymentMethod = null;
       }
       row.updatedAt = nowIso();
+      syncRosterCharge(db, row);
       return row;
     });
   },
@@ -699,6 +793,7 @@ export const demoRepo: Repo = {
         if (row.paymentStatus === "waived") row.paymentStatus = "unpaid";
       }
       row.updatedAt = nowIso();
+      syncRosterCharge(db, row);
       return row;
     });
   },
@@ -710,6 +805,7 @@ export const demoRepo: Repo = {
       requireOwnSkate(db, row.skateId, captainId);
       row.paymentStatus = status;
       row.updatedAt = nowIso();
+      syncRosterCharge(db, row);
       return row;
     });
   },
@@ -941,6 +1037,7 @@ export const demoRepo: Repo = {
         }
         if (team) applyTeam(existing, team, existing.isTeamCaptain && existing.teamId === team.id);
         existing.updatedAt = nowIso();
+        syncRosterCharge(db, existing);
         return { request, roster: existing };
       }
       const taken = db.roster.filter((row) => row.skateId === skate.id);
@@ -979,6 +1076,7 @@ export const demoRepo: Repo = {
       db.roster.push(roster);
       request.status = "approved";
       request.teamId = team?.id ?? null;
+      syncRosterCharge(db, roster);
       return { request, roster };
     });
   },
@@ -1057,7 +1155,10 @@ export const demoRepo: Repo = {
       payment.status = "paid";
       if (stripe?.paymentIntentId) payment.stripePaymentIntentId = stripe.paymentIntentId;
       const roster = db.roster.find((row) => row.id === payment.rosterId);
-      if (roster) Object.assign(roster, applyPaymentPaid(roster), { updatedAt: nowIso() });
+      if (roster) {
+        Object.assign(roster, applyPaymentPaid(roster), { updatedAt: nowIso() });
+        syncRosterCharge(db, roster);
+      }
       return payment;
     });
   },
@@ -1232,7 +1333,161 @@ export const demoRepo: Repo = {
       row.paymentStatus = patch.paymentStatus;
       row.paymentMethod = patch.paymentMethod;
       row.updatedAt = nowIso();
+      syncRosterCharge(db, row);
       return row;
     });
   },
+
+  async listPlayerBalances(captainId) {
+    const db = loadDb();
+    db.charges ??= [];
+    db.paymentReminders ??= [];
+    const unpaid = db.charges.filter((charge) => charge.captainId === captainId && charge.status === "unpaid" && charge.amountCents > 0);
+    const ids = [...new Set(unpaid.map((charge) => charge.contactId).filter((id): id is string => Boolean(id)))];
+    return ids
+      .map((contactId) => {
+        const contact = db.contacts.find((item) => item.id === contactId);
+        const rows = unpaid.filter((charge) => charge.contactId === contactId);
+        const skates = rows
+          .map((charge) => db.skates.find((skate) => skate.id === charge.skateId))
+          .filter((skate): skate is NonNullable<typeof skate> => Boolean(skate));
+        const oldest = skates.map((skate) => skate.startsAt).sort()[0] ?? null;
+        const reminders = db.paymentReminders.filter((item) => item.contactId === contactId).sort((a, b) => b.sentAt.localeCompare(a.sentAt));
+        return {
+          contactId,
+          fullName: contact?.fullName ?? "Player",
+          phone: contact?.phone ?? null,
+          email: contact?.email ?? null,
+          owedCents: rows.reduce((sum, charge) => sum + charge.amountCents, 0),
+          unpaidCount: rows.length,
+          oldestUnpaidAt: oldest,
+          lastRemindedAt: reminders[0]?.sentAt ?? null,
+          reminderCount: reminders.length,
+        };
+      })
+      .sort((a, b) => b.owedCents - a.owedCents || a.fullName.localeCompare(b.fullName));
+  },
+
+  async outstandingCents(captainId) {
+    const rows = await this.listPlayerBalances(captainId);
+    return rows.reduce((sum, row) => sum + row.owedCents, 0);
+  },
+
+  async listContactCharges(captainId, contactId) {
+    const db = loadDb();
+    return db.charges
+      .filter((charge) => charge.captainId === captainId && charge.contactId === contactId && charge.status !== "void")
+      .map((charge) => {
+        const skate = db.skates.find((item) => item.id === charge.skateId);
+        const rink = skate ? db.rinks.find((item) => item.id === skate.rinkId) : undefined;
+        return {
+          ...charge,
+          skateTitle: skate?.title ?? "Skate",
+          startsAt: skate?.startsAt ?? charge.createdAt,
+          rinkName: rink?.name ?? "",
+        };
+      })
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  },
+
+  async setChargeStatus(captainId, chargeId, status) {
+    updateDb((db) => {
+      const charge = db.charges.find((item) => item.id === chargeId && item.captainId === captainId);
+      if (!charge) throw new RepoError("That charge is gone.");
+      applyChargeStatus(db, charge, status);
+    });
+  },
+
+  async settleContactBalance(captainId, contactId, status) {
+    updateDb((db) => {
+      for (const charge of db.charges) {
+        if (charge.captainId !== captainId || charge.contactId !== contactId || charge.status !== "unpaid") continue;
+        applyChargeStatus(db, charge, status);
+      }
+    });
+  },
+
+  async dueForRoster(rosterId) {
+    const db = loadDb();
+    const roster = db.roster.find((row) => row.id === rosterId);
+    const empty = { priorCents: 0, thisCents: 0, totalCents: 0, instructions: null, skates: [] };
+    if (!roster) return empty;
+    const skate = db.skates.find((row) => row.id === roster.skateId);
+    if (!skate) return empty;
+    const captain = db.profiles.find((row) => row.id === skate.captainId);
+    const instructions = resolvePaymentInstructions(skate.paymentInstructions, captain?.paymentInstructions);
+    const price = priceForRole(skate, roster.role);
+    const settled = roster.paymentStatus === "paid" || roster.paymentStatus === "waived" || roster.paymentStatus === "refunded" || price <= 0;
+    const mine = db.charges.filter(
+      (charge) => charge.captainId === skate.captainId && charge.contactId && charge.contactId === roster.contactId && charge.status === "unpaid" && charge.amountCents > 0,
+    );
+    const prior = mine.filter((charge) => charge.skateId !== skate.id);
+    const priorCents = prior.reduce((sum, charge) => sum + charge.amountCents, 0);
+    const thisCents = settled || roster.status === "out" ? 0 : price;
+    const skates = [
+      ...prior.map((charge) => chargeLabel(db, charge.skateId, charge.amountCents)),
+      ...(thisCents > 0 ? [chargeLabel(db, skate.id, thisCents)] : []),
+    ];
+    return { priorCents, thisCents, totalCents: priorCents + thisCents, instructions, skates };
+  },
+
+  async recordPaymentReminder(captainId, contactId, channel) {
+    updateDb((db) => {
+      db.paymentReminders ??= [];
+      db.paymentReminders.unshift({
+        id: newId(),
+        captainId,
+        contactId,
+        channel,
+        sentAt: nowIso(),
+      });
+    });
+  },
+
+  async paidClaimByPhone(phone) {
+    const normalized = toE164(phone);
+    if (!normalized) return null;
+    const db = loadDb();
+    const contactIds = new Set(db.contacts.filter((contact) => contact.phone === normalized).map((contact) => contact.id));
+    const charges = db.charges.filter(
+      (charge) => charge.status === "unpaid" && charge.amountCents > 0 && charge.contactId && contactIds.has(charge.contactId),
+    );
+    if (!charges.length) return null;
+    const captainId = charges[0]!.captainId;
+    const captain = db.profiles.find((row) => row.id === captainId);
+    const contact = db.contacts.find((row) => row.id === charges[0]!.contactId);
+    if (!captain || !contact) return null;
+    const owedCents = charges.filter((charge) => charge.captainId === captainId && charge.contactId === contact.id).reduce((sum, charge) => sum + charge.amountCents, 0);
+    return {
+      captainId,
+      captainName: captain.fullName,
+      captainPhone: captain.phone,
+      captainEmail: captain.email,
+      captainEmailOptOut: captain.emailOptOut,
+      contactName: contact.fullName,
+      owedCents,
+    };
+  },
 };
+
+function applyChargeStatus(db: DemoDb, charge: Charge, status: "paid" | "waived" | "unpaid") {
+  const stamp = nowIso();
+  charge.status = status;
+  charge.paidAt = status === "paid" ? stamp : null;
+  charge.updatedAt = stamp;
+  const roster = charge.rosterId ? db.roster.find((row) => row.id === charge.rosterId) : undefined;
+  if (!roster) return;
+  if (status === "paid") roster.paymentStatus = "paid";
+  else if (status === "waived") {
+    roster.paymentStatus = "waived";
+    roster.paymentMethod = null;
+  } else roster.paymentStatus = "unpaid";
+  roster.updatedAt = stamp;
+}
+
+function chargeLabel(db: DemoDb, skateId: string, amountCents: number) {
+  const skate = db.skates.find((item) => item.id === skateId);
+  const rink = skate ? db.rinks.find((item) => item.id === skate.rinkId) : undefined;
+  const when = skate ? formatWhenShort(skate.startsAt) : "Skate";
+  return { skateId, label: `${when} ${rink?.name ?? skate?.title ?? "Skate"}`, amountCents };
+}

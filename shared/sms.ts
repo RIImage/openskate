@@ -70,6 +70,7 @@ export type InboundIntent =
   | { kind: "opt_in" }
   | { kind: "help" }
   | { kind: "reply"; status: "in" | "out" }
+  | { kind: "paid" }
   | { kind: "unknown" };
 
 const OPT_OUT = new Set(["stop", "stopall", "unsubscribe", "cancel", "end", "quit"]);
@@ -77,6 +78,7 @@ const OPT_IN = new Set(["start", "unstop"]);
 const HELP = new Set(["help", "info"]);
 const IN_WORDS = new Set(["in", "yes", "1"]);
 const OUT_WORDS = new Set(["out", "no", "2"]);
+const PAID_WORDS = new Set(["paid"]);
 
 /** First word of a text, case-insensitive. YES/NO and 1/2 count as in/out. START is opt-in, not yes. */
 export function parseInboundBody(body: string): InboundIntent {
@@ -87,34 +89,45 @@ export function parseInboundBody(body: string): InboundIntent {
   if (HELP.has(token)) return { kind: "help" };
   if (IN_WORDS.has(token)) return { kind: "reply", status: "in" };
   if (OUT_WORDS.has(token)) return { kind: "reply", status: "out" };
+  if (PAID_WORDS.has(token)) return { kind: "paid" };
   return { kind: "unknown" };
 }
 
 export const SMS_HELP =
-  "Open Skate: reply IN, YES, or 1 to accept your latest invite. OUT, NO, or 2 declines. STOP opts out. START opts back in.";
+  "Open Skate: reply IN, YES, or 1 to accept your latest invite. OUT, NO, or 2 declines. PAID tells your captain you sent the money. STOP opts out. START opts back in.";
 
 export function planInbound(
   intent: InboundIntent,
   invite: { whenShort: string; rinkName: string; confirmUrl: string; owesPaymentChoice: boolean } | null,
-): { setOptOut: boolean | null; rosterStatus: "in" | "out" | null; reply: string } {
+): { setOptOut: boolean | null; rosterStatus: "in" | "out" | null; claimPaid: boolean; reply: string } {
   if (intent.kind === "opt_out") {
     return {
       setOptOut: true,
       rosterStatus: null,
+      claimPaid: false,
       reply: "You're opted out of Open Skate texts. Reply START to opt back in.",
     };
   }
   if (intent.kind === "opt_in") {
-    return { setOptOut: false, rosterStatus: null, reply: "You're opted back in to Open Skate texts." };
+    return { setOptOut: false, rosterStatus: null, claimPaid: false, reply: "You're opted back in to Open Skate texts." };
   }
   if (intent.kind === "help") {
-    return { setOptOut: null, rosterStatus: null, reply: SMS_HELP };
+    return { setOptOut: null, rosterStatus: null, claimPaid: false, reply: SMS_HELP };
+  }
+  if (intent.kind === "paid") {
+    return {
+      setOptOut: null,
+      rosterStatus: null,
+      claimPaid: true,
+      reply: "Got it. Your captain still confirms when the payment shows up.",
+    };
   }
   if (intent.kind === "reply") {
     if (!invite) {
       return {
         setOptOut: null,
         rosterStatus: null,
+        claimPaid: false,
         reply: "Open Skate couldn't find an open invite for this number. Use the link in your last text. Reply HELP for options.",
       };
     }
@@ -122,6 +135,7 @@ export function planInbound(
       return {
         setOptOut: null,
         rosterStatus: "out",
+        claimPaid: false,
         reply: fitSms(`You're out for ${invite.whenShort} at ${invite.rinkName}. ${invite.confirmUrl}`),
       };
     }
@@ -129,6 +143,7 @@ export function planInbound(
     return {
       setOptOut: null,
       rosterStatus: "in",
+      claimPaid: false,
       reply: fitSms(`You're in for ${invite.whenShort} at ${invite.rinkName}.${pay} ${invite.confirmUrl}`),
     };
   }
@@ -136,6 +151,7 @@ export function planInbound(
   return {
     setOptOut: null,
     rosterStatus: null,
+    claimPaid: false,
     reply: fitSms(`Open Skate couldn't match that. Reply IN or OUT, or use your link.${link} Reply HELP for options.`),
   };
 }

@@ -3,6 +3,8 @@ import "server-only";
 import fs from "fs";
 import path from "path";
 import { hashPassword } from "@/lib/password";
+import { chargeDecision } from "@/shared/charges";
+import { priceForRole } from "@/shared/roster";
 import {
   DEMO_ADMIN,
   DEMO_CAPTAIN,
@@ -18,6 +20,7 @@ import {
   sampleTeams,
 } from "@/shared/sample";
 import type {
+  Charge,
   ConnectAccount,
   Contact,
   Group,
@@ -25,6 +28,7 @@ import type {
   JoinRequest,
   NotificationLog,
   Payment,
+  PaymentReminder,
   Profile,
   SmsMessage,
   Rink,
@@ -33,7 +37,7 @@ import type {
   SkateTeam,
 } from "@/shared/types";
 
-export const SEED_VERSION = 6;
+export const SEED_VERSION = 8;
 
 export type SmsOptOutRow = {
   phone: string;
@@ -61,13 +65,48 @@ export type DemoDb = {
   notifications: NotificationLog[];
   smsOptOuts: SmsOptOutRow[];
   smsMessages: SmsMessage[];
+  charges: Charge[];
+  paymentReminders: PaymentReminder[];
 };
 
 function filePath(): string {
   return path.join(process.cwd(), "data", "demo-db.json");
 }
 
+function seedCharges(roster: DemoDb["roster"], skates: DemoDb["skates"], now: Date): Charge[] {
+  const charges: Charge[] = [];
+  for (const row of roster) {
+    const skate = skates.find((item) => item.id === row.skateId);
+    if (!skate || row.status !== "in") continue;
+    const decision = chargeDecision({
+      rosterStatus: row.status,
+      paymentStatus: row.paymentStatus,
+      paymentMethod: row.paymentMethod,
+      priceCents: priceForRole(skate, row.role),
+      skateStartsAt: skate.startsAt,
+      now,
+    });
+    if (decision.action !== "upsert" || decision.status !== "unpaid" || decision.amountCents <= 0) continue;
+    charges.push({
+      id: `chg_${row.id}`,
+      captainId: skate.captainId,
+      contactId: row.contactId,
+      rosterId: row.id,
+      skateId: skate.id,
+      amountCents: decision.amountCents,
+      status: "unpaid",
+      paymentMethod: decision.method,
+      paidAt: null,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    });
+  }
+  return charges;
+}
+
 export function createSeed(now = new Date()): DemoDb {
+  const skates = sampleSkates(now);
+  const roster = sampleRoster(now);
   return {
     seedVersion: SEED_VERSION,
     credentials: [
@@ -78,9 +117,9 @@ export function createSeed(now = new Date()): DemoDb {
     rinks: sampleRinks(),
     groups: sampleGroups(),
     contacts: sampleContacts(),
-    skates: sampleSkates(now),
+    skates,
     teams: sampleTeams(),
-    roster: sampleRoster(now),
+    roster,
     guests: sampleGuests(),
     joinRequests: sampleJoins(),
     payments: [],
@@ -88,6 +127,8 @@ export function createSeed(now = new Date()): DemoDb {
     notifications: [],
     smsOptOuts: [],
     smsMessages: [],
+    charges: seedCharges(roster, skates, now),
+    paymentReminders: [],
   };
 }
 
@@ -103,7 +144,7 @@ export function loadDb(): DemoDb {
   if (memory) return memory;
   try {
     const parsed = JSON.parse(fs.readFileSync(filePath(), "utf8")) as DemoDb;
-    if (parsed.seedVersion !== SEED_VERSION) throw new Error("reseed");
+    if (parsed.seedVersion !== SEED_VERSION || !Array.isArray(parsed.charges)) throw new Error("reseed");
     memory = parsed;
     return memory;
   } catch {

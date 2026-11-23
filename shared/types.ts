@@ -14,6 +14,8 @@ export type TeamSide = "light" | "dark";
 
 export type PaymentStatus = "unpaid" | "pending" | "paid" | "refunded" | "waived";
 
+export type ChargeStatus = "unpaid" | "paid" | "waived" | "void";
+
 /** Cash is collected at the rink. App is Venmo, PayPal, Apple Cash, or later Stripe. */
 export type PaymentMethod = "cash" | "app";
 
@@ -208,6 +210,28 @@ export type SmsRosterStatus = {
   rosterId: string;
   status: string;
   error: string | null;
+};
+
+export type Charge = {
+  id: string;
+  captainId: string;
+  contactId: string | null;
+  rosterId: string | null;
+  skateId: string;
+  amountCents: number;
+  status: ChargeStatus;
+  paymentMethod: PaymentMethod | null;
+  paidAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type PaymentReminder = {
+  id: string;
+  captainId: string;
+  contactId: string;
+  channel: string;
+  sentAt: string;
 };
 
 export type NotificationLog = {

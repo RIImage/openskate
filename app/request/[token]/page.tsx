@@ -29,6 +29,7 @@ export default async function RequestPage({
   const role = bundle.roster?.role ?? bundle.request.role;
   const price = priceForRole(bundle.skate, role);
   const checkoutOn = stripeEnabled() && method === "app" && price > 0;
+  const due = bundle.roster ? await repo.dueForRoster(bundle.roster.id) : null;
 
   return (
     <main className="mx-auto grid min-h-screen max-w-lg gap-4 px-4 py-6">
@@ -63,6 +64,13 @@ export default async function RequestPage({
                     ? `Approved. Bring ${formatUsd(price)} cash to the rink.`
                     : `Approved. Pay ${formatUsd(price)} with the captain's app.`}
         </p>
+        {due && due.totalCents > 0 ? (
+          <p className="mt-3 rounded-2xl bg-amber-50 px-3 py-3 text-sm text-amber-950">
+            You owe {formatUsd(due.totalCents)}
+            {due.priorCents > 0 ? `, including ${formatUsd(due.priorCents)} from earlier skates` : ""}. Pay cash at the rink
+            {due.instructions ? `, or ${due.instructions}` : ""}.
+          </p>
+        ) : null}
         {method === "app" && bundle.paymentInstructions ? (
           <p className="mt-3 rounded-2xl bg-ice px-3 py-3 text-sm">{bundle.paymentInstructions}</p>
         ) : null}

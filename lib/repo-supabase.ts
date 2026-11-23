@@ -4,11 +4,12 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { newToken } from "@/lib/ids";
 import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase";
 import { matchesSkill } from "@/shared/geo";
+import { chargeDecision } from "@/shared/charges";
 import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone";
 import { inviteReplyPatch } from "@/shared/sms";
 import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
 import { assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, parseGoaliePriceMode, parsePlayerRole, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
-import { isWithinNextDays } from "@/shared/time";
+import { formatWhenShort, isWithinNextDays } from "@/shared/time";
 import type {
   ConnectAccount,
   Contact,
@@ -33,6 +34,8 @@ import {
   RepoError,
   type ConfirmBundle,
   type PendingInvite,
+  type PlayerBalance,
+  type PlayerDue,
   type JoinBundle,
   type Repo,
   type SkateWithRink,
@@ -866,7 +869,9 @@ export async function createSupabaseRepo(): Promise<Repo> {
         .eq("id", id)
         .select("*")
         .single();
-      return rosterFrom(must(data, updateError) as Row);
+      const saved = rosterFrom(must(data, updateError) as Row);
+      await syncRosterCharge(supabase, saved.id);
+      return saved;
     },
 
     async setRosterRole(id, captainId, role) {
@@ -878,7 +883,9 @@ export async function createSupabaseRepo(): Promise<Repo> {
         patch.payment_method = null;
       }
       const { data, error } = await supabase.from("skate_roster").update(patch).eq("id", id).select("*").single();
-      return rosterFrom(must(data, error) as Row);
+      const saved = rosterFrom(must(data, error) as Row);
+      await syncRosterCharge(supabase, saved.id);
+      return saved;
     },
 
     async setRosterStatusByToken(token, status, paymentMethod) {
@@ -907,7 +914,9 @@ export async function createSupabaseRepo(): Promise<Repo> {
         .eq("id", entry.id)
         .select("*")
         .single();
-      return rosterFrom(must(data, updateError) as Row);
+      const saved = rosterFrom(must(data, updateError) as Row);
+      await syncRosterCharge(service, saved.id);
+      return saved;
     },
 
     async setRosterPayment(id, captainId, status) {
@@ -919,7 +928,9 @@ export async function createSupabaseRepo(): Promise<Repo> {
         .eq("id", id)
         .select("*")
         .single();
-      return rosterFrom(must(data, error) as Row);
+      const saved = rosterFrom(must(data, error) as Row);
+      await syncRosterCharge(supabase, saved.id);
+      return saved;
     },
 
     async setPaymentInstructions(captainId, text) {
@@ -1254,6 +1265,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
           const updated = await supabase.from("skate_roster").update(patch).eq("id", roster.id).select("*").single();
           roster = rosterFrom(must(updated.data, updated.error) as Row);
         }
+        await syncRosterCharge(supabase, roster.id);
         return { request: { ...request, status: "approved" as const, teamId: team?.id ?? null }, roster };
       }
       const { data: rosterRows } = await supabase.from("skate_roster").select("status, player_role").eq("skate_id", skate.id);
@@ -1290,6 +1302,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
         .single();
       const roster = rosterFrom(must(data, error) as Row);
       await supabase.from("join_requests").update({ status: "approved", team_id: team?.id ?? null }).eq("id", id);
+      await syncRosterCharge(supabase, roster.id);
       return { request: { ...request, status: "approved" as const, teamId: team?.id ?? null }, roster };
     },
 
@@ -1390,6 +1403,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
           .from("skate_roster")
           .update({ status: "in", payment_status: "paid", updated_at: new Date().toISOString() })
           .eq("id", payment.rosterId);
+        await syncRosterCharge(service, payment.rosterId);
       }
       return paymentFrom(must(updated, updateError) as Row);
     },
@@ -1416,6 +1430,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
           .from("skate_roster")
           .update({ status: "in", payment_status: "paid", updated_at: new Date().toISOString() })
           .eq("id", payment.rosterId);
+        await syncRosterCharge(service, payment.rosterId);
       }
       return paymentFrom(must(updated.data, updated.error) as Row);
     },
@@ -1688,7 +1703,178 @@ export async function createSupabaseRepo(): Promise<Repo> {
         .eq("id", entry.id)
         .select("*")
         .single();
-      return rosterFrom(must(updated, updateError) as Row);
+      const saved = rosterFrom(must(updated, updateError) as Row);
+      await syncRosterCharge(service, saved.id);
+      return saved;
+    },
+
+    async listPlayerBalances(captainId) {
+      const { data, error } = await supabase
+        .from("charges")
+        .select("*, contacts(full_name, phone, email), skates(starts_at)")
+        .eq("captain_id", captainId)
+        .eq("status", "unpaid")
+        .gt("amount_cents", 0);
+      if (error) return [];
+      const reminders = await supabase.from("payment_reminders").select("contact_id, sent_at").eq("captain_id", captainId);
+      const reminderRows = (reminders.data ?? []) as Row[];
+      const grouped = new Map<string, PlayerBalance>();
+      for (const row of (data ?? []) as Row[]) {
+        const contactId = row.contact_id ? String(row.contact_id) : "";
+        if (!contactId) continue;
+        const contact = (row.contacts ?? {}) as Row;
+        const skate = (row.skates ?? {}) as Row;
+        const current = grouped.get(contactId) ?? {
+          contactId,
+          fullName: String(contact.full_name ?? "Player"),
+          phone: (contact.phone as string | null) ?? null,
+          email: (contact.email as string | null) ?? null,
+          owedCents: 0,
+          unpaidCount: 0,
+          oldestUnpaidAt: null,
+          lastRemindedAt: null,
+          reminderCount: 0,
+        };
+        current.owedCents += Number(row.amount_cents ?? 0);
+        current.unpaidCount += 1;
+        const starts = skate.starts_at ? String(skate.starts_at) : null;
+        if (starts && (!current.oldestUnpaidAt || starts < current.oldestUnpaidAt)) current.oldestUnpaidAt = starts;
+        grouped.set(contactId, current);
+      }
+      for (const balance of grouped.values()) {
+        const mine = reminderRows.filter((item) => String(item.contact_id) === balance.contactId);
+        balance.reminderCount = mine.length;
+        balance.lastRemindedAt = mine.map((item) => String(item.sent_at)).sort().at(-1) ?? null;
+      }
+      return [...grouped.values()].sort((a, b) => b.owedCents - a.owedCents || a.fullName.localeCompare(b.fullName));
+    },
+
+    async outstandingCents(captainId) {
+      const { data, error } = await supabase
+        .from("charges")
+        .select("amount_cents")
+        .eq("captain_id", captainId)
+        .eq("status", "unpaid");
+      if (error || !data) return 0;
+      return (data as Row[]).reduce((sum, row) => sum + Number(row.amount_cents ?? 0), 0);
+    },
+
+    async listContactCharges(captainId, contactId) {
+      const { data, error } = await supabase
+        .from("charges")
+        .select("*, skates(title, starts_at, rink_id, rinks(name))")
+        .eq("captain_id", captainId)
+        .eq("contact_id", contactId)
+        .neq("status", "void")
+        .order("created_at");
+      if (error) return [];
+      return ((data ?? []) as Row[]).map((row) => {
+        const skate = (row.skates ?? {}) as Row;
+        const rink = (skate.rinks ?? {}) as Row;
+        return {
+          ...chargeFrom(row),
+          skateTitle: String(skate.title ?? "Skate"),
+          startsAt: String(skate.starts_at ?? row.created_at),
+          rinkName: String(rink.name ?? ""),
+        };
+      });
+    },
+
+    async setChargeStatus(captainId, chargeId, status) {
+      await applyChargeStatus(supabase, captainId, chargeId, status);
+    },
+
+    async settleContactBalance(captainId, contactId, status) {
+      const { data, error } = await supabase
+        .from("charges")
+        .select("id")
+        .eq("captain_id", captainId)
+        .eq("contact_id", contactId)
+        .eq("status", "unpaid");
+      if (error) throw new RepoError(error.message);
+      for (const row of (data ?? []) as Row[]) {
+        await applyChargeStatus(supabase, captainId, String(row.id), status);
+      }
+    },
+
+    async dueForRoster(rosterId) {
+      const empty = { priorCents: 0, thisCents: 0, totalCents: 0, instructions: null, skates: [] as PlayerDue["skates"] };
+      const service = admin ?? supabase;
+      const { data, error } = await service.from("skate_roster").select("*").eq("id", rosterId).maybeSingle();
+      if (error || !data) return empty;
+      const roster = rosterFrom(data as Row);
+      const skate = await loadSkate(service, roster.skateId).catch(() => null);
+      if (!skate) return empty;
+      const captain = await loadProfile(service, skate.captainId).catch(() => null);
+      const instructions = resolvePaymentInstructions(skate.paymentInstructions, captain?.paymentInstructions);
+      const price = priceForRole(skate, roster.role);
+      const settled = roster.paymentStatus === "paid" || roster.paymentStatus === "waived" || roster.paymentStatus === "refunded" || price <= 0 || roster.status === "out";
+      if (!roster.contactId) {
+        const thisCents = settled ? 0 : price;
+        return {
+          priorCents: 0,
+          thisCents,
+          totalCents: thisCents,
+          instructions,
+          skates: thisCents > 0 ? [{ skateId: skate.id, label: `${formatWhenShort(skate.startsAt)}`, amountCents: thisCents }] : [],
+        };
+      }
+      const { data: charges } = await service
+        .from("charges")
+        .select("*, skates(title, starts_at, rink_id, rinks(name))")
+        .eq("captain_id", skate.captainId)
+        .eq("contact_id", roster.contactId)
+        .eq("status", "unpaid")
+        .gt("amount_cents", 0);
+      const rows = (charges ?? []) as Row[];
+      const prior = rows.filter((row) => String(row.skate_id) !== skate.id);
+      const priorCents = prior.reduce((sum, row) => sum + Number(row.amount_cents ?? 0), 0);
+      const thisCents = settled ? 0 : price;
+      const skates = [
+        ...prior.map((row) => chargeSkateLabel(row)),
+        ...(thisCents > 0 ? [{ skateId: skate.id, label: formatWhenShort(skate.startsAt), amountCents: thisCents }] : []),
+      ];
+      return { priorCents, thisCents, totalCents: priorCents + thisCents, instructions, skates };
+    },
+
+    async recordPaymentReminder(captainId, contactId, channel) {
+      const service = admin ?? supabase;
+      const { error } = await service.from("payment_reminders").insert({ captain_id: captainId, contact_id: contactId, channel });
+      if (error) console.error(error);
+    },
+
+    async paidClaimByPhone(phone) {
+      const service = adminOrThrow(admin);
+      const normalized = toE164(phone);
+      if (!normalized) return null;
+      const { data: contacts } = await service.from("contacts").select("id, full_name, captain_id").eq("phone", normalized);
+      const ids = ((contacts ?? []) as Row[]).map((row) => String(row.id));
+      if (!ids.length) return null;
+      const { data: charges } = await service
+        .from("charges")
+        .select("*")
+        .in("contact_id", ids)
+        .eq("status", "unpaid")
+        .gt("amount_cents", 0);
+      const rows = (charges ?? []) as Row[];
+      if (!rows.length) return null;
+      const captainId = String(rows[0]!.captain_id);
+      const contactId = String(rows[0]!.contact_id);
+      const captain = await loadProfile(service, captainId).catch(() => null);
+      const contact = ((contacts ?? []) as Row[]).find((row) => String(row.id) === contactId);
+      if (!captain || !contact) return null;
+      const owedCents = rows
+        .filter((row) => String(row.captain_id) === captainId && String(row.contact_id) === contactId)
+        .reduce((sum, row) => sum + Number(row.amount_cents ?? 0), 0);
+      return {
+        captainId,
+        captainName: captain.fullName,
+        captainPhone: captain.phone,
+        captainEmail: captain.email,
+        captainEmailOptOut: captain.emailOptOut,
+        contactName: String(contact.full_name),
+        owedCents,
+      };
     },
   };
 
@@ -1716,4 +1902,137 @@ async function loadProfile(client: SupabaseClient, id: string): Promise<Profile>
   const { data, error } = await client.from("profiles").select("*").eq("id", id).maybeSingle();
   if (error || !data) throw new RepoError(error?.message ?? "That account is missing.");
   return profileFrom(data as Row);
+}
+
+function chargeFrom(row: Row) {
+  return {
+    id: String(row.id),
+    captainId: String(row.captain_id),
+    contactId: (row.contact_id as string | null) ?? null,
+    rosterId: (row.roster_id as string | null) ?? null,
+    skateId: String(row.skate_id),
+    amountCents: Number(row.amount_cents ?? 0),
+    status: row.status as "unpaid" | "paid" | "waived" | "void",
+    paymentMethod: parsePaymentMethod(row.payment_method),
+    paidAt: (row.paid_at as string | null) ?? null,
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+  };
+}
+
+function chargeSkateLabel(row: Row): PlayerDue["skates"][number] {
+  const skate = (row.skates ?? {}) as Row;
+  const rink = (skate.rinks ?? {}) as Row;
+  const when = skate.starts_at ? formatWhenShort(String(skate.starts_at)) : "Skate";
+  return {
+    skateId: String(row.skate_id),
+    label: `${when} ${String(rink.name ?? skate.title ?? "")}`.trim(),
+    amountCents: Number(row.amount_cents ?? 0),
+  };
+}
+
+async function ensureRosterContact(client: SupabaseClient, roster: RosterEntry, captainId: string): Promise<string | null> {
+  if (roster.contactId) return roster.contactId;
+  const phone = roster.phone;
+  const email = roster.email?.toLowerCase() ?? null;
+  let contactId: string | null = null;
+  if (phone) {
+    const { data } = await client.from("contacts").select("id").eq("captain_id", captainId).eq("phone", phone).limit(1).maybeSingle();
+    if (data) contactId = String((data as Row).id);
+  }
+  if (!contactId && email) {
+    const { data } = await client.from("contacts").select("id").eq("captain_id", captainId).ilike("email", email).limit(1).maybeSingle();
+    if (data) contactId = String((data as Row).id);
+  }
+  if (!contactId) {
+    const inserted = await client
+      .from("contacts")
+      .insert({
+        captain_id: captainId,
+        full_name: roster.fullName,
+        email,
+        phone,
+        is_goalie: roster.role === "goalie",
+        unsubscribe_token: newToken(),
+      })
+      .select("id")
+      .single();
+    if (inserted.error || !inserted.data) return null;
+    contactId = String((inserted.data as Row).id);
+  }
+  await client.from("skate_roster").update({ contact_id: contactId }).eq("id", roster.id);
+  return contactId;
+}
+
+async function syncRosterCharge(client: SupabaseClient, rosterId: string) {
+  try {
+    const { data, error } = await client.from("skate_roster").select("*").eq("id", rosterId).maybeSingle();
+    if (error || !data) return;
+    const roster = rosterFrom(data as Row);
+    const skate = await loadSkate(client, roster.skateId);
+    const contactId = await ensureRosterContact(client, roster, skate.captainId);
+    const decision = chargeDecision({
+      rosterStatus: roster.status,
+      paymentStatus: roster.paymentStatus,
+      paymentMethod: roster.paymentMethod,
+      priceCents: priceForRole(skate, roster.role),
+      skateStartsAt: skate.startsAt,
+    });
+    const { data: existingRow } = await client.from("charges").select("*").eq("roster_id", roster.id).maybeSingle();
+    const existing = existingRow ? chargeFrom(existingRow as Row) : null;
+    const stamp = new Date().toISOString();
+    if (decision.action === "leave") return;
+    if (decision.action === "void") {
+      if (existing && existing.status !== "paid") {
+        await client.from("charges").update({ status: "void", updated_at: stamp }).eq("id", existing.id);
+      }
+      return;
+    }
+    const patch = {
+      captain_id: skate.captainId,
+      contact_id: contactId,
+      roster_id: roster.id,
+      skate_id: skate.id,
+      amount_cents: decision.amountCents,
+      status: decision.status,
+      payment_method: decision.method,
+      paid_at: decision.status === "paid" ? existing?.paidAt ?? stamp : null,
+      updated_at: stamp,
+    };
+    if (existing?.status === "paid" && decision.status === "paid") {
+      await client.from("charges").update({ payment_method: decision.method ?? existing.paymentMethod, contact_id: contactId }).eq("id", existing.id);
+      return;
+    }
+    if (existing) {
+      await client.from("charges").update(patch).eq("id", existing.id);
+      return;
+    }
+    await client.from("charges").insert(patch);
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+async function applyChargeStatus(client: SupabaseClient, captainId: string, chargeId: string, status: "paid" | "waived" | "unpaid") {
+  const { data, error } = await client.from("charges").select("*").eq("id", chargeId).eq("captain_id", captainId).maybeSingle();
+  if (error || !data) throw new RepoError(error?.message ?? "That charge is gone.");
+  const charge = chargeFrom(data as Row);
+  const stamp = new Date().toISOString();
+  const updated = await client
+    .from("charges")
+    .update({
+      status,
+      paid_at: status === "paid" ? stamp : null,
+      updated_at: stamp,
+    })
+    .eq("id", charge.id);
+  if (updated.error) throw new RepoError(updated.error.message);
+  if (!charge.rosterId) return;
+  const rosterPatch =
+    status === "paid"
+      ? { payment_status: "paid", updated_at: stamp }
+      : status === "waived"
+        ? { payment_status: "waived", payment_method: null, updated_at: stamp }
+        : { payment_status: "unpaid", updated_at: stamp };
+  await client.from("skate_roster").update(rosterPatch).eq("id", charge.rosterId);
 }

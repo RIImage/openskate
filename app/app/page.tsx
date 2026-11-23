@@ -13,6 +13,7 @@ export default async function DashboardPage() {
   const profile = await repo.currentProfile();
   if (!profile || profile.role !== "captain") redirect("/captains");
   const skates = await repo.listCaptainSkates(profile.id);
+  const outstanding = await repo.outstandingCents(profile.id);
   const upcoming = skates.filter((skate) => skate.status === "scheduled");
   const origin = await appUrl();
 
@@ -22,6 +23,9 @@ export default async function DashboardPage() {
         <div>
           <h1 className="font-display text-4xl uppercase leading-none">Your ice</h1>
           <p className="mt-1 text-sm text-slate-600">{upcoming.length} scheduled</p>
+          <Link href="/app/balances" className="mt-2 inline-block text-sm font-semibold text-glacier">
+            {formatUsd(outstanding)} outstanding
+          </Link>
         </div>
         <Button asChild>
           <Link href="/app/skates/new">New skate</Link>
@@ -30,7 +34,7 @@ export default async function DashboardPage() {
       {upcoming.length === 0 ? (
         <div className="rounded-3xl bg-white p-5 ring-1 ring-line">
           <h2 className="text-lg font-semibold">No skates yet</h2>
-          <p className="mt-1 text-sm text-slate-600">Add a rink, a time, and your regulars. Then email confirm links.</p>
+          <p className="mt-1 text-sm text-slate-600">Add a rink, a time, and your regulars. Then text confirm links.</p>
         </div>
       ) : (
         <ul className="grid gap-3">

@@ -10,6 +10,7 @@ import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { paymentMethodLabel } from "@/shared/payments";
 import { assignmentLabel, priceForRole, roleLabel, rosterStatusLabel } from "@/shared/roster";
+import { formatUsd } from "@/shared/format";
 import { formatWhen } from "@/shared/time";
 
 export default async function ConfirmPage({
@@ -26,6 +27,7 @@ export default async function ConfirmPage({
   if (!bundle) notFound();
   const { entry, skate, rink, captainName, paymentInstructions, team, counts } = bundle;
   const price = priceForRole(skate, entry.role);
+  const due = await repo.dueForRoster(entry.id);
   const inNet = entry.role === "goalie";
 
   return (
@@ -49,6 +51,17 @@ export default async function ConfirmPage({
         Goalies {counts.goaliesIn}/{counts.goalieSpots} · Skaters {counts.skatersIn}/{counts.skaterSpots}
       </p>
       <Notice text={notice} />
+      {due.totalCents > 0 ? (
+        <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
+          <h2 className="font-semibold">What you owe</h2>
+          <p className="mt-1 text-sm">
+            {due.priorCents > 0 ? `Earlier skates ${formatUsd(due.priorCents)}. ` : ""}
+            {due.thisCents > 0 ? `This skate ${formatUsd(due.thisCents)}. ` : ""}
+            Total {formatUsd(due.totalCents)}.
+          </p>
+          <p className="mt-2 text-sm text-slate-600">Pay cash at the rink{due.instructions ? `, or ${due.instructions}` : ""}.</p>
+        </section>
+      ) : null}
       <p className="text-sm">
         {inNet ? (
           <>

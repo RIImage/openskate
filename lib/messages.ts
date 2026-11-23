@@ -1,6 +1,8 @@
 import "server-only";
 
+import { balanceInviteLine } from "@/shared/charges";
 import { appUrl } from "@/lib/env";
+import { getRepo } from "@/lib/repo";
 import type { Outbound } from "@/lib/notify";
 import type { Repo } from "@/lib/repo-types";
 import { invitePaymentLines, paymentMethodLabel, resolvePaymentInstructions } from "@/shared/payments";
@@ -56,6 +58,14 @@ export async function inviteMessage(input: {
     input.roster.role === "goalie" && priceForRole(input.skate, "goalie") === 0
       ? []
       : invitePaymentLines(input.roster.paymentMethod, instructions);
+  let balanceLine: string | null = null;
+  try {
+    const due = await (await getRepo()).dueForRoster(input.roster.id);
+    balanceLine = balanceInviteLine(due);
+  } catch (error) {
+    console.error(error);
+  }
+  if (balanceLine) paymentLines.push(balanceLine);
   const roleLine =
     input.roster.role === "goalie"
       ? priceForRole(input.skate, "goalie") <= 0
@@ -91,7 +101,7 @@ export async function inviteMessage(input: {
       rinkName: input.rink.name,
       teamLabel,
       roleLine,
-      paymentLine: paymentLines[0] ?? null,
+      paymentLine: [paymentLines[0], balanceLine].filter(Boolean).join(" ") || null,
       confirmUrl: confirmUrl ?? "",
     }),
     skateId: input.skate.id,

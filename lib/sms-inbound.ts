@@ -1,6 +1,8 @@
 import "server-only";
 
+import { paidClaimReply, paidClaimText } from "@/shared/charges";
 import { appUrl } from "@/lib/env";
+import { notify } from "@/lib/notify";
 import { getRepo, type Repo } from "@/lib/repo";
 import { publicTwilioUrl, readTwilioForm, sendTwilioSms, twiml, validateTwilioRequest } from "@/lib/sms";
 import { toE164 } from "@/shared/phone";
@@ -45,6 +47,25 @@ export async function handleInboundSms(request: Request): Promise<Response> {
     if (logged.duplicate) return twiml(null);
 
     const intent = parseInboundBody(body);
+    if (intent.kind === "paid") {
+      const claim = await repo.paidClaimByPhone(from);
+      const reply = claim ? paidClaimReply(claim.captainName, claim.owedCents) : "Got it. Your captain still confirms when the payment shows up.";
+      if (claim && claim.owedCents > 0) {
+        const reviewUrl = `${await appUrl()}/app/balances`;
+        await notify({
+          template: "payment_claim",
+          toEmail: claim.captainEmail,
+          toPhone: claim.captainPhone,
+          emailOptOut: claim.captainEmailOptOut,
+          subject: `${claim.contactName} says they paid`,
+          text: paidClaimText({ playerName: claim.contactName, owedCents: claim.owedCents, reviewUrl }),
+          html: `<p>${paidClaimText({ playerName: claim.contactName, owedCents: claim.owedCents, reviewUrl })}</p>`,
+          smsBody: paidClaimText({ playerName: claim.contactName, owedCents: claim.owedCents, reviewUrl }),
+        });
+      }
+      const delivered = await recordReply(repo, from, to, reply, null);
+      return delivered ? twiml(null) : twiml(reply);
+    }
     const pending = intent.kind === "reply" || intent.kind === "unknown" ? await repo.latestPendingInvite(from) : null;
     const origin = await appUrl();
     const price = pending ? priceForRole(pending.skate, pending.roster.role) : 0;

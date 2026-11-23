@@ -10,6 +10,7 @@ import { sendWeeklyReminders } from "@/lib/reminders";
 import { setFlash } from "@/lib/session";
 import { clearFlash } from "@/lib/session";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
+import { paymentReminderText, remindedWithin24h } from "@/shared/charges";
 import { summarizeDeliveries } from "@/shared/notify-rules";
 import { captainRequestSms } from "@/shared/sms";
 import { invitePaymentLines, parsePaymentMethod, paymentChoiceDetail, resolvePaymentInstructions } from "@/shared/payments";
@@ -622,6 +623,69 @@ export async function confirmChoice(formData: FormData) {
     redirect(`/confirm/${token}?notice=${encodeURIComponent(message(error))}`);
   }
   redirect(`/confirm/${token}?notice=${encodeURIComponent(status === "in" ? "You're in." : "You're out.")}`);
+}
+
+export async function remindUnpaid(formData: FormData) {
+  const { repo, profile } = await captain();
+  const contactId = String(formData.get("contactId") ?? "");
+  const force = formData.get("force") === "1";
+  const all = formData.get("all") === "1";
+  const balances = await repo.listPlayerBalances(profile.id);
+  const targets = all ? balances : balances.filter((row) => row.contactId === contactId);
+  let sent = 0;
+  let skipped = 0;
+  for (const player of targets) {
+    if (!force && remindedWithin24h(player.lastRemindedAt)) {
+      skipped += 1;
+      continue;
+    }
+    try {
+      const contact = await repo.getContact(player.contactId);
+      const charges = await repo.listContactCharges(profile.id, player.contactId);
+      const text = paymentReminderText({
+        owedCents: player.owedCents,
+        skates: charges
+          .filter((charge) => charge.status === "unpaid")
+          .map((charge) => ({ label: `${formatWhenShort(charge.startsAt)} ${charge.rinkName}`.trim(), amountCents: charge.amountCents })),
+        instructions: profile.paymentInstructions,
+      });
+      const log = await notify({
+        template: "payment_reminder",
+        toEmail: player.email,
+        toPhone: player.phone,
+        emailOptOut: contact?.emailOptOut ?? false,
+        subject: `You owe ${formatUsd(player.owedCents)}`,
+        text,
+        html: `<p>${text}</p>`,
+        smsBody: text,
+        contactId: player.contactId,
+      });
+      if (log.status === "sent" || log.status === "mock_sent") {
+        await repo.recordPaymentReminder(profile.id, player.contactId, log.channel);
+        sent += 1;
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  const note = skipped ? `Reminded ${sent}. ${skipped} already reminded in the last day.` : `Reminded ${sent}.`;
+  redirect(`/app/balances?notice=${encodeURIComponent(note)}`);
+}
+
+export async function setChargeStatusAction(formData: FormData) {
+  const { repo, profile } = await captain();
+  const status = String(formData.get("status") ?? "");
+  if (status !== "paid" && status !== "waived" && status !== "unpaid") return;
+  const chargeId = String(formData.get("chargeId") ?? "");
+  const contactId = String(formData.get("contactId") ?? "");
+  try {
+    if (formData.get("settle") === "1" && contactId) await repo.settleContactBalance(profile.id, contactId, status === "unpaid" ? "paid" : status);
+    else if (chargeId) await repo.setChargeStatus(profile.id, chargeId, status);
+  } catch (error) {
+    redirect(`/app/balances?notice=${encodeURIComponent(message(error))}`);
+  }
+  revalidatePath("/app/balances");
+  revalidatePath("/app");
 }
 
 export async function setRosterPayment(formData: FormData) {

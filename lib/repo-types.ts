@@ -1,5 +1,6 @@
 import type { LatLng } from "@/shared/geo";
 import type {
+  Charge,
   ConnectAccount,
   Contact,
   Group,
@@ -47,6 +48,42 @@ export type JoinBundle = {
   captainName: string;
   paymentInstructions: string | null;
   team: SkateTeam | null;
+};
+
+export type PlayerBalance = {
+  contactId: string;
+  fullName: string;
+  phone: string | null;
+  email: string | null;
+  owedCents: number;
+  unpaidCount: number;
+  oldestUnpaidAt: string | null;
+  lastRemindedAt: string | null;
+  reminderCount: number;
+};
+
+export type ChargeDetail = Charge & {
+  skateTitle: string;
+  startsAt: string;
+  rinkName: string;
+};
+
+export type PlayerDue = {
+  priorCents: number;
+  thisCents: number;
+  totalCents: number;
+  instructions: string | null;
+  skates: Array<{ skateId: string; label: string; amountCents: number }>;
+};
+
+export type PaidClaim = {
+  captainId: string;
+  captainName: string;
+  captainPhone: string | null;
+  captainEmail: string;
+  captainEmailOptOut: boolean;
+  contactName: string;
+  owedCents: number;
 };
 
 export type PendingInvite = {
@@ -241,4 +278,12 @@ export type Repo = {
   findRosterForContact(skateId: string, contactId: string): Promise<RosterEntry | null>;
   getContact(id: string): Promise<Contact | null>;
   getGuest(id: string): Promise<GuestSkater | null>;
+  listPlayerBalances(captainId: string): Promise<PlayerBalance[]>;
+  outstandingCents(captainId: string): Promise<number>;
+  listContactCharges(captainId: string, contactId: string): Promise<ChargeDetail[]>;
+  setChargeStatus(captainId: string, chargeId: string, status: "paid" | "waived" | "unpaid"): Promise<void>;
+  settleContactBalance(captainId: string, contactId: string, status: "paid" | "waived"): Promise<void>;
+  dueForRoster(rosterId: string): Promise<PlayerDue>;
+  recordPaymentReminder(captainId: string, contactId: string, channel: string): Promise<void>;
+  paidClaimByPhone(phone: string): Promise<PaidClaim | null>;
 };
