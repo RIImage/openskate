@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { smsChannelStatus, summarizeDeliveries, weeklyReminderRecipients, shouldSendEmail } from "./notify-rules";
+import { summarizeDeliveries, weeklyReminderRecipients, shouldSendEmail } from "./notify-rules";
 import { renderSkateInvite, renderWeeklyReminder } from "./templates";
 import type { Contact } from "./types";
 
@@ -29,10 +29,11 @@ describe("email rules", () => {
     const contacts = [
       contact({}),
       contact({ id: "c2", isRegular: false, email: "skip@example.com" }),
-      contact({ id: "c3", emailOptOut: true, email: "out@example.com" }),
-      contact({ id: "c4", email: null }),
+      contact({ id: "c3", emailOptOut: true, email: "out@example.com", phone: "+14015550103" }),
+      contact({ id: "c4", email: null, phone: null }),
+      contact({ id: "c5", email: null, phone: "+14015550105", isRegular: true }),
     ];
-    expect(weeklyReminderRecipients(contacts, true).map((row) => row.id)).toEqual(["c1"]);
+    expect(weeklyReminderRecipients(contacts, true).map((row) => row.id)).toEqual(["c1", "c3", "c5"]);
     expect(weeklyReminderRecipients(contacts, false)).toEqual([]);
   });
 
@@ -43,13 +44,7 @@ describe("email rules", () => {
         { status: "opted_out" },
         { status: "skipped" },
       ]),
-    ).toBe("Emailed 1 · 1 opted out · 1 skipped (no email)");
-  });
-
-  it("keeps SMS disabled unless the flag is exactly true", () => {
-    expect(smsChannelStatus(undefined)).toBe("disabled");
-    expect(smsChannelStatus("false")).toBe("disabled");
-    expect(smsChannelStatus("true")).toBe("unconfigured");
+    ).toBe("Sent 1 · 1 opted out · 1 skipped");
   });
 });
 

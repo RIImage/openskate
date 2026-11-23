@@ -31,9 +31,13 @@ export async function sendWeeklyReminders(options?: {
     if (!skates.length) continue;
     const contacts = weeklyReminderRecipients(await repo.listGroupRegulars(group.id), true);
     for (const contact of contacts) {
-      if (!options?.force && contact.email && (await repo.hasWeeklyReminder(group.id, contact.email, key))) {
-        skipped += 1;
-        continue;
+      const keys = [contact.phone, contact.email].filter((value): value is string => Boolean(value));
+      if (!options?.force && keys.length) {
+        const sent = await Promise.all(keys.map((recipient) => repo.hasWeeklyReminder(group.id, recipient, key)));
+        if (sent.some(Boolean)) {
+          skipped += 1;
+          continue;
+        }
       }
       const cards = [];
       for (const skate of skates) {

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { logout, savePaymentInstructions } from "@/app/actions";
+import { logout, saveCaptainPhone, savePaymentInstructions } from "@/app/actions";
 import { Notice } from "@/components/brand";
 import { CopyButton, SubmitButton } from "@/components/bits";
-import { TextArea } from "@/components/ui/input";
+import { Input, TextArea } from "@/components/ui/input";
+import { formatPhone } from "@/shared/phone";
 import { captainShareUrl } from "@/lib/env";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
@@ -27,6 +28,14 @@ export default async function AccountPage({
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <h2 className="text-lg font-semibold">{profile.fullName}</h2>
         <p className="text-sm text-slate-600">{profile.email}</p>
+        <form action={saveCaptainPhone} className="mt-4 grid gap-2">
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Your mobile</p>
+          <p className="text-sm text-slate-600">New spot requests text this number. Goalie and skater requests are labeled differently.</p>
+          <Input name="phone" type="tel" autoComplete="tel" defaultValue={formatPhone(profile.phone)} placeholder="(401) 555-1234" required />
+          <SubmitButton size="sm" variant="outline" pendingLabel="Saving…">
+            Save mobile
+          </SubmitButton>
+        </form>
         {link ? (
           <div className="mt-4 grid gap-2">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Your captain link</p>

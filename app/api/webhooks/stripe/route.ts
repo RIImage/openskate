@@ -39,6 +39,7 @@ export async function POST(request: Request) {
             detail: receiptDetail(payment.amountCents, skate.title),
             name: target.name,
             email: target.email,
+            phone: target.phone,
             emailOptOut: target.emailOptOut,
             unsubscribeToken: target.unsubscribeToken,
             skate,

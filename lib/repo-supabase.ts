@@ -4,7 +4,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { newToken } from "@/lib/ids";
 import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase";
 import { matchesSkill } from "@/shared/geo";
-import { isEmail, isValidSlug, toE164 } from "@/shared/phone";
+import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone";
+import { inviteReplyPatch } from "@/shared/sms";
 import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
 import { assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, parseGoaliePriceMode, parsePlayerRole, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { isWithinNextDays } from "@/shared/time";
@@ -17,6 +18,8 @@ import type {
   NotificationLog,
   Payment,
   Profile,
+  SmsMessage,
+  SmsRosterStatus,
   Rink,
   RosterEntry,
   RosterStatus,
@@ -29,6 +32,7 @@ import type {
 import {
   RepoError,
   type ConfirmBundle,
+  type PendingInvite,
   type JoinBundle,
   type Repo,
   type SkateWithRink,
@@ -152,7 +156,7 @@ function joinFrom(row: Row): JoinRequest {
     skateId: String(row.skate_id),
     guestSkaterId: String(row.guest_skater_id),
     fullName: String(row.full_name),
-    email: String(row.email),
+    email: row.email ? String(row.email) : null,
     phone: (row.phone as string | null) ?? null,
     paymentMethod: parsePaymentMethod(row.payment_method),
     teamId: (row.team_id as string | null) ?? null,
@@ -196,10 +200,28 @@ async function loadTeam(client: SupabaseClient, skateId: string, teamId: string 
   return teamFrom(data as Row);
 }
 
+function smsFrom(row: Row): SmsMessage {
+  return {
+    id: String(row.id),
+    direction: row.direction === "inbound" ? "inbound" : "outbound",
+    fromPhone: (row.from_phone as string | null) ?? null,
+    toPhone: (row.to_phone as string | null) ?? null,
+    body: String(row.body ?? ""),
+    twilioSid: (row.twilio_sid as string | null) ?? null,
+    status: String(row.status ?? ""),
+    skateId: (row.skate_id as string | null) ?? null,
+    rosterId: (row.roster_id as string | null) ?? null,
+    contactId: (row.contact_id as string | null) ?? null,
+    joinRequestId: (row.join_request_id as string | null) ?? null,
+    error: (row.error as string | null) ?? null,
+    createdAt: String(row.created_at),
+  };
+}
+
 function guestFrom(row: Row): GuestSkater {
   return {
     id: String(row.id),
-    email: String(row.email),
+    email: row.email ? String(row.email) : null,
     fullName: String(row.full_name),
     phone: (row.phone as string | null) ?? null,
     emailOptOut: Boolean(row.email_opt_out),
@@ -361,6 +383,10 @@ export async function createSupabaseRepo(): Promise<Repo> {
       if (!isEmail(email)) throw new RepoError("Enter a valid email.");
       if (!isValidSlug(username)) throw new RepoError("Use a short slug: lowercase letters, numbers, and dashes.");
       if (input.password.length < 8) throw new RepoError("Use at least 8 characters for the password.");
+      const parsedPhone = parsePlayerContact({ phone: input.phone, requirePhone: true });
+      if (!parsedPhone.ok || !parsedPhone.phone) {
+        throw new RepoError(parsedPhone.ok ? "Enter a mobile number, like (401) 555-1234." : parsedPhone.error);
+      }
       const { data, error } = await service.auth.admin.createUser({
         email,
         password: input.password,
@@ -377,6 +403,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
         username,
         invite_token: newToken(),
         active: true,
+        phone: parsedPhone.phone,
         unsubscribe_token: newToken(),
       };
       const inserted = await service.from("profiles").insert(profile).select("*").single();
@@ -489,13 +516,9 @@ export async function createSupabaseRepo(): Promise<Repo> {
     async createContact(input) {
       const fullName = input.fullName.trim();
       if (fullName.length < 2) throw new RepoError("Enter a name.");
-      const email = input.email?.trim().toLowerCase() || null;
-      if (email && !isEmail(email)) throw new RepoError("That email doesn't look right.");
-      let phone: string | null = null;
-      if (input.phone?.trim()) {
-        phone = toE164(input.phone);
-        if (!phone) throw new RepoError("Use a 10-digit phone number, or leave it blank.");
-      }
+      const parsed = parsePlayerContact({ email: input.email, phone: input.phone, requirePhone: true });
+      if (!parsed.ok || !parsed.phone) throw new RepoError(parsed.ok ? "Enter a mobile number, like (401) 555-1234." : parsed.error);
+      const { email, phone } = parsed;
       const { data, error } = await supabase
         .from("contacts")
         .insert({
@@ -511,6 +534,27 @@ export async function createSupabaseRepo(): Promise<Repo> {
         .select("*")
         .single();
       return contactFrom(must(data, error) as Row);
+    },
+
+    async updateContact(input) {
+      const fullName = input.fullName.trim();
+      if (fullName.length < 2) throw new RepoError("Enter a name.");
+      const parsed = parsePlayerContact({ email: input.email, phone: input.phone, requirePhone: true });
+      if (!parsed.ok || !parsed.phone) throw new RepoError(parsed.ok ? "Enter a mobile number, like (401) 555-1234." : parsed.error);
+      const { email, phone } = parsed;
+      const { data, error } = await supabase
+        .from("contacts")
+        .update({ full_name: fullName, email, phone, is_goalie: input.isGoalie })
+        .eq("id", input.id)
+        .eq("captain_id", input.captainId)
+        .select("*")
+        .single();
+      const contact = contactFrom(must(data, error) as Row);
+      await supabase
+        .from("skate_roster")
+        .update({ full_name: fullName, email, phone, updated_at: new Date().toISOString() })
+        .eq("contact_id", contact.id);
+      return contact;
     },
 
     async setContactRegular(id, captainId, isRegular) {
@@ -788,13 +832,9 @@ export async function createSupabaseRepo(): Promise<Repo> {
       await ownSkate(skateId, captainId);
       const fullName = input.fullName.trim();
       if (fullName.length < 2) throw new RepoError("Enter a name.");
-      const email = input.email?.trim().toLowerCase() || null;
-      if (email && !isEmail(email)) throw new RepoError("That email doesn't look right.");
-      let phone: string | null = null;
-      if (input.phone?.trim()) {
-        phone = toE164(input.phone);
-        if (!phone) throw new RepoError("Use a 10-digit phone number, or leave it blank.");
-      }
+      const parsed = parsePlayerContact({ email: input.email, phone: input.phone, requirePhone: true });
+      if (!parsed.ok || !parsed.phone) throw new RepoError(parsed.ok ? "Enter a mobile number, like (401) 555-1234." : parsed.error);
+      const { email, phone } = parsed;
       const { data, error } = await supabase
         .from("skate_roster")
         .insert({
@@ -892,6 +932,18 @@ export async function createSupabaseRepo(): Promise<Repo> {
       return profileFrom(must(data, error) as Row);
     },
 
+    async setCaptainPhone(captainId, phone) {
+      const parsed = parsePlayerContact({ phone, requirePhone: true });
+      if (!parsed.ok || !parsed.phone) throw new RepoError(parsed.ok ? "Enter a mobile number, like (401) 555-1234." : parsed.error);
+      const { data, error } = await supabase
+        .from("profiles")
+        .update({ phone: parsed.phone })
+        .eq("id", captainId)
+        .select("*")
+        .single();
+      return profileFrom(must(data, error) as Row);
+    },
+
     async setSkatePaymentInstructions(skateId, captainId, text) {
       await ownSkate(skateId, captainId);
       const { data, error } = await supabase
@@ -969,15 +1021,11 @@ export async function createSupabaseRepo(): Promise<Repo> {
     async createJoinRequest(input) {
       const service = adminOrThrow(admin);
       const fullName = input.fullName.trim();
-      const email = input.email.trim().toLowerCase();
       if (fullName.length < 2) throw new RepoError("Enter your name.");
-      if (!isEmail(email)) throw new RepoError("Enter a valid email so we can send updates.");
+      const parsed = parsePlayerContact({ email: input.email, phone: input.phone, requirePhone: true });
+      if (!parsed.ok || !parsed.phone) throw new RepoError(parsed.ok ? "Enter a mobile number, like (401) 555-1234." : parsed.error);
+      const { email, phone } = parsed;
       const role = parsePlayerRole(input.role);
-      let phone: string | null = null;
-      if (input.phone?.trim()) {
-        phone = toE164(input.phone);
-        if (!phone) throw new RepoError("Use a 10-digit phone number, or leave it blank.");
-      }
       const skate = await loadSkate(service, input.skateId);
       const captain = await loadProfile(service, skate.captainId);
       if (skate.status !== "scheduled" || !captain?.active) {
@@ -994,20 +1042,44 @@ export async function createSupabaseRepo(): Promise<Repo> {
       const price = priceForRole(skate, role);
       const paymentMethod = price > 0 ? parsePaymentMethod(input.paymentMethod) : null;
       if (price > 0 && !paymentMethod) throw new RepoError("Choose cash or app.");
-      const { data: existing } = await service
+      const { data: byPhone } = await service
         .from("join_requests")
         .select("*")
         .eq("skate_id", skate.id)
-        .eq("email", email)
+        .eq("phone", phone)
         .maybeSingle();
+      let existing = byPhone;
+      if (!existing && email) {
+        const { data: byEmail } = await service
+          .from("join_requests")
+          .select("*")
+          .eq("skate_id", skate.id)
+          .eq("email", email)
+          .maybeSingle();
+        existing = byEmail;
+      }
       if (existing) {
         const current = joinFrom(existing as Row);
         if (current.status === "pending") {
-          await service.from("join_requests").update({ payment_method: paymentMethod, team_id: input.teamId, player_role: role, seen_at: null }).eq("id", current.id);
+          await service
+            .from("join_requests")
+            .update({
+              payment_method: paymentMethod,
+              team_id: input.teamId,
+              player_role: role,
+              seen_at: null,
+              full_name: fullName,
+              email,
+              phone,
+            })
+            .eq("id", current.id);
           current.paymentMethod = paymentMethod;
           current.teamId = input.teamId;
           current.role = role;
           current.seenAt = null;
+          current.fullName = fullName;
+          current.email = email;
+          current.phone = phone;
         }
         return { request: current, created: false };
       }
@@ -1020,7 +1092,12 @@ export async function createSupabaseRepo(): Promise<Repo> {
       if (spotsRemaining(cap, entries, role) <= 0) {
         throw new RepoError(role === "goalie" ? "No goalie spots left." : "No skater spots left.");
       }
-      const { data: guestRow } = await service.from("guest_skaters").select("*").eq("email", email).maybeSingle();
+      const { data: guestByPhone } = await service.from("guest_skaters").select("*").eq("phone", phone).maybeSingle();
+      let guestRow = guestByPhone;
+      if (!guestRow && email) {
+        const { data: guestByEmail } = await service.from("guest_skaters").select("*").eq("email", email).maybeSingle();
+        guestRow = guestByEmail;
+      }
       let guest = guestRow ? guestFrom(guestRow as Row) : null;
       if (!guest) {
         const inserted = await service
@@ -1030,7 +1107,14 @@ export async function createSupabaseRepo(): Promise<Repo> {
           .single();
         guest = guestFrom(must(inserted.data, inserted.error) as Row);
       } else {
-        await service.from("guest_skaters").update({ full_name: fullName, phone: phone ?? guest.phone }).eq("id", guest.id);
+        const updated = await service
+          .from("guest_skaters")
+          .update({ full_name: fullName, phone, email: guest.email ?? email })
+          .eq("id", guest.id)
+          .select("*")
+          .single();
+        if (updated.error) throw new RepoError(updated.error.message);
+        guest = guestFrom(updated.data as Row);
       }
       const inserted = await service
         .from("join_requests")
@@ -1449,6 +1533,162 @@ export async function createSupabaseRepo(): Promise<Repo> {
       const { data, error } = await service.from("guest_skaters").select("*").eq("id", id).maybeSingle();
       must(data, error);
       return data ? guestFrom(data as Row) : null;
+    },
+
+    async isSmsOptedOut(phone) {
+      const service = adminOrThrow(admin);
+      const normalized = toE164(phone) ?? phone;
+      const { data, error } = await service.from("sms_opt_outs").select("opted_out").eq("phone", normalized).maybeSingle();
+      if (error) throw new RepoError(error.message);
+      return Boolean(data?.opted_out);
+    },
+
+    async setSmsOptOut(phone, optedOut) {
+      const service = adminOrThrow(admin);
+      const normalized = toE164(phone);
+      if (!normalized) throw new RepoError("That phone number is not valid.");
+      const stamp = new Date().toISOString();
+      const { error } = await service.from("sms_opt_outs").upsert({
+        phone: normalized,
+        opted_out: optedOut,
+        opted_out_at: optedOut ? stamp : null,
+        updated_at: stamp,
+      });
+      if (error) throw new RepoError(error.message);
+    },
+
+    async logSms(entry) {
+      const service = adminOrThrow(admin);
+      if (entry.twilioSid) {
+        const { data: existing } = await service.from("sms_messages").select("*").eq("twilio_sid", entry.twilioSid).maybeSingle();
+        if (existing) return { message: smsFrom(existing as Row), duplicate: true };
+      }
+      const { data, error } = await service
+        .from("sms_messages")
+        .insert({
+          direction: entry.direction,
+          from_phone: entry.fromPhone,
+          to_phone: entry.toPhone,
+          body: entry.body,
+          twilio_sid: entry.twilioSid,
+          status: entry.status,
+          skate_id: entry.skateId,
+          roster_id: entry.rosterId,
+          contact_id: entry.contactId,
+          join_request_id: entry.joinRequestId,
+          error: entry.error,
+        })
+        .select("*")
+        .single();
+      if (error && entry.twilioSid && /duplicate|unique/i.test(error.message)) {
+        const { data: existing } = await service.from("sms_messages").select("*").eq("twilio_sid", entry.twilioSid).maybeSingle();
+        if (existing) return { message: smsFrom(existing as Row), duplicate: true };
+      }
+      return { message: smsFrom(must(data, error) as Row), duplicate: false };
+    },
+
+    async updateSmsStatus(twilioSid, status, errorText) {
+      const service = adminOrThrow(admin);
+      const { error } = await service.from("sms_messages").update({ status, error: errorText }).eq("twilio_sid", twilioSid);
+      if (error) throw new RepoError(error.message);
+    },
+
+    async latestSmsByRoster(skateId) {
+      const service = admin ?? supabase;
+      const { data, error } = await service
+        .from("sms_messages")
+        .select("roster_id, status, error, created_at, direction")
+        .eq("skate_id", skateId)
+        .eq("direction", "outbound")
+        .order("created_at", { ascending: false })
+        .limit(200);
+      if (error) return [];
+      const latest = new Map<string, SmsRosterStatus>();
+      for (const row of (data ?? []) as Row[]) {
+        const rosterId = row.roster_id ? String(row.roster_id) : "";
+        if (!rosterId || latest.has(rosterId)) continue;
+        latest.set(rosterId, { rosterId, status: String(row.status), error: (row.error as string | null) ?? null });
+      }
+      return [...latest.values()];
+    },
+
+    async optedOutPhones(phones) {
+      const unique = [...new Set(phones.filter(Boolean))];
+      if (!unique.length) return [];
+      const service = admin ?? supabase;
+      const { data, error } = await service.from("sms_opt_outs").select("phone").in("phone", unique).eq("opted_out", true);
+      if (error) return [];
+      return ((data ?? []) as Row[]).map((row) => String(row.phone));
+    },
+
+    async latestSmsTo(phone) {
+      const service = admin ?? supabase;
+      const normalized = toE164(phone) ?? phone;
+      const { data, error } = await service
+        .from("sms_messages")
+        .select("*")
+        .eq("direction", "outbound")
+        .eq("to_phone", normalized)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      if (error || !data) return null;
+      return smsFrom(data as Row);
+    },
+
+    async latestPendingInvite(phone): Promise<PendingInvite | null> {
+      const service = adminOrThrow(admin);
+      const normalized = toE164(phone);
+      if (!normalized) return null;
+      const [{ data: contacts }, { data: guests }] = await Promise.all([
+        service.from("contacts").select("id").eq("phone", normalized),
+        service.from("guest_skaters").select("id").eq("phone", normalized),
+      ]);
+      const contactIds = ((contacts ?? []) as Row[]).map((row) => String(row.id));
+      const guestIds = ((guests ?? []) as Row[]).map((row) => String(row.id));
+      const ors = [`phone.eq.${normalized}`];
+      if (contactIds.length) ors.push(`contact_id.in.(${contactIds.join(",")})`);
+      if (guestIds.length) ors.push(`guest_skater_id.in.(${guestIds.join(",")})`);
+      const { data, error } = await service
+        .from("skate_roster")
+        .select("*")
+        .eq("status", "pending")
+        .or(ors.join(","))
+        .order("updated_at", { ascending: false })
+        .limit(20);
+      if (error) throw new RepoError(error.message);
+      for (const row of (data ?? []) as Row[]) {
+        const roster = rosterFrom(row);
+        const skate = await loadSkate(service, roster.skateId).catch(() => null);
+        if (!skate || skate.status === "cancelled") continue;
+        const rink = await loadRink(service, skate.rinkId).catch(() => null);
+        if (!rink) continue;
+        return { roster, skate, rink };
+      }
+      return null;
+    },
+
+    async applyInviteReply(rosterId, status) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service.from("skate_roster").select("*").eq("id", rosterId).maybeSingle();
+      if (error) throw new RepoError(error.message);
+      if (!data) throw new RepoError("That invite is gone.");
+      const entry = rosterFrom(data as Row);
+      const skate = await loadSkate(service, entry.skateId);
+      if (skate.status === "cancelled") throw new RepoError("This skate was cancelled.");
+      const patch = inviteReplyPatch(entry, priceForRole(skate, entry.role), status);
+      const { data: updated, error: updateError } = await service
+        .from("skate_roster")
+        .update({
+          status: patch.status,
+          payment_status: patch.paymentStatus,
+          payment_method: patch.paymentMethod,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", entry.id)
+        .select("*")
+        .single();
+      return rosterFrom(must(updated, updateError) as Row);
     },
   };
 

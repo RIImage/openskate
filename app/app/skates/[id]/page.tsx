@@ -11,6 +11,8 @@ import { Input, Select, TextArea } from "@/components/ui/input";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { formatUsd } from "@/shared/format";
+import { formatPhone } from "@/shared/phone";
+import { smsIndicator, smsIndicatorLabel } from "@/shared/sms";
 import { paymentMethodLabel, paymentSummary } from "@/shared/payments";
 import { assignmentLabel, goaliesConfirmed, goaliesNeeded, needGoalieLabel, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
@@ -36,6 +38,12 @@ export default async function RosterPage({
   if (!rink) notFound();
   const roster = await repo.listRoster(id);
   const teams = await repo.listTeams(id);
+  const [smsRows, optedOut] = await Promise.all([
+    repo.latestSmsByRoster(id),
+    repo.optedOutPhones(roster.map((row) => row.phone).filter((phone): phone is string => Boolean(phone))),
+  ]);
+  const smsByRoster = new Map(smsRows.map((row) => [row.rosterId, row]));
+  const opted = new Set(optedOut);
   const contacts = await repo.listContacts(profile.id);
   const taken = new Set(roster.map((row) => row.contactId).filter(Boolean));
   const available = contacts.filter((contact) => !taken.has(contact.id));
@@ -107,17 +115,17 @@ export default async function RosterPage({
           </SubmitButton>
         </form>
         <Button asChild variant="outline" className="sm:col-span-2">
-          <Link href={`/app/skates/${skate.id}/preview`}>Preview invite email</Link>
+          <Link href={`/app/skates/${skate.id}/preview`}>Preview invite</Link>
         </Button>
       </div>
       <form action={sendInvites}>
         <input type="hidden" name="skateId" value={skate.id} />
-        <SubmitButton variant="puck" className="w-full" pendingLabel="Sending email…">
-          Email confirm links
+        <SubmitButton variant="puck" className="w-full" pendingLabel="Sending…">
+          Text confirm links
         </SubmitButton>
       </form>
       <p className="text-xs text-slate-500">
-        Each player gets the time, rink address, their team, and a personal link to tap In or Out. Out players are skipped. Opted-out emails are skipped.
+        Players with a mobile number get a short text and can reply IN or OUT. Anyone without a number gets email. Opted-out numbers are skipped. A failed text stays on the roster and does not stop this page.
       </p>
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <h2 className="font-semibold">Payments</h2>
@@ -205,9 +213,28 @@ export default async function RosterPage({
             <div className="flex items-start justify-between gap-2">
               <div>
                 <h2 className="font-semibold">{row.fullName}</h2>
-                <p className="text-xs text-slate-500">{row.email ?? "No email"}{row.emailOptOut ? " · unsubscribed" : ""}</p>
+                <p className="text-xs text-slate-500">
+                  {row.phone ? formatPhone(row.phone) : "No mobile"}
+                  {row.email ? ` · ${row.email}` : ""}
+                  {row.emailOptOut ? " · email unsubscribed" : ""}
+                </p>
+                {smsIndicator({ optedOut: Boolean(row.phone && opted.has(row.phone)), status: smsByRoster.get(row.id)?.status }) === "failed" &&
+                smsByRoster.get(row.id)?.error ? (
+                  <p className="text-xs text-amber-800">{smsByRoster.get(row.id)?.error}</p>
+                ) : null}
               </div>
               <div className="flex flex-wrap justify-end gap-1">
+                {(() => {
+                  const snap = smsByRoster.get(row.id);
+                  const indicator = smsIndicator({ optedOut: Boolean(row.phone && opted.has(row.phone)), status: snap?.status });
+                  if (!indicator) return null;
+                  const tone = indicator === "failed" ? "warn" : indicator === "delivered" ? "good" : indicator === "opted_out" ? "out" : "ice";
+                  return (
+                    <Pill tone={tone}>
+                      <span title={snap?.error ?? undefined}>{smsIndicatorLabel(indicator)}</span>
+                    </Pill>
+                  );
+                })()}
                 {row.role === "goalie" ? <Pill tone="ice">Goalie</Pill> : null}
                 {row.isTeamCaptain ? <Pill tone="good">Team captain</Pill> : null}
                 {row.role === "goalie" && !row.paymentMethod ? (
@@ -299,12 +326,12 @@ export default async function RosterPage({
         <form action={addManualRoster} className="grid gap-2">
           <input type="hidden" name="skateId" value={skate.id} />
           <Input name="fullName" placeholder="Name" required />
-          <Input name="email" type="email" placeholder="Email for the confirm link" />
-          <Input name="phone" placeholder="Phone (optional)" />
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" name="role" value="goalie" className="h-4 w-4" />
-            Goalie
-          </label>
+          <Input name="phone" type="tel" autoComplete="tel" placeholder="Mobile (401) 555-1234" required />
+          <Input name="email" type="email" placeholder="Email (optional)" />
+          <Select name="role" defaultValue="skater" aria-label="Position">
+            <option value="skater">Skater</option>
+            <option value="goalie">Goalie</option>
+          </Select>
           <SubmitButton variant="outline" pendingLabel="Adding…">
             Add to roster
           </SubmitButton>

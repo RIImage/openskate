@@ -5,6 +5,7 @@ import { Notice } from "@/components/brand";
 import { SubmitButton } from "@/components/bits";
 import { MarkRequestsSeen } from "@/components/mark-requests-seen";
 import { Pill } from "@/components/ui/badge";
+import { formatPhone } from "@/shared/phone";
 import { paymentMethodLabel } from "@/shared/payments";
 import { assignmentLabel, joinStatusLabel, roleLabel, spotsRemaining } from "@/shared/roster";
 import { Select } from "@/components/ui/input";
@@ -24,6 +25,7 @@ export default async function RequestsPage({
   const repo = await getRepo();
   const profile = await repo.currentProfile();
   if (!profile || profile.role !== "captain") redirect("/captains");
+  const latestAlert = profile.phone ? await repo.latestSmsTo(profile.phone) : null;
   const requests = (await repo.listJoinRequests(profile.id)).filter((request) => filter === "all" || request.role === filter);
   const skateIds = [...new Set(requests.map((request) => request.skateId))];
   const teamsBySkate = new Map(
@@ -60,9 +62,15 @@ export default async function RequestsPage({
         ))}
       </div>
       <Notice text={notice} />
+      {latestAlert && (latestAlert.status === "failed" || latestAlert.status === "undelivered") ? (
+        <p className="rounded-3xl bg-amber-50 px-4 py-3 text-sm text-amber-950 ring-1 ring-amber-200">
+          Last text to your mobile failed{latestAlert.error ? `: ${latestAlert.error}` : ""}. The request is still here. Trial
+          Twilio accounts only reach verified numbers.
+        </p>
+      ) : null}
       {requests.length === 0 ? (
         <p className="rounded-3xl bg-white p-4 text-sm text-slate-600 ring-1 ring-line">
-          No skaters have asked for a spot yet. Open a skate to the marketplace and they can request with name and email.
+          No one has asked for a spot yet. Open a skate to the marketplace and they can request with a name and mobile number.
         </p>
       ) : (
         <ul className="grid gap-3">
@@ -77,7 +85,10 @@ export default async function RequestsPage({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="font-semibold">{request.fullName}</h2>
-                  <p className="text-sm text-slate-600">{request.email}</p>
+                  <p className="text-sm text-slate-600">
+                    {request.phone ? formatPhone(request.phone) : "No mobile"}
+                    {request.email ? ` · ${request.email}` : ""}
+                  </p>
                   <p className="text-sm text-slate-500">{request.skateTitle}</p>
                   <p className="text-sm font-semibold">
                     {roleLabel(request.role)} · {request.role === "goalie" && !request.paymentMethod ? "No charge" : paymentMethodLabel(request.paymentMethod)}

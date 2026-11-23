@@ -14,7 +14,11 @@ export function weeklyReminderRecipients(
   groupReminderEnabled: boolean,
 ): Contact[] {
   if (!groupReminderEnabled) return [];
-  return contacts.filter((contact) => contact.isRegular && Boolean(contact.email) && !contact.emailOptOut);
+  return contacts.filter((contact) => {
+    if (!contact.isRegular) return false;
+    if (contact.phone) return true;
+    return Boolean(contact.email) && !contact.emailOptOut;
+  });
 }
 
 export function summarizeDeliveries(
@@ -24,15 +28,9 @@ export function summarizeDeliveries(
   const opted = logs.filter((log) => log.status === "opted_out").length;
   const failed = logs.filter((log) => log.status === "failed").length;
   const skipped = logs.filter((log) => log.status === "skipped").length;
-  const parts = [`Emailed ${sent}`];
+  const parts = [`Sent ${sent}`];
   if (opted) parts.push(`${opted} opted out`);
-  if (skipped) parts.push(`${skipped} skipped (no email)`);
+  if (skipped) parts.push(`${skipped} skipped`);
   if (failed) parts.push(`${failed} failed`);
   return parts.join(" · ");
-}
-
-/** v1 does not send SMS. The flag stays off unless a future provider is wired. */
-export function smsChannelStatus(flag: string | undefined): "disabled" | "unconfigured" {
-  if (flag === "true") return "unconfigured";
-  return "disabled";
 }

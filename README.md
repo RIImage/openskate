@@ -28,12 +28,12 @@ Do not deploy demo mode. Set Supabase keys and `SESSION_SECRET` before productio
 - Disable Supabase self-signup (see below) before go-live.
 - Roles are `admin` and `captain` on `profiles`.
 - Each captain has one link: `NEXT_PUBLIC_APP_URL/c/[slug]`. Opening it shows that captain's sign-in. A correct email and password continues to their dashboard at `/app`. An old `?t=` token still works when it matches.
-- Skaters request a spot with name and email. Status and payment use token links (`/request/[token]`, `/confirm/[token]`).
+- Skaters request a spot with name and mobile. Email is optional. Status and payment use token links (`/request/[token]`, `/confirm/[token]`). They can also reply IN or OUT to the text.
 
 ### Create captains
 
 1. Sign in at `/admin`.
-2. Enter name, email, username, and a password you choose.
+2. Enter name, email, mobile, username, and a password you choose. The mobile number receives spot-request texts.
 3. Copy the link and password. That screen is temporary.
 4. Send them to the link. They sign in with the email and password you set.
 5. From the same page you can reset a password, deactivate a captain, or copy the link again.
@@ -142,9 +142,26 @@ When Joseph is ready:
 stripe listen --forward-to localhost:43123/api/webhooks/stripe
 ```
 
+## Texts (Twilio) and email (Resend)
+
+Players and captains are texted when they have a mobile number and SMS is on. Email through Resend is the fallback, and only when there is no phone. An SMS opt-out (reply STOP) is not emailed instead.
+
+SMS turns on automatically when `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER` are all set. `SMS_ENABLED=false` forces it off. `SMS_ENABLED=true` forces it on. The sender for this project is `+14015995221`.
+
+The Twilio account is a trial until it is upgraded. Trial accounts only deliver to verified numbers, and an unverified number comes back as a failed send. That failure is logged and shown on the roster. It does not crash the page or undo the action.
+
+In the Twilio console, set the phone number webhook:
+
+- A message comes in: `https://open-skate.vercel.app/api/sms/inbound` (HTTP POST)
+- Optional status callback: `https://open-skate.vercel.app/api/sms/status` (HTTP POST)
+
+The app checks `X-Twilio-Signature` against `TWILIO_AUTH_TOKEN` and `NEXT_PUBLIC_APP_URL`. Replies `IN` / `OUT` (also `YES` / `NO`, `1` / `2`) update that number's latest pending invite. `STOP` or `UNSUBSCRIBE` opts the number out. `START` clears it. `HELP` sends a short reminder. Anything else asks them to use the link in the text.
+
+Apply `supabase/migrations/20261123160000_sms.sql` before relying on texts in production. It makes player email optional, stores one SMS opt-out per phone, and logs every text in `sms_messages`.
+
 ## Email (Resend)
 
-v1 is email only.
+Email still sends when the person has no mobile number, or when SMS is switched off.
 
 1. Create a Resend account.
 2. Verify a sending domain, or use the test sender `onboarding@resend.dev` (it only delivers to the Resend account owner's email).
@@ -178,9 +195,7 @@ curl -H "Authorization: Bearer $CRON_SECRET" http://127.0.0.1:43123/api/cron/wee
 
 Supabase `pg_cron` + `pg_net` can hit the same URL. Set `CRON_SECRET` in both places.
 
-### SMS later
-
-Not part of v1. There is no Twilio package and no SMS control in the UI. `notify()` can take an `sms` channel later. `SMS_ENABLED` defaults off. When you add it, US local numbers need A2P 10DLC (or a verified toll-free number). Trial accounts only text verified numbers and prefix the body.
+US local numbers need A2P 10DLC (or a verified toll-free number) before carriers deliver reliably outside a Twilio trial. The trial prefix is added by Twilio, not by this app.
 
 ## Vercel
 
@@ -195,6 +210,7 @@ Set these in the Vercel project, along with the Supabase URL, anon key, and serv
 - `NEXT_PUBLIC_APP_URL=https://open-skate.vercel.app`. Captain, confirm, and email links use that origin. If it is missing at runtime, links use `https://` plus `VERCEL_PROJECT_PRODUCTION_URL`, then `VERCEL_URL`, then the request host. `http://127.0.0.1:43123` is only the local-dev fallback and is never used in production.
 - `SESSION_SECRET`: a long random string.
 - `CRON_SECRET`: Vercel Cron calls `GET /api/cron/weekly-reminders` from `vercel.json` on Mondays at 13:00 UTC (`0 13 * * 1`) and sends `Authorization: Bearer <CRON_SECRET>`.
+- `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER=+14015995221`. Leave `SMS_ENABLED` unset so texts turn on when those three are present. Set `SMS_ENABLED=false` to keep email as the only channel.
 
 Email is on. `RESEND_API_KEY` is set, so invites, status updates, and weekly reminders send through Resend instead of being logged as mock sends. `EMAIL_FROM` is `Open Skate <onboarding@resend.dev>`, which the app passes through in that `Name <address>` form. Resend's test sender only delivers to the Resend account owner's address until a domain is verified. To reach captains and skaters, verify a domain in Resend and set `EMAIL_FROM` to an address on that domain, still as `Name <address>`.
 

@@ -8,6 +8,8 @@ import type {
   NotificationLog,
   Payment,
   Profile,
+  SmsMessage,
+  SmsRosterStatus,
   Rink,
   RosterEntry,
   RosterStatus,
@@ -47,6 +49,12 @@ export type JoinBundle = {
   team: SkateTeam | null;
 };
 
+export type PendingInvite = {
+  roster: RosterEntry;
+  skate: Skate;
+  rink: Rink;
+};
+
 export type ConfirmBundle = {
   entry: RosterEntry;
   skate: Skate;
@@ -62,6 +70,7 @@ export type CreateCaptainInput = {
   email: string;
   username: string;
   password: string;
+  phone: string;
 };
 
 export type CreateRinkInput = {
@@ -138,6 +147,14 @@ export type Repo = {
   listReminderGroups(): Promise<Group[]>;
   listContacts(captainId: string): Promise<Contact[]>;
   createContact(input: CreateContactInput): Promise<Contact>;
+  updateContact(input: {
+    id: string;
+    captainId: string;
+    fullName: string;
+    email: string | null;
+    phone: string;
+    isGoalie: boolean;
+  }): Promise<Contact>;
   setContactRegular(id: string, captainId: string, isRegular: boolean): Promise<Contact>;
   setContactGoalie(id: string, captainId: string, isGoalie: boolean): Promise<Contact>;
   listOpenSkates(query: { origin: LatLng; miles: number; skill: string | null }): Promise<SkateCard[]>;
@@ -167,6 +184,7 @@ export type Repo = {
   setRosterStatusByToken(token: string, status: RosterStatus, paymentMethod: PaymentMethod | null): Promise<RosterEntry>;
   setRosterPayment(id: string, captainId: string, status: "paid" | "unpaid"): Promise<RosterEntry>;
   setPaymentInstructions(captainId: string, text: string): Promise<Profile>;
+  setCaptainPhone(captainId: string, phone: string): Promise<Profile>;
   setSkatePaymentInstructions(skateId: string, captainId: string, text: string): Promise<Skate>;
   setRosterAssignment(
     id: string,
@@ -206,6 +224,15 @@ export type Repo = {
   markPaymentPaid(id: string, stripe?: { paymentIntentId?: string | null }): Promise<Payment | null>;
   markPaymentPaidBySession(sessionId: string, paymentIntentId?: string | null): Promise<Payment | null>;
   logNotification(entry: Omit<NotificationLog, "id" | "createdAt">): Promise<NotificationLog>;
+  isSmsOptedOut(phone: string): Promise<boolean>;
+  setSmsOptOut(phone: string, optedOut: boolean): Promise<void>;
+  logSms(entry: Omit<SmsMessage, "id" | "createdAt">): Promise<{ message: SmsMessage; duplicate: boolean }>;
+  updateSmsStatus(twilioSid: string, status: string, error: string | null): Promise<void>;
+  latestSmsByRoster(skateId: string): Promise<SmsRosterStatus[]>;
+  optedOutPhones(phones: string[]): Promise<string[]>;
+  latestSmsTo(phone: string): Promise<SmsMessage | null>;
+  latestPendingInvite(phone: string): Promise<PendingInvite | null>;
+  applyInviteReply(rosterId: string, status: "in" | "out"): Promise<RosterEntry>;
   listNotifications(filter?: { skateId?: string; limit?: number }): Promise<NotificationLog[]>;
   hasWeeklyReminder(groupId: string, recipient: string, weekKey: string): Promise<boolean>;
   unsubscribe(token: string, optedOut: boolean): Promise<{ found: boolean; email: string | null }>;

@@ -3,8 +3,11 @@ import "server-only";
 import { Resend } from "resend";
 import { emailFrom } from "@/lib/env";
 import { getRepo } from "@/lib/repo";
-import { shouldSendEmail, smsChannelStatus } from "@/shared/notify-rules";
-import type { NotificationLog, NotifyChannel } from "@/shared/types";
+import { sendTwilioSms } from "@/lib/sms";
+import { shouldSendEmail } from "@/shared/notify-rules";
+import { chooseChannel, fitSms, smsEnabled } from "@/shared/sms";
+import { toE164 } from "@/shared/phone";
+import type { NotificationLog, NotifyChannel, SmsMessage } from "@/shared/types";
 
 export type Outbound = {
   template: string;
@@ -15,9 +18,12 @@ export type Outbound = {
   subject: string;
   text: string;
   html: string;
+  /** Short plain text used when this message goes out as SMS. */
+  smsBody?: string | null;
   skateId?: string | null;
   rosterId?: string | null;
   contactId?: string | null;
+  joinRequestId?: string | null;
   groupId?: string | null;
   metadata?: Record<string, string> | null;
 };
@@ -35,44 +41,147 @@ function base(message: Outbound, channel: NotifyChannel) {
   };
 }
 
+function synthetic(message: Outbound, channel: NotifyChannel, status: NotificationLog["status"], error: string): NotificationLog {
+  return {
+    id: "unlogged",
+    ...base(message, channel),
+    recipient: message.toPhone || message.toEmail || "",
+    status,
+    provider: channel === "sms" ? "twilio" : "resend",
+    providerId: null,
+    error,
+    createdAt: new Date().toISOString(),
+  };
+}
+
 /**
- * Channel-agnostic send. v1 delivers email through Resend.
- * SMS stays behind SMS_ENABLED and has no provider installed.
- * Push is a no-op hook for a future Expo app.
+ * Texts when SMS is on and the person has a phone. Email is the fallback when there is no phone,
+ * and also when SMS is switched off so a missing Twilio env does not drop mail.
+ * Opted-out numbers are not emailed. Twilio errors are logged and never thrown.
  */
 export async function notify(message: Outbound): Promise<NotificationLog> {
-  const repo = await getRepo();
-  const channel = message.channel ?? "email";
+  let repo: Awaited<ReturnType<typeof getRepo>>;
+  try {
+    repo = await getRepo();
+  } catch (error) {
+    console.error(error);
+    return synthetic(message, "email", "failed", error instanceof Error ? error.message : "Notify failed");
+  }
 
-  if (channel === "sms") {
-    const mode = smsChannelStatus(process.env.SMS_ENABLED);
-    return repo.logNotification({
+  const log = async (entry: Omit<NotificationLog, "id" | "createdAt">) => {
+    try {
+      return await repo.logNotification(entry);
+    } catch (error) {
+      console.error(error);
+      return synthetic(message, entry.channel, entry.status, entry.error ?? "Could not write the notification log");
+    }
+  };
+
+  try {
+    const phone = message.toPhone ? toE164(message.toPhone) : null;
+    const smsOn = smsEnabled(process.env);
+    let smsOptOut = false;
+    if (smsOn && phone) {
+      try {
+        smsOptOut = await repo.isSmsOptedOut(phone);
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : "Could not check SMS opt-out";
+        return log({
+          ...base(message, "sms"),
+          recipient: phone,
+          status: "failed",
+          provider: "twilio",
+          providerId: null,
+          error: reason,
+        });
+      }
+    }
+
+    const decision = chooseChannel({
+      phone,
+      email: message.toEmail,
+      smsEnabled: smsOn,
+      smsOptOut,
+      emailOptOut: Boolean(message.emailOptOut),
+    });
+
+    if (decision.channel === "skip") {
+      const channel: NotifyChannel = smsOn && phone ? "sms" : "email";
+      return log({
+        ...base(message, channel),
+        recipient: (channel === "sms" ? phone : message.toEmail) ?? "",
+        status: decision.status,
+        provider: channel === "sms" ? "twilio" : "resend",
+        providerId: null,
+        error: decision.reason,
+      });
+    }
+
+    if (decision.channel === "sms" && phone) {
+      return sendSms(repo, log, message, phone);
+    }
+
+    return sendEmail(log, message);
+  } catch (error) {
+    console.error(error);
+    return log({
       ...base(message, "sms"),
-      recipient: message.toPhone ?? "",
-      status: "skipped",
-      provider: null,
+      recipient: message.toPhone || message.toEmail || "",
+      status: "failed",
+      provider: "twilio",
       providerId: null,
-      error: mode === "disabled" ? "SMS_ENABLED is not true" : "No SMS provider is installed in v1",
+      error: error instanceof Error ? error.message : "Notify failed",
     });
   }
+}
 
-  if (channel === "push") {
-    return repo.logNotification({
-      ...base(message, "push"),
-      recipient: message.toEmail ?? "",
-      status: "skipped",
-      provider: "expo",
-      providerId: null,
-      error: "Expo push is not wired in v1",
-    });
+async function sendSms(
+  repo: Awaited<ReturnType<typeof getRepo>>,
+  log: (entry: Omit<NotificationLog, "id" | "createdAt">) => Promise<NotificationLog>,
+  message: Outbound,
+  phone: string,
+): Promise<NotificationLog> {
+  const body = fitSms(message.smsBody || message.text || message.subject);
+  const result = await sendTwilioSms(phone, body);
+  const status = result.error ? "failed" : result.mock ? "mock_sent" : "sent";
+  const sms: Omit<SmsMessage, "id" | "createdAt"> = {
+    direction: "outbound",
+    fromPhone: process.env.TWILIO_FROM_NUMBER ?? null,
+    toPhone: phone,
+    body,
+    twilioSid: result.sid,
+    status: result.error ? "failed" : result.mock ? "mock_sent" : "queued",
+    skateId: message.skateId ?? null,
+    rosterId: message.rosterId ?? null,
+    contactId: message.contactId ?? null,
+    joinRequestId: message.joinRequestId ?? null,
+    error: result.error,
+  };
+  try {
+    await repo.logSms(sms);
+  } catch (error) {
+    console.error(error);
   }
+  return log({
+    ...base(message, "sms"),
+    recipient: phone,
+    status,
+    provider: "twilio",
+    providerId: result.sid,
+    error: result.error,
+  });
+}
 
+async function sendEmail(
+  log: (entry: Omit<NotificationLog, "id" | "createdAt">) => Promise<NotificationLog>,
+  message: Outbound,
+): Promise<NotificationLog> {
   const decision = shouldSendEmail({
     email: message.toEmail,
     emailOptOut: Boolean(message.emailOptOut),
   });
   if (!decision.send) {
-    return repo.logNotification({
+    return log({
       ...base(message, "email"),
       recipient: message.toEmail ?? "",
       status: decision.status,
@@ -84,7 +193,7 @@ export async function notify(message: Outbound): Promise<NotificationLog> {
 
   const key = process.env.RESEND_API_KEY;
   if (!key) {
-    return repo.logNotification({
+    return log({
       ...base(message, "email"),
       recipient: message.toEmail ?? "",
       status: "mock_sent",
@@ -106,7 +215,7 @@ export async function notify(message: Outbound): Promise<NotificationLog> {
       headers: unsubscribeUrl ? { "List-Unsubscribe": `<${unsubscribeUrl}>` } : undefined,
     });
     if (result.error) {
-      return repo.logNotification({
+      return log({
         ...base(message, "email"),
         recipient: message.toEmail ?? "",
         status: "failed",
@@ -115,7 +224,7 @@ export async function notify(message: Outbound): Promise<NotificationLog> {
         error: result.error.message,
       });
     }
-    return repo.logNotification({
+    return log({
       ...base(message, "email"),
       recipient: message.toEmail ?? "",
       status: "sent",
@@ -124,7 +233,7 @@ export async function notify(message: Outbound): Promise<NotificationLog> {
       error: null,
     });
   } catch (error) {
-    return repo.logNotification({
+    return log({
       ...base(message, "email"),
       recipient: message.toEmail ?? "",
       status: "failed",

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { isDemoMode } from "@/lib/env";
+import { smsEnabled } from "@/shared/sms";
 
 export function Mark({ className = "h-9 w-9" }: { className?: string }) {
   return (
@@ -24,9 +25,11 @@ export function Wordmark({ tone = "ink" }: { tone?: "ink" | "light" }) {
 export function DemoBanner() {
   if (!isDemoMode()) return null;
   const resend = Boolean(process.env.RESEND_API_KEY);
+  const texts = smsEnabled(process.env);
   return (
     <p className="bg-amber-100 px-4 py-2 text-center text-sm text-amber-950">
       Local demo. Skate data stays on this machine.
+      {texts ? " Texts send through Twilio." : " Texts stay off until Twilio env is set."}
       {resend ? " Resend is connected and will send real email." : " Email is logged until RESEND_API_KEY is set."}
     </p>
   );

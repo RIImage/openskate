@@ -134,7 +134,7 @@ export type RosterEntry = {
 
 export type GuestSkater = {
   id: string;
-  email: string;
+  email: string | null;
   fullName: string;
   phone: string | null;
   emailOptOut: boolean;
@@ -147,7 +147,7 @@ export type JoinRequest = {
   skateId: string;
   guestSkaterId: string;
   fullName: string;
-  email: string;
+  email: string | null;
   phone: string | null;
   paymentMethod: PaymentMethod | null;
   teamId: string | null;
@@ -183,6 +183,31 @@ export type ConnectAccount = {
   detailsSubmitted: boolean;
   createdAt: string;
   updatedAt: string;
+};
+
+export type SmsDirection = "inbound" | "outbound";
+
+export type SmsMessage = {
+  id: string;
+  direction: SmsDirection;
+  fromPhone: string | null;
+  toPhone: string | null;
+  body: string;
+  twilioSid: string | null;
+  status: string;
+  skateId: string | null;
+  rosterId: string | null;
+  contactId: string | null;
+  joinRequestId: string | null;
+  error: string | null;
+  createdAt: string;
+};
+
+/** Last outbound text the captain should see for one roster row. */
+export type SmsRosterStatus = {
+  rosterId: string;
+  status: string;
+  error: string | null;
 };
 
 export type NotificationLog = {

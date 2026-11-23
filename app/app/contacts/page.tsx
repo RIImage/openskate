@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createContactAction, createGroupAction, sendWeeklyNow, setContactGoalie, setContactRegular, setGroupReminder } from "@/app/actions";
+import { createContactAction, createGroupAction, sendWeeklyNow, setContactGoalie, setContactRegular, setGroupReminder, updateContactAction } from "@/app/actions";
 import { Notice } from "@/components/brand";
 import { SubmitButton } from "@/components/bits";
 import { Pill } from "@/components/ui/badge";
-import { Input, Select } from "@/components/ui/input";
+import { Input, Label, Select } from "@/components/ui/input";
+import { formatPhone } from "@/shared/phone";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 
@@ -36,7 +37,7 @@ export default async function ContactsPage({
                   <p className="text-sm text-slate-600">{regulars} regulars</p>
                 </div>
                 <Pill tone={group.weeklyReminderEnabled ? "good" : "out"}>
-                  {group.weeklyReminderEnabled ? "Weekly email on" : "Weekly email off"}
+                  {group.weeklyReminderEnabled ? "Weekly reminder on" : "Weekly reminder off"}
                 </Pill>
               </div>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -50,7 +51,7 @@ export default async function ContactsPage({
                 <form action={sendWeeklyNow}>
                   <input type="hidden" name="groupId" value={group.id} />
                   <SubmitButton size="sm" variant="ice" pendingLabel="Sending…" disabled={!group.weeklyReminderEnabled}>
-                    Send this week&apos;s email
+                    Send this week&apos;s reminder
                   </SubmitButton>
                 </form>
                 <Link href={`/app/contacts/reminder/${group.id}`} className="inline-flex h-9 items-center rounded-full px-3 text-xs font-semibold text-glacier">
@@ -64,7 +65,7 @@ export default async function ContactsPage({
           <Input name="name" placeholder="Group name" required />
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input type="checkbox" name="weekly" defaultChecked className="h-4 w-4" />
-            Weekly reminder email
+            Weekly reminder
           </label>
           <SubmitButton variant="outline" pendingLabel="Adding…">
             Add group
@@ -75,13 +76,15 @@ export default async function ContactsPage({
         <h2 className="font-semibold">Contacts</h2>
         <ul className="grid gap-2">
           {contacts.map((contact) => (
-            <li key={contact.id} className="flex items-center justify-between gap-3 rounded-2xl bg-white px-3 py-3 ring-1 ring-line">
+            <li key={contact.id} className="grid gap-3 rounded-2xl bg-white px-3 py-3 ring-1 ring-line">
+              <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="font-semibold">{contact.fullName}</p>
                 <p className="text-xs text-slate-500">
-                  {contact.email ?? "No email"}
-                  {contact.emailOptOut ? " · unsubscribed" : ""}
-                  {contact.phone ? ` · ${contact.phone}` : ""}
+                  {contact.phone ? formatPhone(contact.phone) : "No mobile"}
+                  {contact.email ? ` · ${contact.email}` : ""}
+                  {contact.emailOptOut ? " · email unsubscribed" : ""}
+                  {` · ${contact.isGoalie ? "Goalie" : "Skater"}`}
                 </p>
               </div>
               <div className="flex flex-wrap justify-end gap-2">
@@ -100,13 +103,38 @@ export default async function ContactsPage({
                   </SubmitButton>
                 </form>
               </div>
+              </div>
+              <details>
+                <summary className="cursor-pointer text-xs font-semibold text-glacier">Edit</summary>
+                <form action={updateContactAction} className="mt-3 grid gap-2">
+                  <input type="hidden" name="contactId" value={contact.id} />
+                  <Label htmlFor={`name-${contact.id}`}>Name</Label>
+                  <Input id={`name-${contact.id}`} name="fullName" defaultValue={contact.fullName} required />
+                  <Label htmlFor={`phone-${contact.id}`}>Mobile</Label>
+                  <Input id={`phone-${contact.id}`} name="phone" type="tel" autoComplete="tel" defaultValue={formatPhone(contact.phone)} placeholder="(401) 555-1234" required />
+                  <Label htmlFor={`email-${contact.id}`}>Email (optional)</Label>
+                  <Input id={`email-${contact.id}`} name="email" type="email" autoComplete="email" defaultValue={contact.email ?? ""} />
+                  <Label htmlFor={`position-${contact.id}`}>Position</Label>
+                  <Select id={`position-${contact.id}`} name="position" defaultValue={contact.isGoalie ? "goalie" : "skater"}>
+                    <option value="skater">Skater</option>
+                    <option value="goalie">Goalie</option>
+                  </Select>
+                  <SubmitButton size="sm" variant="outline" pendingLabel="Saving…">
+                    Save
+                  </SubmitButton>
+                </form>
+              </details>
             </li>
           ))}
         </ul>
         <form action={createContactAction} className="grid gap-2 rounded-3xl bg-white p-4 ring-1 ring-line">
           <Input name="fullName" placeholder="Name" required />
-          <Input name="email" type="email" placeholder="Email" />
-          <Input name="phone" placeholder="Phone" />
+          <Input name="phone" type="tel" autoComplete="tel" placeholder="Mobile (401) 555-1234" required />
+          <Input name="email" type="email" placeholder="Email (optional)" />
+          <Select name="position" defaultValue="skater" aria-label="Position">
+            <option value="skater">Skater</option>
+            <option value="goalie">Goalie</option>
+          </Select>
           <Select name="groupId" defaultValue="" aria-label="Group">
             <option value="">No group</option>
             {groups.map((group) => (
@@ -116,12 +144,8 @@ export default async function ContactsPage({
             ))}
           </Select>
           <label className="flex items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" name="isGoalie" className="h-4 w-4" />
-            Goalie
-          </label>
-          <label className="flex items-center gap-2 text-sm font-semibold">
             <input type="checkbox" name="isRegular" className="h-4 w-4" />
-            Regular — include in the weekly email
+            Regular — include in the weekly reminder
           </label>
           <SubmitButton pendingLabel="Saving…">Add contact</SubmitButton>
         </form>

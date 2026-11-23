@@ -26,13 +26,21 @@ import type {
   NotificationLog,
   Payment,
   Profile,
+  SmsMessage,
   Rink,
   RosterEntry,
   Skate,
   SkateTeam,
 } from "@/shared/types";
 
-export const SEED_VERSION = 5;
+export const SEED_VERSION = 6;
+
+export type SmsOptOutRow = {
+  phone: string;
+  optedOut: boolean;
+  optedOutAt: string | null;
+  updatedAt: string;
+};
 
 export type Credential = { userId: string; passwordHash: string };
 
@@ -51,6 +59,8 @@ export type DemoDb = {
   payments: Payment[];
   connectAccounts: ConnectAccount[];
   notifications: NotificationLog[];
+  smsOptOuts: SmsOptOutRow[];
+  smsMessages: SmsMessage[];
 };
 
 function filePath(): string {
@@ -76,6 +86,8 @@ export function createSeed(now = new Date()): DemoDb {
     payments: [],
     connectAccounts: [],
     notifications: [],
+    smsOptOuts: [],
+    smsMessages: [],
   };
 }
 

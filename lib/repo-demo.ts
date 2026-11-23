@@ -5,7 +5,8 @@ import { newId, newToken } from "@/lib/ids";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { clearDemoSession, readDemoSession, setDemoSession } from "@/lib/session";
 import { haversineMiles, matchesSkill, type LatLng } from "@/shared/geo";
-import { isEmail, isValidSlug, toE164 } from "@/shared/phone";
+import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone";
+import { inviteReplyPatch } from "@/shared/sms";
 import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
 import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, parsePlayerRole, priceForRole, skateIsListed, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { isWithinNextDays } from "@/shared/time";
@@ -18,6 +19,7 @@ import type {
   NotificationLog,
   Payment,
   Profile,
+  SmsMessage,
   Rink,
   RosterEntry,
   Skate,
@@ -27,6 +29,7 @@ import type {
 import {
   RepoError,
   type ConfirmBundle,
+  type PendingInvite,
   type CreateCaptainInput,
   type CreateContactInput,
   type CreateRinkInput,
@@ -230,6 +233,9 @@ export const demoRepo: Repo = {
     if (!isEmail(email)) throw new RepoError("Enter a valid email.");
     if (!isValidSlug(username)) throw new RepoError("Use a short slug: lowercase letters, numbers, and dashes.");
     if (input.password.length < 8) throw new RepoError("Use at least 8 characters for the password.");
+    const parsed = parsePlayerContact({ phone: input.phone, requirePhone: true });
+    if (!parsed.ok || !parsed.phone) throw new RepoError(parsed.ok ? "Enter a mobile number, like (401) 555-1234." : parsed.error);
+    const phone = parsed.phone;
     return updateDb((db) => {
       if (db.profiles.some((row) => row.email.toLowerCase() === email)) {
         throw new RepoError("That email already has an account.");
@@ -245,7 +251,7 @@ export const demoRepo: Repo = {
         username,
         inviteToken: newToken(),
         active: true,
-        phone: null,
+        phone,
         emailOptOut: false,
         unsubscribeToken: newToken(),
         paymentInstructions: null,
@@ -352,13 +358,9 @@ export const demoRepo: Repo = {
   async createContact(input: CreateContactInput) {
     const fullName = input.fullName.trim();
     if (fullName.length < 2) throw new RepoError("Enter a name.");
-    const email = input.email?.trim().toLowerCase() || null;
-    if (email && !isEmail(email)) throw new RepoError("That email doesn't look right.");
-    let phone: string | null = null;
-    if (input.phone?.trim()) {
-      phone = toE164(input.phone);
-      if (!phone) throw new RepoError("Use a 10-digit phone number, or leave it blank.");
-    }
+    const parsed = parsePlayerContact({ email: input.email, phone: input.phone, requirePhone: true });
+    if (!parsed.ok || !parsed.phone) throw new RepoError(parsed.ok ? "Enter a mobile number, like (401) 555-1234." : parsed.error);
+    const { email, phone } = parsed;
     return updateDb((db) => {
       const contact: Contact = {
         id: newId(),
@@ -374,6 +376,30 @@ export const demoRepo: Repo = {
         createdAt: nowIso(),
       };
       db.contacts.push(contact);
+      return contact;
+    });
+  },
+
+  async updateContact(input) {
+    const fullName = input.fullName.trim();
+    if (fullName.length < 2) throw new RepoError("Enter a name.");
+    const parsed = parsePlayerContact({ email: input.email, phone: input.phone, requirePhone: true });
+    if (!parsed.ok || !parsed.phone) throw new RepoError(parsed.ok ? "Enter a mobile number, like (401) 555-1234." : parsed.error);
+    const { email, phone } = parsed;
+    return updateDb((db) => {
+      const contact = db.contacts.find((row) => row.id === input.id && row.captainId === input.captainId);
+      if (!contact) throw new RepoError("That contact is not yours.");
+      contact.fullName = fullName;
+      contact.email = email;
+      contact.phone = phone;
+      contact.isGoalie = input.isGoalie;
+      for (const row of db.roster) {
+        if (row.contactId !== contact.id) continue;
+        row.fullName = fullName;
+        row.email = email;
+        row.phone = phone;
+        row.updatedAt = nowIso();
+      }
       return contact;
     });
   },
@@ -595,13 +621,9 @@ export const demoRepo: Repo = {
   async addManualRoster(skateId, captainId, input: ManualRosterInput) {
     const fullName = input.fullName.trim();
     if (fullName.length < 2) throw new RepoError("Enter a name.");
-    const email = input.email?.trim().toLowerCase() || null;
-    if (email && !isEmail(email)) throw new RepoError("That email doesn't look right.");
-    let phone: string | null = null;
-    if (input.phone?.trim()) {
-      phone = toE164(input.phone);
-      if (!phone) throw new RepoError("Use a 10-digit phone number, or leave it blank.");
-    }
+    const parsed = parsePlayerContact({ email: input.email, phone: input.phone, requirePhone: true });
+    if (!parsed.ok || !parsed.phone) throw new RepoError(parsed.ok ? "Enter a mobile number, like (401) 555-1234." : parsed.error);
+    const { email, phone } = parsed;
     return updateDb((db) => {
       requireOwnSkate(db, skateId, captainId);
       const stamp = nowIso();
@@ -701,6 +723,17 @@ export const demoRepo: Repo = {
     });
   },
 
+  async setCaptainPhone(captainId, phone) {
+    const parsed = parsePlayerContact({ phone, requirePhone: true });
+    if (!parsed.ok || !parsed.phone) throw new RepoError(parsed.ok ? "Enter a mobile number, like (401) 555-1234." : parsed.error);
+    const next = parsed.phone;
+    return updateDb((db) => {
+      const profile = requireProfile(db, captainId);
+      profile.phone = next;
+      return profile;
+    });
+  },
+
   async setSkatePaymentInstructions(skateId, captainId, text) {
     return updateDb((db) => {
       const skate = requireOwnSkate(db, skateId, captainId);
@@ -754,15 +787,11 @@ export const demoRepo: Repo = {
 
   async createJoinRequest(input: JoinInput) {
     const fullName = input.fullName.trim();
-    const email = input.email.trim().toLowerCase();
     if (fullName.length < 2) throw new RepoError("Enter your name.");
-    if (!isEmail(email)) throw new RepoError("Enter a valid email so we can send updates.");
+    const parsed = parsePlayerContact({ email: input.email, phone: input.phone, requirePhone: true });
+    if (!parsed.ok || !parsed.phone) throw new RepoError(parsed.ok ? "Enter a mobile number, like (401) 555-1234." : parsed.error);
+    const { email, phone } = parsed;
     const role = parsePlayerRole(input.role);
-    let phone: string | null = null;
-    if (input.phone?.trim()) {
-      phone = toE164(input.phone);
-      if (!phone) throw new RepoError("Use a 10-digit phone number, or leave it blank.");
-    }
     return updateDb((db) => {
       const skate = db.skates.find((row) => row.id === input.skateId);
       const captain = skate ? db.profiles.find((row) => row.id === skate.captainId) : undefined;
@@ -772,7 +801,9 @@ export const demoRepo: Repo = {
       if (role === "goalie" && !skate.openGoaliesToPublic) throw new RepoError("Goalie spots are not on the marketplace.");
       if (role === "skater" && !skate.openToPublic) throw new RepoError("Skater spots are not on the marketplace.");
       if (new Date(skate.startsAt).getTime() <= Date.now()) throw new RepoError("That skate already started.");
-      const existing = db.joinRequests.find((row) => row.skateId === skate.id && row.email === email);
+      const existing =
+        db.joinRequests.find((row) => row.skateId === skate.id && row.phone === phone) ??
+        (email ? db.joinRequests.find((row) => row.skateId === skate.id && row.email === email) : undefined);
       const teams = db.teams.filter((row) => row.skateId === skate.id);
       const teamId = input.teamId;
       if (teams.length && !teamId) throw new RepoError("Pick a team.");
@@ -783,6 +814,9 @@ export const demoRepo: Repo = {
       if (price > 0 && !paymentMethod) throw new RepoError("Choose cash or app.");
       if (existing) {
         if (existing.status === "pending") {
+          existing.fullName = fullName;
+          existing.email = email;
+          existing.phone = phone;
           existing.paymentMethod = paymentMethod;
           existing.teamId = teamId;
           existing.role = role;
@@ -795,7 +829,7 @@ export const demoRepo: Repo = {
       if (spotsRemaining(cap, roster, role) <= 0) {
         throw new RepoError(role === "goalie" ? "No goalie spots left." : "No skater spots left.");
       }
-      let guest = db.guests.find((row) => row.email === email);
+      let guest = db.guests.find((row) => row.phone === phone) ?? (email ? db.guests.find((row) => row.email === email) : undefined);
       if (!guest) {
         guest = {
           id: newId(),
@@ -809,7 +843,8 @@ export const demoRepo: Repo = {
         db.guests.push(guest);
       } else {
         guest.fullName = fullName;
-        if (phone) guest.phone = phone;
+        guest.phone = phone;
+        if (!guest.email && email) guest.email = email;
       }
       const request: JoinRequest = {
         id: newId(),
@@ -1091,5 +1126,113 @@ export const demoRepo: Repo = {
 
   async getGuest(id) {
     return loadDb().guests.find((row) => row.id === id) ?? null;
+  },
+
+  async isSmsOptedOut(phone) {
+    const normalized = toE164(phone) ?? phone;
+    return loadDb().smsOptOuts.some((row) => row.phone === normalized && row.optedOut);
+  },
+
+  async setSmsOptOut(phone, optedOut) {
+    const normalized = toE164(phone);
+    if (!normalized) throw new RepoError("That phone number is not valid.");
+    updateDb((db) => {
+      const row = db.smsOptOuts.find((item) => item.phone === normalized);
+      const stamp = nowIso();
+      if (row) {
+        row.optedOut = optedOut;
+        row.optedOutAt = optedOut ? stamp : null;
+        row.updatedAt = stamp;
+        return;
+      }
+      db.smsOptOuts.push({ phone: normalized, optedOut, optedOutAt: optedOut ? stamp : null, updatedAt: stamp });
+    });
+  },
+
+  async logSms(entry) {
+    return updateDb((db) => {
+      if (entry.twilioSid) {
+        const existing = db.smsMessages.find((row) => row.twilioSid === entry.twilioSid);
+        if (existing) return { message: existing, duplicate: true };
+      }
+      const message: SmsMessage = { ...entry, id: newId(), createdAt: nowIso() };
+      db.smsMessages.unshift(message);
+      return { message, duplicate: false };
+    });
+  },
+
+  async updateSmsStatus(twilioSid, status, error) {
+    updateDb((db) => {
+      const row = db.smsMessages.find((item) => item.twilioSid === twilioSid);
+      if (!row) return;
+      row.status = status;
+      row.error = error;
+    });
+  },
+
+  async latestSmsByRoster(skateId) {
+    const latest = new Map<string, SmsMessage>();
+    for (const row of loadDb().smsMessages) {
+      if (row.skateId !== skateId || row.direction !== "outbound" || !row.rosterId) continue;
+      const current = latest.get(row.rosterId);
+      if (!current || row.createdAt > current.createdAt) latest.set(row.rosterId, row);
+    }
+    return [...latest.values()].map((row) => ({
+      rosterId: row.rosterId as string,
+      status: row.status,
+      error: row.error,
+    }));
+  },
+
+  async optedOutPhones(phones) {
+    const wanted = new Set(phones);
+    return loadDb()
+      .smsOptOuts.filter((row) => row.optedOut && wanted.has(row.phone))
+      .map((row) => row.phone);
+  },
+
+  async latestSmsTo(phone) {
+    const normalized = toE164(phone) ?? phone;
+    return loadDb().smsMessages.find((row) => row.direction === "outbound" && row.toPhone === normalized) ?? null;
+  },
+
+  async latestPendingInvite(phone): Promise<PendingInvite | null> {
+    const normalized = toE164(phone);
+    if (!normalized) return null;
+    const db = loadDb();
+    const contactIds = new Set(db.contacts.filter((row) => row.phone === normalized).map((row) => row.id));
+    const guestIds = new Set(db.guests.filter((row) => row.phone === normalized).map((row) => row.id));
+    const matches = db.roster
+      .filter((row) => {
+        if (row.status !== "pending") return false;
+        if (row.phone === normalized) return true;
+        if (row.contactId && contactIds.has(row.contactId)) return true;
+        if (row.guestSkaterId && guestIds.has(row.guestSkaterId)) return true;
+        return false;
+      })
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || b.createdAt.localeCompare(a.createdAt));
+    for (const roster of matches) {
+      const skate = db.skates.find((row) => row.id === roster.skateId);
+      if (!skate || skate.status === "cancelled") continue;
+      const rink = db.rinks.find((row) => row.id === skate.rinkId);
+      if (!rink) continue;
+      return { roster, skate, rink };
+    }
+    return null;
+  },
+
+  async applyInviteReply(rosterId, status) {
+    return updateDb((db) => {
+      const row = db.roster.find((entry) => entry.id === rosterId);
+      if (!row) throw new RepoError("That invite is gone.");
+      const skate = db.skates.find((item) => item.id === row.skateId);
+      if (!skate || skate.status === "cancelled") throw new RepoError("This skate was cancelled.");
+      const patch = inviteReplyPatch(row, priceForRole(skate, row.role), status);
+      row.status = patch.status;
+      row.paymentStatus = patch.paymentStatus;
+      row.paymentMethod = patch.paymentMethod;
+      row.updatedAt = nowIso();
+      return row;
+    });
   },
 };

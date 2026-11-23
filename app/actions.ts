@@ -11,6 +11,7 @@ import { setFlash } from "@/lib/session";
 import { clearFlash } from "@/lib/session";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
 import { summarizeDeliveries } from "@/shared/notify-rules";
+import { captainRequestSms } from "@/shared/sms";
 import { invitePaymentLines, parsePaymentMethod, paymentChoiceDetail, resolvePaymentInstructions } from "@/shared/payments";
 import { captainRequestSubject, parseGoaliePriceMode, parsePlayerRole, priceForRole, roleLabel, roleSpotLine } from "@/shared/roster";
 import { dollarsToCents, formatUsd } from "@/shared/format";
@@ -81,6 +82,7 @@ export async function createCaptainAction(_state: ActionState, formData: FormDat
       email: String(formData.get("email") ?? ""),
       username: String(formData.get("username") ?? ""),
       password,
+      phone: String(formData.get("phone") ?? ""),
     });
     if (!profile.username) return { error: "Captain was created without a link." };
     await setFlash({
@@ -370,12 +372,16 @@ export async function sendWeeklyNow(formData: FormData) {
   const groupId = String(formData.get("groupId") ?? "");
   try {
     const result = await sendWeeklyReminders({ groupId, captainId: profile.id, force: true });
-    const text = result.note ?? `Emailed ${result.emailed} regulars.`;
+    const text = result.note ?? `Sent ${result.emailed} reminders.`;
     redirect(`/app/contacts?notice=${encodeURIComponent(text)}`);
   } catch (error) {
     unstable_rethrow(error);
     redirect(`/app/contacts?notice=${encodeURIComponent(message(error))}`);
   }
+}
+
+function positionIsGoalie(formData: FormData): boolean {
+  return String(formData.get("position") ?? "") === "goalie";
 }
 
 export async function createContactAction(formData: FormData) {
@@ -388,7 +394,24 @@ export async function createContactAction(formData: FormData) {
       email: String(formData.get("email") ?? ""),
       phone: String(formData.get("phone") ?? ""),
       isRegular: formData.get("isRegular") === "on",
-      isGoalie: formData.get("isGoalie") === "on",
+      isGoalie: positionIsGoalie(formData),
+    });
+  } catch (error) {
+    redirect(`/app/contacts?notice=${encodeURIComponent(message(error))}`);
+  }
+  revalidatePath("/app/contacts");
+}
+
+export async function updateContactAction(formData: FormData) {
+  const { repo, profile } = await captain();
+  try {
+    await repo.updateContact({
+      id: String(formData.get("contactId") ?? ""),
+      captainId: profile.id,
+      fullName: String(formData.get("fullName") ?? ""),
+      email: String(formData.get("email") ?? ""),
+      phone: String(formData.get("phone") ?? ""),
+      isGoalie: positionIsGoalie(formData),
     });
   } catch (error) {
     redirect(`/app/contacts?notice=${encodeURIComponent(message(error))}`);
@@ -445,6 +468,7 @@ export async function decideJoin(formData: FormData) {
               : "The captain can't take this request. The spot was not held.",
           name: result.request.fullName,
           email: result.request.email,
+          phone: result.request.phone,
           emailOptOut: guest.emailOptOut,
           unsubscribeToken: guest.unsubscribeToken,
           skate,
@@ -494,9 +518,10 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
           await statusMessage({
             template: "join_received",
             subject: `Request received — ${skate.title}`,
-            detail: `The captain has your ${roleLabel(request.role).toLowerCase()} request. You'll get another email when it's approved or declined. ${roleSpotLine(request.role, priceForRole(skate, request.role))} ${priceForRole(skate, request.role) > 0 ? invitePaymentLines(request.paymentMethod, instructions).join(" ") : ""}`.trim(),
+            detail: `The captain has your ${roleLabel(request.role).toLowerCase()} request. You'll get another message when it's approved or declined. ${roleSpotLine(request.role, priceForRole(skate, request.role))} ${priceForRole(skate, request.role) > 0 ? invitePaymentLines(request.paymentMethod, instructions).join(" ") : ""}`.trim(),
             name: request.fullName,
             email: request.email,
+            phone: request.phone,
             emailOptOut: guest.emailOptOut,
             unsubscribeToken: guest.unsubscribeToken,
             skate,
@@ -505,16 +530,26 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
             actionUrl: view,
           }),
         );
-        if (captain && !captain.emailOptOut) {
+        if (captain) {
+          const reviewUrl = `${await appUrl()}/app/requests`;
+          const whenShort = formatWhenShort(skate.startsAt);
           await notify({
             template: "join_received_captain",
             toEmail: captain.email,
-            emailOptOut: false,
-            subject: captainRequestSubject(request.role, request.fullName, formatWhenShort(skate.startsAt)),
-            text: `${request.fullName} (${request.email}) wants a ${roleLabel(request.role).toLowerCase()} spot at ${skate.title}, ${formatSafe(skate.startsAt)} at ${rink.name}. ${roleSpotLine(request.role, priceForRole(skate, request.role))} Review: ${(await appUrl())}/app/requests`,
-            html: `<p>${request.fullName} wants a ${roleLabel(request.role).toLowerCase()} spot at ${skate.title}. ${roleSpotLine(request.role, priceForRole(skate, request.role))}</p><p><a href="${(await appUrl())}/app/requests">Review requests</a></p>`,
+            toPhone: captain.phone,
+            emailOptOut: captain.emailOptOut,
+            subject: captainRequestSubject(request.role, request.fullName, whenShort),
+            smsBody: captainRequestSms({
+              role: request.role,
+              name: request.fullName,
+              whenShort,
+              title: skate.title,
+              reviewUrl,
+            }),
+            text: `${request.fullName} (${request.phone ?? request.email ?? "no contact"}) wants a ${roleLabel(request.role).toLowerCase()} spot at ${skate.title}, ${formatSafe(skate.startsAt)} at ${rink.name}. ${roleSpotLine(request.role, priceForRole(skate, request.role))} Review: ${reviewUrl}`,
+            html: `<p>${request.fullName} wants a ${roleLabel(request.role).toLowerCase()} spot at ${skate.title}. ${roleSpotLine(request.role, priceForRole(skate, request.role))}</p><p><a href="${reviewUrl}">Review requests</a></p>`,
             skateId: skate.id,
-            metadata: { unsubscribeUrl: `${(await appUrl())}/unsubscribe/${captain.unsubscribeToken}` },
+            metadata: { unsubscribeUrl: `${await appUrl()}/unsubscribe/${captain.unsubscribeToken}` },
           });
         }
       }
@@ -569,6 +604,7 @@ export async function confirmChoice(formData: FormData) {
             detail,
             name: target.name,
             email: target.email,
+            phone: target.phone,
             emailOptOut: target.emailOptOut,
             unsubscribeToken: target.unsubscribeToken,
             skate: bundle.skate,
@@ -595,6 +631,16 @@ export async function setRosterPayment(formData: FormData) {
   if (status !== "paid" && status !== "unpaid") return;
   await repo.setRosterPayment(String(formData.get("rosterId") ?? ""), profile.id, status);
   revalidatePath(`/app/skates/${skateId}`);
+}
+
+export async function saveCaptainPhone(formData: FormData) {
+  const { repo, profile } = await captain();
+  try {
+    await repo.setCaptainPhone(profile.id, String(formData.get("phone") ?? ""));
+  } catch (error) {
+    redirect(`/app/account?notice=${encodeURIComponent(message(error))}`);
+  }
+  revalidatePath("/app/account");
 }
 
 export async function savePaymentInstructions(formData: FormData) {
@@ -660,7 +706,7 @@ export async function startCheckout(formData: FormData) {
   if (!stripe || !connect?.chargesEnabled) redirect(`/pay/mock/${payment.id}?token=${encodeURIComponent(token)}`);
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
-    customer_email: bundle.request.email,
+    ...(bundle.request.email ? { customer_email: bundle.request.email } : {}),
     line_items: [
       {
         quantity: 1,
@@ -708,6 +754,7 @@ async function sendReceipt(skateId: string, rosterId: string | null, amountCents
       detail: receiptDetail(amountCents, skate.title),
       name: target.name,
       email: target.email,
+      phone: target.phone,
       emailOptOut: target.emailOptOut,
       unsubscribeToken: target.unsubscribeToken,
       skate,

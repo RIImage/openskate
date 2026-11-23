@@ -15,12 +15,12 @@ export default async function InvitePreviewPage({ params }: { params: Promise<{ 
   if (!rink) notFound();
   const roster = await repo.listRoster(id);
   const teams = await repo.listTeams(id);
-  const player = roster.find((row) => row.teamId && row.email) ?? roster.find((row) => row.email) ?? roster[0];
+  const player = roster.find((row) => row.teamId && (row.phone || row.email)) ?? roster.find((row) => row.phone || row.email) ?? roster[0];
   if (!player) {
     return (
       <>
         <h1 className="font-display text-4xl uppercase">Invite preview</h1>
-        <p className="text-sm text-slate-600">Add a player with an email before previewing the invite.</p>
+        <p className="text-sm text-slate-600">Add a player before previewing the invite.</p>
         <Link href={`/app/skates/${id}`} className="text-sm font-semibold text-glacier">
           Back to roster
         </Link>
@@ -41,12 +41,17 @@ export default async function InvitePreviewPage({ params }: { params: Promise<{ 
   return (
     <>
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-4xl uppercase leading-none">Invite email</h1>
+        <h1 className="font-display text-4xl uppercase leading-none">Invite</h1>
         <Link href={`/app/skates/${id}`} className="text-sm font-semibold text-glacier">
           Roster
         </Link>
       </div>
-      <p className="text-sm text-slate-600">This is the message {player.fullName} receives. Same HTML goes out through Resend.</p>
+      <p className="text-sm text-slate-600">
+        {player.fullName} gets the text when they have a mobile number. Email is only the fallback.
+      </p>
+      {message.smsBody ? (
+        <pre className="whitespace-pre-wrap rounded-3xl bg-white p-4 text-sm ring-1 ring-line">{message.smsBody}</pre>
+      ) : null}
       <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-line">
         <div className="grid gap-1 border-b border-line px-4 py-3 text-sm">
           <p>
@@ -55,7 +60,7 @@ export default async function InvitePreviewPage({ params }: { params: Promise<{ 
           </p>
           <p>
             <span className="text-slate-500">To </span>
-            {player.email ?? "no email on file"}
+            {player.phone ?? player.email ?? "no contact on file"}
           </p>
           <p>
             <span className="text-slate-500">Subject </span>

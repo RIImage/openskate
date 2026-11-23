@@ -23,7 +23,7 @@ Roles live on `profiles.role`: `admin` or `captain`. A person with an Auth user 
 
 **Each captain has one shareable URL:** `NEXT_PUBLIC_APP_URL/c/[slug]`. Opening it shows a login for that captain. They sign in with the email or username and the password Joseph set, and land on `/app`. A matching `?t=` invite token still opens the same login. A wrong token does not.
 
-**Skaters do not get accounts in v1.** To request an open spot they enter name, email, and an optional phone. The app stores a guest row keyed by email. Status, payment, and roster confirmations use tokenized links (`/request/[token]`, `/confirm/[token]`).
+**Skaters do not get accounts in v1.** To request an open spot they enter name and mobile. Email is optional. The app stores a guest row keyed by phone, or by email when that is all they gave. Status, payment, and roster confirmations use tokenized links (`/request/[token]`, `/confirm/[token]`) and IN/OUT texts.
 
 ## Product
 
@@ -37,13 +37,13 @@ A skater requests a spot. The captain approves or declines. Approval holds a ros
 
 Roster players confirm In or Out from their personal link. No account.
 
-## Notifications (email only)
+## Notifications (SMS first, email fallback)
 
-v1 sends **email only**, through Resend (free tier, 3,000 emails/month). There is no Twilio package and no SMS control in the UI.
+Texts go out through Twilio when the recipient has a phone and SMS is enabled. Resend remains the fallback when there is no phone, and when SMS is explicitly off. Opted-out numbers are not emailed.
 
 `notify()` is channel-agnostic: a recipient, a template, and data. The email provider is Resend. When `RESEND_API_KEY` is missing, the app still runs and writes a `mock_sent` row to `notification_log` so local development has a record.
 
-A disabled SMS provider module exists behind `SMS_ENABLED` (default off, and not set in the required env). It does not import Twilio. Push is a no-op hook for Expo later. Neither channel is used by the v1 screens.
+`SMS_ENABLED` defaults on when `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER` are set. The Twilio client is server-only. Push is still a no-op hook for Expo later.
 
 Emails:
 
@@ -58,7 +58,7 @@ Every email includes an unsubscribe link. `/unsubscribe/[token]` sets `email_opt
 
 `notification_log` stores channel, template, recipient, status, provider, provider id, and error.
 
-The per-skate action is **Email confirm links**. It is email, not SMS.
+The per-skate action is **Text confirm links**. It sends SMS when the player has a phone, and email when they do not.
 
 ## Payments
 
@@ -102,8 +102,8 @@ Main routes:
 1. **Now — web MVP.** Demo mode for local use. Supabase, Resend, and Vercel for production. Cash and app payments. Stripe stays off.
 2. **Go-live for Joseph.** Create the Supabase project, disable signup, bootstrap the admin, Resend domain (or `onboarding@resend.dev` while testing), Vercel env and cron. Stripe Connect is a later switch (`STRIPE_ENABLED=true`).
 3. **Later — Expo app.** Reuse `shared/` types, geo, roster rules, and templates. Add Expo push through the existing push hook.
-4. **Later — SMS.** Turn on `SMS_ENABLED` and implement the disabled provider (Twilio or another vendor) without redesigning `notify()` or the log table. Trial accounts can only text verified numbers, prefix messages, and US local numbers need A2P 10DLC (or a verified toll-free number). Not part of v1 setup.
+4. **SMS.** Twilio is the primary channel. Trial accounts can only text verified numbers. US local numbers need A2P 10DLC (or a verified toll-free number) for reliable delivery. Apply `supabase/migrations/20261123160000_sms.sql` and set the inbound webhook to `/api/sms/inbound`.
 
 ## Out of scope for v1
 
-Public signup, skater accounts, in-app chat, native apps, and SMS in the UI.
+Public signup, skater accounts, in-app chat, and native apps.

@@ -102,7 +102,9 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
         </div>
         <section id="request" className="rounded-3xl bg-white p-5 ring-1 ring-line">
           <h2 className="font-display text-3xl uppercase">Request a spot</h2>
-          <p className="mt-1 text-sm text-slate-600">Name and email only. Pick skater or goalie. You&apos;ll get a link to track the request. No account.</p>
+          <p className="mt-1 text-sm text-slate-600">
+            Name and mobile. This skate is {skate.skillLevel}. Pick skater or goalie. You&apos;ll get a text with a link. No account.
+          </p>
           {full ? (
             <p className="mt-4 rounded-2xl bg-amber-50 px-3 py-3 text-sm text-amber-950">Skater and goalie spots are full.</p>
           ) : (
@@ -113,12 +115,12 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
                 <Input id="fullName" name="fullName" autoComplete="name" required />
               </div>
               <div className="grid gap-1">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" name="email" type="email" autoComplete="email" required />
+                <Label htmlFor="phone">Mobile phone</Label>
+                <Input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="(401) 555-1234" required />
               </div>
               <div className="grid gap-1">
-                <Label htmlFor="phone">Phone (optional)</Label>
-                <Input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="(401) 555-0100" />
+                <Label htmlFor="email">Email (optional)</Label>
+                <Input id="email" name="email" type="email" autoComplete="email" />
               </div>
               <SpotRequestFields
                 teams={teams}

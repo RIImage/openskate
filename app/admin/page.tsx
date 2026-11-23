@@ -5,6 +5,8 @@ import { CopyButton, StateForm, SubmitButton } from "@/components/bits";
 import { Mark } from "@/components/brand";
 import { Input, Label } from "@/components/ui/input";
 import { appUrl, isDemoMode } from "@/lib/env";
+import { formatPhone } from "@/shared/phone";
+import { smsEnabled } from "@/shared/sms";
 import { getRepo } from "@/lib/repo";
 import { readFlash } from "@/lib/session";
 import { one } from "@/lib/query";
@@ -59,6 +61,7 @@ export default async function AdminPage({
   const origin = await appUrl();
   const log = await repo.listNotifications({ limit: 12 });
   const resendOn = Boolean(process.env.RESEND_API_KEY);
+  const textsOn = smsEnabled(process.env);
 
   return (
     <main className="mx-auto grid max-w-3xl gap-5 px-4 py-6">
@@ -122,6 +125,10 @@ export default async function AdminPage({
             <Input id="email" name="email" type="email" required />
           </div>
           <div className="grid gap-1">
+            <Label htmlFor="phone">Mobile</Label>
+            <Input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="(401) 555-1234" required />
+          </div>
+          <div className="grid gap-1">
             <Label htmlFor="username">Username / slug</Label>
             <Input id="username" name="username" placeholder="ricci" required />
           </div>
@@ -140,7 +147,10 @@ export default async function AdminPage({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h2 className="font-semibold">{captain.fullName}</h2>
-                  <p className="text-sm text-slate-600">{captain.email}</p>
+                  <p className="text-sm text-slate-600">
+                    {captain.email}
+                    {captain.phone ? ` · ${formatPhone(captain.phone)}` : " · no mobile"}
+                  </p>
                   {link ? <p className="mt-1 break-all font-mono text-sm">{link}</p> : null}
                   <p className="text-xs text-slate-500">{captain.active ? "Active" : "Paused"}</p>
                 </div>
@@ -167,17 +177,19 @@ export default async function AdminPage({
         })}
       </ul>
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
-        <h2 className="font-semibold">Recent email</h2>
+        <h2 className="font-semibold">Recent messages</h2>
         <p className="mt-1 text-sm text-slate-600">
-          {resendOn
-            ? "Resend is configured. Sent mail is logged here with the provider id."
-            : "RESEND_API_KEY is not set, so messages are logged as mock sends and not delivered."}
+          {textsOn
+            ? "Texts go out through Twilio when the person has a mobile number. Email is the fallback when they don't."
+            : "SMS is off, so messages with an email still go through Resend."}{" "}
+          {resendOn ? "Resend is configured." : "RESEND_API_KEY is not set, so email is logged as a mock send."} Trial
+          Twilio accounts only deliver to verified numbers. A failed text is logged here and does not stop the page.
         </p>
         {log.length === 0 ? <p className="mt-3 text-sm text-slate-500">Nothing sent yet.</p> : null}
         <ul className="mt-3 grid gap-2">
           {log.map((row) => (
             <li key={row.id} className="text-sm">
-              <span className="font-semibold">{row.status}</span> · {row.template} · {row.recipient}
+              <span className="font-semibold">{row.status}</span> · {row.channel} · {row.template} · {row.recipient}
               {row.providerId ? <span className="text-slate-500"> · {row.providerId}</span> : null}
               {row.error ? <span className="text-red-700"> · {row.error}</span> : null}
             </li>
