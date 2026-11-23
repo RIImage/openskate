@@ -173,6 +173,7 @@ export type Repo = {
   listCaptains(): Promise<Profile[]>;
   createCaptain(input: CreateCaptainInput): Promise<Profile>;
   resetCaptainPassword(id: string, password: string): Promise<Profile>;
+  changeOwnPassword(currentPassword: string, newPassword: string): Promise<void>;
   setCaptainActive(id: string, active: boolean): Promise<Profile>;
   getCaptainBySlug(slug: string): Promise<Profile | null>;
   listRinks(): Promise<Rink[]>;

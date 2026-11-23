@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { logout, saveCaptainPhone, savePaymentInstructions } from "@/app/actions";
 import { Notice } from "@/components/brand";
+import { ChangePasswordForm } from "@/components/change-password-form";
 import { CopyButton, SubmitButton } from "@/components/bits";
 import { Input, TextArea } from "@/components/ui/input";
 import { formatPhone } from "@/shared/phone";
@@ -54,6 +55,9 @@ export default async function AccountPage({
             Save instructions
           </SubmitButton>
         </form>
+        <h2 className="mt-6 text-lg font-semibold">Change password</h2>
+        <p className="mt-1 text-sm text-slate-600">Enter the password you use now, then choose a new one.</p>
+        <ChangePasswordForm className="mt-3 grid gap-3" />
         <div className="mt-4 flex flex-wrap gap-2">
           {stripeEnabled() ? (
             <Link href="/app/connect" className="inline-flex h-11 items-center rounded-full bg-ink px-4 text-sm font-semibold text-white">

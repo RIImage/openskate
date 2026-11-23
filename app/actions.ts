@@ -54,12 +54,34 @@ export async function loginCaptain(_state: ActionState, formData: FormData): Pro
 
 export async function loginAdmin(_state: ActionState, formData: FormData): Promise<ActionState> {
   const repo = await getRepo();
-  const profile = await repo.signIn(String(formData.get("identifier") ?? ""), String(formData.get("password") ?? ""));
+  const identifier = String(formData.get("email") ?? formData.get("identifier") ?? "");
+  const password = String(formData.get("current-password") ?? formData.get("password") ?? "");
+  const profile = await repo.signIn(identifier, password);
   if (!profile || profile.role !== "admin") {
     if (profile) await repo.signOut();
     return { error: "That is not an admin sign-in." };
   }
   redirect("/admin");
+}
+
+export async function changeOwnPassword(_state: ActionState, formData: FormData): Promise<ActionState> {
+  const repo = await getRepo();
+  const profile = await repo.currentProfile();
+  if (!profile || (profile.role !== "admin" && profile.role !== "captain")) redirect("/admin");
+  const currentPassword = String(formData.get("current-password") ?? "");
+  const newPassword = String(formData.get("new-password") ?? "");
+  const confirmPassword = String(formData.get("confirm-password") ?? "");
+  if (newPassword.length < 8) return { error: "Use at least 8 characters for the password." };
+  if (newPassword !== confirmPassword) return { error: "New password and confirmation do not match." };
+  try {
+    await repo.changeOwnPassword(currentPassword, newPassword);
+  } catch (error) {
+    unstable_rethrow(error);
+    if (error instanceof RepoError) return { error: error.message };
+    return { error: "Could not update the password." };
+  }
+  const next = profile.role === "admin" ? "/admin/password" : "/app/account";
+  redirect(`${next}?notice=${encodeURIComponent("Password updated")}`);
 }
 
 export async function logout() {
