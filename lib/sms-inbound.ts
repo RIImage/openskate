@@ -7,7 +7,7 @@ import { getRepo, type Repo } from "@/lib/repo";
 import { publicTwilioUrl, readTwilioForm, sendTwilioSms, twiml, validateTwilioRequest } from "@/lib/sms";
 import { toE164 } from "@/shared/phone";
 import { priceForRole } from "@/shared/roster";
-import { parseInboundBody, planInbound } from "@/shared/sms";
+import { ensureSmsCompliance, parseInboundBody, planInbound } from "@/shared/sms";
 import { formatWhenShort } from "@/shared/time";
 import type { SmsMessage } from "@/shared/types";
 
@@ -108,12 +108,19 @@ async function recordReply(
   reply: string,
   pending: { skate: { id: string }; roster: { id: string; contactId: string | null } } | null,
 ): Promise<boolean> {
-  const sent = await sendTwilioSms(from, reply);
+  let includeStop = true;
+  try {
+    includeStop = !(await repo.hasOutboundSms(from));
+  } catch (error) {
+    console.error(error);
+  }
+  const body = ensureSmsCompliance(reply, { includeStop });
+  const sent = await sendTwilioSms(from, body);
   const entry: Omit<SmsMessage, "id" | "createdAt"> = {
     direction: "outbound",
     fromPhone: process.env.TWILIO_FROM_NUMBER ?? to,
     toPhone: from,
-    body: reply,
+    body,
     twilioSid: sent.sid,
     status: sent.error ? "failed" : sent.mock ? "mock_sent" : "queued",
     skateId: pending?.skate.id ?? null,

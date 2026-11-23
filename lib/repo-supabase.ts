@@ -1861,6 +1861,20 @@ export async function createSupabaseRepo(): Promise<Repo> {
       if (error) console.error(error);
     },
 
+    async hasOutboundSms(phone) {
+      const service = admin ?? supabase;
+      const normalized = toE164(phone) ?? phone;
+      const { data, error } = await service
+        .from("sms_messages")
+        .select("id")
+        .eq("direction", "outbound")
+        .eq("to_phone", normalized)
+        .in("status", ["queued", "sending", "sent", "delivered", "accepted", "mock_sent"])
+        .limit(1);
+      if (error) throw new RepoError(error.message);
+      return (data ?? []).length > 0;
+    },
+
     async paidClaimByPhone(phone) {
       const service = adminOrThrow(admin);
       const normalized = toE164(phone);

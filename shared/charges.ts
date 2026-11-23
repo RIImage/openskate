@@ -96,10 +96,10 @@ export function paymentReminderText(input: {
 }
 
 export function paidClaimText(input: { playerName: string; owedCents: number; reviewUrl: string }): string {
-  return fitSms(`${input.playerName} says they paid ${formatUsd(input.owedCents)}. Confirm it: ${input.reviewUrl}`);
+  return fitSms(`Open Skate: ${input.playerName} says they paid ${formatUsd(input.owedCents)}. Confirm it: ${input.reviewUrl}`);
 }
 
 export function paidClaimReply(captainName: string, owedCents: number): string {
-  if (owedCents <= 0) return "Got it. Your captain still confirms when the payment shows up.";
-  return fitSms(`Got it. ${captainName} will confirm your ${formatUsd(owedCents)} payment.`);
+  if (owedCents <= 0) return "Open Skate: got it. Your captain still confirms when the payment shows up.";
+  return fitSms(`Open Skate: got it. ${captainName} will confirm your ${formatUsd(owedCents)} payment.`);
 }

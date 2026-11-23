@@ -5,6 +5,7 @@ import {
   SMS_MAX,
   captainRequestSms,
   chooseChannel,
+  ensureSmsCompliance,
   fitSms,
   inviteSms,
   parseInboundBody,
@@ -153,10 +154,33 @@ describe("outbound texts", () => {
       title: "Thursday B",
       reviewUrl: "https://open-skate.vercel.app/app/requests",
     });
-    expect(goalie.startsWith("Goalie request:")).toBe(true);
-    expect(skater.startsWith("Skater request:")).toBe(true);
+    expect(goalie.startsWith("Open Skate: Goalie request:")).toBe(true);
+    expect(skater.startsWith("Open Skate: Skater request:")).toBe(true);
+    expect(goalie).toContain("Open Skate");
     expect(goalie.length).toBeLessThanOrEqual(SMS_MAX);
     expect(fitSms("short")).toBe("short");
+  });
+});
+
+describe("sms compliance", () => {
+  it("brands every text and adds STOP only on the first one", () => {
+    expect(ensureSmsCompliance("Goalie request: Alex.")).toBe("Open Skate: Goalie request: Alex.");
+    expect(ensureSmsCompliance("Open Skate: you're on.", { includeStop: true })).toBe(
+      "Open Skate: you're on. Reply STOP to opt out.",
+    );
+    expect(ensureSmsCompliance("Open Skate: you're on. Reply STOP to opt out.", { includeStop: true })).toBe(
+      "Open Skate: you're on. Reply STOP to opt out.",
+    );
+    const long = ensureSmsCompliance(`${"Payment details ".repeat(40)} https://open-skate.vercel.app/confirm/tok`, {
+      includeStop: true,
+    });
+    expect(long).toContain("Open Skate");
+    expect(long).toContain("https://open-skate.vercel.app/confirm/tok");
+    expect(long).toContain("Reply STOP to opt out.");
+    expect(long.length).toBeLessThanOrEqual(SMS_MAX);
+    expect(SMS_HELP).toBe(
+      "Open Skate: pickup hockey skate texts. Contact rhodeislandimage@gmail.com. Reply STOP to opt out.",
+    );
   });
 });
 

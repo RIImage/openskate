@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requestJoin } from "@/app/actions";
 import { Wordmark } from "@/components/brand";
+import { SiteFooter } from "@/components/site-footer";
 import { ShareLink, StateForm } from "@/components/bits";
 import { SpotRequestFields } from "@/components/spot-request";
 import { SkillBadge } from "@/components/ui/badge";
@@ -117,6 +118,16 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
               <div className="grid gap-1">
                 <Label htmlFor="phone">Mobile phone</Label>
                 <Input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="(401) 555-1234" required />
+                <p className="text-xs leading-relaxed text-slate-500">
+                  By entering your mobile number you agree to receive texts from Open Skate about this skate (invites, confirmations, payment reminders). Msg &amp; data rates may apply. Msg frequency varies. Reply STOP to opt out, HELP for help.{" "}
+                  <a className="font-semibold text-glacier" href="/privacy">
+                    Privacy
+                  </a>
+                  {" · "}
+                  <a className="font-semibold text-glacier" href="/terms">
+                    Terms
+                  </a>
+                </p>
               </div>
               <div className="grid gap-1">
                 <Label htmlFor="email">Email (optional)</Label>
@@ -135,6 +146,7 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
           )}
         </section>
       </main>
+      <SiteFooter />
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { emailFrom } from "@/lib/env";
 import { getRepo } from "@/lib/repo";
 import { sendTwilioSms } from "@/lib/sms";
 import { shouldSendEmail } from "@/shared/notify-rules";
-import { chooseChannel, fitSms, smsEnabled } from "@/shared/sms";
+import { chooseChannel, ensureSmsCompliance, smsEnabled } from "@/shared/sms";
 import { toE164 } from "@/shared/phone";
 import type { NotificationLog, NotifyChannel, SmsMessage } from "@/shared/types";
 
@@ -141,7 +141,13 @@ async function sendSms(
   message: Outbound,
   phone: string,
 ): Promise<NotificationLog> {
-  const body = fitSms(message.smsBody || message.text || message.subject);
+  let includeStop = true;
+  try {
+    includeStop = !(await repo.hasOutboundSms(phone));
+  } catch (error) {
+    console.error(error);
+  }
+  const body = ensureSmsCompliance(message.smsBody || message.text || message.subject, { includeStop });
   const result = await sendTwilioSms(phone, body);
   const status = result.error ? "failed" : result.mock ? "mock_sent" : "sent";
   const sms: Omit<SmsMessage, "id" | "createdAt"> = {

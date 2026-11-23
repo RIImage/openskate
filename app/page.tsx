@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
+import { SiteFooter } from "@/components/site-footer";
 import { SkillBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getRepo } from "@/lib/repo";
@@ -69,6 +70,7 @@ export default async function HomePage() {
           </ul>
         )}
       </main>
+      <SiteFooter />
     </div>
   );
 }

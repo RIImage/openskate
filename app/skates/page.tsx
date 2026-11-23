@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
+import { SiteFooter } from "@/components/site-footer";
 import { UseLocation } from "@/components/bits";
 import { SkillBadge } from "@/components/ui/badge";
 import { getRepo } from "@/lib/repo";
@@ -153,10 +154,11 @@ export default async function MarketplacePage({
             ))}
           </ul>
         )}
-        <p className="pb-6 text-sm text-slate-500">
+        <p className="text-sm text-slate-500">
           Run by Joseph Morel in East Greenwich. Skaters don&apos;t need an account. Captains sign in from the link Joseph sends.
         </p>
       </main>
+      <SiteFooter />
     </div>
   );
 }

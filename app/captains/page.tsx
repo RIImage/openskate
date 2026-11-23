@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
+import { SiteFooter } from "@/components/site-footer";
 
 export default function CaptainsPage() {
   return (
@@ -16,6 +17,7 @@ export default function CaptainsPage() {
       <Link href="/admin" className="text-sm font-semibold text-ink">
         Admin
       </Link>
+      <SiteFooter />
     </main>
   );
 }

@@ -93,8 +93,26 @@ export function parseInboundBody(body: string): InboundIntent {
   return { kind: "unknown" };
 }
 
+export const SMS_STOP = "Reply STOP to opt out.";
+
 export const SMS_HELP =
-  "Open Skate: reply IN, YES, or 1 to accept your latest invite. OUT, NO, or 2 declines. PAID tells your captain you sent the money. STOP opts out. START opts back in.";
+  "Open Skate: pickup hockey skate texts. Contact rhodeislandimage@gmail.com. Reply STOP to opt out.";
+
+/** Brand every text, and put the opt-out line on the first text a number receives. */
+export function ensureSmsCompliance(body: string, options?: { includeStop?: boolean }): string {
+  let text = body.replace(/\s+/g, " ").trim();
+  if (!/open skate/i.test(text)) text = `Open Skate: ${text}`;
+  const needStop = Boolean(options?.includeStop) && !/reply stop to opt out/i.test(text);
+  if (!needStop) return fitSms(text);
+  const withStop = `${text} ${SMS_STOP}`;
+  if (withStop.length <= SMS_MAX) return withStop;
+  const url = text.match(/https?:\/\/\S+/)?.[0];
+  const reserved = SMS_STOP.length + 1 + (url ? url.length + 1 : 0);
+  const budget = Math.max(0, SMS_MAX - reserved);
+  let head = (url ? text.replace(url, "") : text).replace(/\s+/g, " ").trim();
+  if (head.length > budget) head = `${head.slice(0, Math.max(0, budget - 1)).trimEnd()}…`;
+  return [head, url, SMS_STOP].filter(Boolean).join(" ");
+}
 
 export function planInbound(
   intent: InboundIntent,
@@ -178,7 +196,7 @@ export function noticeSms(input: { detail: string; whenShort: string; rinkName: 
 }
 
 export function weeklySms(input: { groupName: string; lines: string[] }): string {
-  return fitSms([`${input.groupName} this week:`, ...input.lines, "Reply STOP to opt out."].join(" "));
+  return fitSms([`Open Skate: ${input.groupName} this week:`, ...input.lines, SMS_STOP].join(" "));
 }
 
 export function captainRequestSms(input: {
@@ -189,7 +207,7 @@ export function captainRequestSms(input: {
   reviewUrl: string;
 }): string {
   const who = input.role === "goalie" ? "Goalie request" : "Skater request";
-  return fitSms(`${who}: ${input.name} for ${input.whenShort} (${input.title}). Review: ${input.reviewUrl}`);
+  return fitSms(`Open Skate: ${who}: ${input.name} for ${input.whenShort} (${input.title}). Review: ${input.reviewUrl}`);
 }
 
 export type SmsIndicator = "sent" | "delivered" | "failed" | "opted_out";

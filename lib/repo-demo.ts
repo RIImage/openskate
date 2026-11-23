@@ -1461,6 +1461,14 @@ export const demoRepo: Repo = {
     });
   },
 
+  async hasOutboundSms(phone) {
+    const normalized = toE164(phone) ?? phone;
+    const seen = new Set(["queued", "sending", "sent", "delivered", "accepted", "mock_sent"]);
+    return (loadDb().smsMessages ?? []).some(
+      (row) => row.direction === "outbound" && row.toPhone === normalized && seen.has(row.status),
+    );
+  },
+
   async paidClaimByPhone(phone) {
     const normalized = toE164(phone);
     if (!normalized) return null;
