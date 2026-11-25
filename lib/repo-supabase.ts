@@ -324,11 +324,16 @@ export async function createSupabaseRepo(): Promise<Repo> {
   const supabase = await createSupabaseServer();
   const admin = createSupabaseAdmin();
 
-  async function ownSkate(id: string, captainId: string): Promise<Skate> {
-    const { data, error } = await supabase.from("skates").select("*").eq("id", id).eq("captain_id", captainId).maybeSingle();
+  async function ownSkate(id: string, actorId: string): Promise<Skate> {
+    const { data, error } = await supabase.from("skates").select("*").eq("id", id).maybeSingle();
     must(data, error);
     if (!data) throw new RepoError("That skate is not on your list.");
-    return skateFrom(data as Row);
+    const skate = skateFrom(data as Row);
+    const { data: actor, error: actorError } = await supabase.from("profiles").select("role").eq("id", actorId).maybeSingle();
+    must(actor, actorError);
+    const role = actor ? String((actor as Row).role) : "";
+    if (role !== "admin" && skate.captainId !== actorId) throw new RepoError("That skate is not on your list.");
+    return skate;
   }
 
   return {
@@ -622,6 +627,92 @@ export async function createSupabaseRepo(): Promise<Repo> {
       return row ? cardFrom(row) : null;
     },
 
+    async listAllSkates() {
+      const { data, error } = await supabase
+        .from("skates")
+        .select("*, rinks(*), skate_roster(status, player_role)")
+        .order("starts_at");
+      const rows = must(data, error) as Row[];
+      const { data: people, error: peopleError } = await supabase.from("profiles").select("id, full_name");
+      must(people, peopleError);
+      const names = new Map(((people ?? []) as Row[]).map((row) => [String(row.id), String(row.full_name ?? "Captain")]));
+      return rows.map((row) => {
+        const skate = skateFrom(row);
+        const rink = rinkFrom(row.rinks as Row);
+        const roster = (row.skate_roster as Row[]) ?? [];
+        const entries = roster.map((item) => ({ status: item.status as RosterStatus, role: parsePlayerRole(item.player_role) }));
+        return {
+          ...skate,
+          rink,
+          spotsRemaining: spotsRemaining(skate.totalSpots, entries, "skater"),
+          goalieSpotsRemaining: spotsRemaining(skate.goalieSpots, entries, "goalie"),
+          inCount: entries.filter((item) => item.status === "in").length,
+          pendingCount: entries.filter((item) => item.status === "pending").length,
+          captainName: names.get(skate.captainId) ?? "Captain",
+        };
+      });
+    },
+
+    async updateSkate(id, actorId, input) {
+      if (input.title.trim().length < 2) throw new RepoError("Name the skate.");
+      if (input.totalSpots < 2 || input.totalSpots > 40) throw new RepoError("Spots should be between 2 and 40.");
+      if (!Number.isInteger(input.goalieSpots) || input.goalieSpots < 0 || input.goalieSpots > 4) {
+        throw new RepoError("Goalie spots should be between 0 and 4.");
+      }
+      await ownSkate(id, actorId);
+      const { data, error } = await supabase
+        .from("skates")
+        .update({
+          title: input.title.trim(),
+          starts_at: input.startsAt,
+          ends_at: input.endsAt,
+          rink_id: input.rinkId,
+          group_id: input.groupId,
+          price_cents: input.priceCents,
+          total_spots: input.totalSpots,
+          goalie_spots: input.goalieSpots,
+          goalie_price_cents: input.goaliePriceMode === "custom" ? input.goaliePriceCents : 0,
+          goalie_price_mode: input.goaliePriceMode,
+          skill_level: input.skillLevel,
+          notes: input.notes?.trim() || null,
+          payment_instructions: input.paymentInstructions?.trim() || null,
+          open_to_public: input.openToPublic,
+          open_goalies_to_public: input.openGoaliesToPublic,
+        })
+        .eq("id", id)
+        .select("*")
+        .single();
+      return skateFrom(must(data, error) as Row);
+    },
+
+    async deleteSkate(id, actorId) {
+      await ownSkate(id, actorId);
+      const { error } = await supabase.from("skates").delete().eq("id", id);
+      if (error) throw new RepoError(error.message);
+    },
+
+    async updateAccountNameEmail(id, input) {
+      const service = adminOrThrow(admin);
+      const fullName = input.fullName.trim();
+      const email = input.email.trim().toLowerCase();
+      if (fullName.length < 2) throw new RepoError("Enter a name.");
+      if (!isEmail(email)) throw new RepoError("Enter a valid email.");
+      const { data: current, error: readError } = await service.from("profiles").select("*").eq("id", id).maybeSingle();
+      if (readError || !current) throw new RepoError(readError?.message ?? "That account is missing.");
+      const profile = profileFrom(current as Row);
+      if (profile.role !== "admin" && profile.role !== "captain") throw new RepoError("That account is not on this list.");
+      if (profile.email.toLowerCase() !== email) {
+        const { data: clash } = await service.from("profiles").select("id, full_name").ilike("email", email).neq("id", id).maybeSingle();
+        if (clash) {
+          throw new RepoError(`That email is already used by ${String((clash as Row).full_name)}. No new account was created.`);
+        }
+        const { error: authError } = await service.auth.admin.updateUserById(id, { email, email_confirm: true });
+        if (authError) throw new RepoError(authError.message);
+      }
+      const { data, error } = await service.from("profiles").update({ full_name: fullName, email }).eq("id", id).select("*").single();
+      return profileFrom(must(data, error) as Row);
+    },
+
     async listCaptainSkates(captainId) {
       const { data, error } = await supabase
         .from("skates")
@@ -812,12 +903,12 @@ export async function createSupabaseRepo(): Promise<Repo> {
     },
 
     async addContactToRoster(skateId, captainId, contactId) {
-      await ownSkate(skateId, captainId);
+      const skate = await ownSkate(skateId, captainId);
       const { data: contactRow, error } = await supabase
         .from("contacts")
         .select("*")
         .eq("id", contactId)
-        .eq("captain_id", captainId)
+        .eq("captain_id", skate.captainId)
         .maybeSingle();
       must(contactRow, error);
       if (!contactRow) throw new RepoError("That contact is not yours.");
@@ -1161,7 +1252,10 @@ export async function createSupabaseRepo(): Promise<Repo> {
     },
 
     async listJoinRequests(captainId) {
-      const { data: skates, error } = await supabase.from("skates").select("id, title").eq("captain_id", captainId);
+      const { data: actor } = await supabase.from("profiles").select("role").eq("id", captainId).maybeSingle();
+      let skateQuery = supabase.from("skates").select("id, title");
+      if (!actor || String((actor as Row).role) !== "admin") skateQuery = skateQuery.eq("captain_id", captainId);
+      const { data: skates, error } = await skateQuery;
       const skateRows = must(skates, error) as Row[];
       if (!skateRows.length) return [];
       const ids = skateRows.map((row) => String(row.id));
@@ -1219,7 +1313,10 @@ export async function createSupabaseRepo(): Promise<Repo> {
     },
 
     async markRequestsSeen(captainId) {
-      const { data: skates, error } = await supabase.from("skates").select("id").eq("captain_id", captainId);
+      const { data: actor } = await supabase.from("profiles").select("role").eq("id", captainId).maybeSingle();
+      let skateQuery = supabase.from("skates").select("id");
+      if (!actor || String((actor as Row).role) !== "admin") skateQuery = skateQuery.eq("captain_id", captainId);
+      const { data: skates, error } = await skateQuery;
       const skateRows = must(skates, error) as Row[];
       if (!skateRows.length) return;
       const { error: updateError } = await supabase

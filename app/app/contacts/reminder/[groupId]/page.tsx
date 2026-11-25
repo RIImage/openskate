@@ -11,9 +11,9 @@ export default async function ReminderPreviewPage({ params }: { params: Promise<
   const { groupId } = await params;
   const repo = await getRepo();
   const profile = await repo.currentProfile();
-  if (!profile || profile.role !== "captain") redirect("/captains");
+  if (!profile || (profile.role !== "captain" && profile.role !== "admin")) redirect("/captains");
   const group = await repo.getGroup(groupId);
-  if (!group || group.captainId !== profile.id) notFound();
+  if (!group || (profile.role !== "admin" && group.captainId !== profile.id)) notFound();
   const regulars = (await repo.listGroupRegulars(group.id)).filter(
     (contact) => contact.phone || (contact.email && !contact.emailOptOut),
   );

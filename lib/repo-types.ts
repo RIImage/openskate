@@ -149,6 +149,24 @@ export type CreateSkateInput = {
   addRegulars: boolean;
 };
 
+export type UpdateSkateInput = {
+  title: string;
+  startsAt: string;
+  endsAt: string | null;
+  rinkId: string;
+  groupId: string | null;
+  priceCents: number;
+  totalSpots: number;
+  goalieSpots: number;
+  goaliePriceCents: number;
+  goaliePriceMode: GoaliePriceMode;
+  skillLevel: SkillLevel;
+  notes: string | null;
+  paymentInstructions: string | null;
+  openToPublic: boolean;
+  openGoaliesToPublic: boolean;
+};
+
 export type ManualRosterInput = {
   fullName: string;
   email: string | null;
@@ -198,6 +216,10 @@ export type Repo = {
   listOpenSkates(query: { origin: LatLng; miles: number; skill: string | null }): Promise<SkateCard[]>;
   getPublicSkate(id: string, origin: LatLng): Promise<SkateCard | null>;
   listCaptainSkates(captainId: string): Promise<SkateWithRink[]>;
+  listAllSkates(): Promise<Array<SkateWithRink & { captainName: string }>>;
+  updateSkate(id: string, actorId: string, input: UpdateSkateInput): Promise<Skate>;
+  deleteSkate(id: string, actorId: string): Promise<void>;
+  updateAccountNameEmail(id: string, input: { fullName: string; email: string }): Promise<Profile>;
   getSkate(id: string): Promise<Skate | null>;
   getRink(id: string): Promise<Rink | null>;
   createSkate(input: CreateSkateInput): Promise<Skate>;

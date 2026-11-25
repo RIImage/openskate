@@ -18,7 +18,7 @@ export default async function BalancesPage({
   const notice = one((await searchParams).notice);
   const repo = await getRepo();
   const profile = await repo.currentProfile();
-  if (!profile || profile.role !== "captain") redirect("/captains");
+  if (!profile || (profile.role !== "captain" && profile.role !== "admin")) redirect("/captains");
   const [players, total] = await Promise.all([repo.listPlayerBalances(profile.id), repo.outstandingCents(profile.id)]);
   const details = await Promise.all(players.map(async (player) => [player.contactId, await repo.listContactCharges(profile.id, player.contactId)] as const));
   const chargesByContact = new Map(details);

@@ -56,6 +56,13 @@ export function zonedToUtc(
   return new Date(guess.getTime() - timeZoneOffsetMs(first, timeZone));
 }
 
+/** Value for an `<input type="datetime-local">` in Eastern time. */
+export function toNyLocalInput(iso: string): string {
+  const parts = zonedParts(new Date(iso));
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${parts.year}-${pad(parts.month)}-${pad(parts.day)}T${pad(parts.hour)}:${pad(parts.minute)}`;
+}
+
 export function parseNyLocal(input: string): string | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(input.trim());
   if (!match) return null;

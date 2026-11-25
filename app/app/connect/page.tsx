@@ -26,7 +26,7 @@ export default async function ConnectPage({
   }
   const repo = await getRepo();
   const profile = await repo.currentProfile();
-  if (!profile || profile.role !== "captain") redirect("/captains");
+  if (!profile || (profile.role !== "captain" && profile.role !== "admin")) redirect("/captains");
   if (one(query.return) === "1" || one(query.refresh) === "1") await refreshConnect();
   const account = await repo.getConnect(profile.id);
 

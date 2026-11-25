@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createCaptainAction, dismissFlash, loginAdmin, logout, resetCaptainPassword, setCaptainActive } from "@/app/actions";
+import { createCaptainAction, deleteSkateAction, dismissFlash, loginAdmin, logout, resetCaptainPassword, setCaptainActive, updateAccountNameEmail } from "@/app/actions";
 import { Notice } from "@/components/brand";
 import { CopyButton, StateForm, SubmitButton } from "@/components/bits";
 import { Mark } from "@/components/brand";
 import { Input, Label } from "@/components/ui/input";
 import { appUrl, isDemoMode } from "@/lib/env";
 import { formatPhone } from "@/shared/phone";
+import { formatWhenShort } from "@/shared/time";
 import { smsEnabled } from "@/shared/sms";
 import { getRepo } from "@/lib/repo";
 import { readFlash } from "@/lib/session";
@@ -64,6 +65,7 @@ export default async function AdminPage({
   }
 
   const captains = await repo.listCaptains();
+  const skates = await repo.listAllSkates();
   const origin = await appUrl();
   const log = await repo.listNotifications({ limit: 12 });
   const resendOn = Boolean(process.env.RESEND_API_KEY);
@@ -72,7 +74,7 @@ export default async function AdminPage({
   return (
     <main className="mx-auto grid max-w-3xl gap-5 px-4 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-5xl uppercase leading-none">Captains</h1>
+        <h1 className="font-display text-5xl uppercase leading-none">Admin</h1>
         <div className="flex items-center gap-3">
           <Link href="/admin/password" className="text-sm font-semibold">
             Change password
@@ -124,6 +126,56 @@ export default async function AdminPage({
         </section>
       ) : null}
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold">Skates</h2>
+          <Link href="/app/skates/new" className="text-sm font-semibold text-glacier">
+            New skate
+          </Link>
+        </div>
+        <p className="mt-1 text-sm text-slate-600">
+          Your skates are owned by this admin account. You can also open any captain&apos;s skate. Captains still only see their own.
+        </p>
+        {skates.length === 0 ? <p className="mt-3 text-sm text-slate-500">No skates yet.</p> : null}
+        <ul className="mt-3 grid gap-2">
+          {skates.map((skate) => (
+            <li key={skate.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-ice px-3 py-3">
+              <div>
+                <p className="font-semibold">{skate.title}</p>
+                <p className="text-xs text-slate-600">
+                  {formatWhenShort(skate.startsAt)} · {skate.rink.name} · {skate.captainName} · {skate.status}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link href={`/app/skates/${skate.id}`} className="text-sm font-semibold text-glacier">
+                  Roster
+                </Link>
+                <Link href={`/app/skates/${skate.id}/edit`} className="text-sm font-semibold text-glacier">
+                  Edit
+                </Link>
+                <form action={deleteSkateAction}>
+                  <input type="hidden" name="skateId" value={skate.id} />
+                  <SubmitButton size="sm" variant="ghost" pendingLabel="…">
+                    Delete
+                  </SubmitButton>
+                </form>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
+        <h2 className="text-lg font-semibold">Your account</h2>
+        <p className="mt-1 text-sm text-slate-600">This is the admin sign-in. Changing the email updates Supabase auth. The password stays the same.</p>
+        <form action={updateAccountNameEmail} className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+          <input type="hidden" name="id" value={profile.id} />
+          <Input name="fullName" defaultValue={profile.fullName} aria-label="Your name" required />
+          <Input name="email" type="email" defaultValue={profile.email} aria-label="Your email" required />
+          <SubmitButton size="sm" variant="outline" pendingLabel="Saving…">
+            Save
+          </SubmitButton>
+        </form>
+      </section>
+      <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <h2 className="text-lg font-semibold">Create a captain</h2>
         <p className="mt-1 text-sm text-slate-600">You set the password. They sign in only from the link you copy. No public sign-up.</p>
         <StateForm action={createCaptainAction} className="mt-4 grid gap-3">
@@ -167,6 +219,15 @@ export default async function AdminPage({
                 </div>
                 {link ? <CopyButton value={link} /> : null}
               </div>
+              <form action={updateAccountNameEmail} className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+                <input type="hidden" name="id" value={captain.id} />
+                <Input name="fullName" defaultValue={captain.fullName} aria-label={`Name for ${captain.fullName}`} required />
+                <Input name="email" type="email" defaultValue={captain.email} aria-label={`Email for ${captain.fullName}`} required />
+                <SubmitButton size="sm" variant="outline" pendingLabel="Saving…">
+                  Save name and email
+                </SubmitButton>
+              </form>
+              <p className="mt-1 text-xs text-slate-500">Email changes update their sign-in. The password is left as it is.</p>
               <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_auto_auto]">
                 <form action={resetCaptainPassword} className="flex gap-2">
                   <input type="hidden" name="id" value={captain.id} />

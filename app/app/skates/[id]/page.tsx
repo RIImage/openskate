@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { addContactToRoster, addManualRoster, addSkateTeam, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, setOpenGoalies, setRosterPayment, setRosterRole, setRosterStatus, setSkateGoalies, setSkatePublic, setSkateStatus } from "@/app/actions";
+import { addContactToRoster, addManualRoster, addSkateTeam, deleteSkateAction, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, setOpenGoalies, setRosterPayment, setRosterRole, setRosterStatus, setSkateGoalies, setSkatePublic, setSkateStatus } from "@/app/actions";
 import { GoaliePriceChoice } from "@/components/goalie-price-choice";
 import { AssignmentForm } from "@/components/assignment-form";
 import { Notice } from "@/components/brand";
@@ -31,9 +31,9 @@ export default async function RosterPage({
   const notice = one((await searchParams).notice);
   const repo = await getRepo();
   const profile = await repo.currentProfile();
-  if (!profile || profile.role !== "captain") redirect("/captains");
+  if (!profile || (profile.role !== "captain" && profile.role !== "admin")) redirect("/captains");
   const skate = await repo.getSkate(id);
-  if (!skate || skate.captainId !== profile.id) notFound();
+  if (!skate || (profile.role !== "admin" && skate.captainId !== profile.id)) notFound();
   const rink = await repo.getRink(skate.rinkId);
   if (!rink) notFound();
   const roster = await repo.listRoster(id);
@@ -44,8 +44,9 @@ export default async function RosterPage({
   ]);
   const smsByRoster = new Map(smsRows.map((row) => [row.rosterId, row]));
   const opted = new Set(optedOut);
-  const contacts = await repo.listContacts(profile.id);
-  const balances = await repo.listPlayerBalances(profile.id);
+  const ownerId = skate.captainId;
+  const contacts = await repo.listContacts(ownerId);
+  const balances = await repo.listPlayerBalances(ownerId);
   const owedByContact = new Map(balances.map((player) => [player.contactId, player.owedCents]));
   const taken = new Set(roster.map((row) => row.contactId).filter(Boolean));
   const available = contacts.filter((contact) => !taken.has(contact.id));
@@ -64,7 +65,12 @@ export default async function RosterPage({
   return (
     <>
       <div>
-        <p className="font-display text-4xl uppercase leading-none">{formatWhen(skate.startsAt)}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="font-display text-4xl uppercase leading-none">{formatWhen(skate.startsAt)}</p>
+          <Link href={`/app/skates/${skate.id}/edit`} className="text-sm font-semibold text-glacier">
+            Edit skate
+          </Link>
+        </div>
         <div className="mt-2 flex items-start justify-between gap-3">
           <h1 className="text-xl font-semibold">{skate.title}</h1>
           <SkillBadge level={skate.skillLevel} />
@@ -343,13 +349,21 @@ export default async function RosterPage({
         </form>
       </section>
       {skate.status === "scheduled" ? (
-        <form action={setSkateStatus}>
-          <input type="hidden" name="skateId" value={skate.id} />
-          <input type="hidden" name="status" value="cancelled" />
-          <SubmitButton variant="ghost" pendingLabel="Cancelling…">
-            Cancel this skate
-          </SubmitButton>
-        </form>
+        <div className="flex flex-wrap gap-2">
+          <form action={setSkateStatus}>
+            <input type="hidden" name="skateId" value={skate.id} />
+            <input type="hidden" name="status" value="cancelled" />
+            <SubmitButton variant="ghost" pendingLabel="Cancelling…">
+              Cancel this skate
+            </SubmitButton>
+          </form>
+          <form action={deleteSkateAction}>
+            <input type="hidden" name="skateId" value={skate.id} />
+            <SubmitButton variant="ghost" pendingLabel="Deleting…">
+              Delete this skate
+            </SubmitButton>
+          </form>
+        </div>
       ) : (
         <p className="text-sm text-slate-500">This skate is {skate.status}.</p>
       )}

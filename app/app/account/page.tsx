@@ -19,7 +19,7 @@ export default async function AccountPage({
   const notice = one((await searchParams).notice);
   const repo = await getRepo();
   const profile = await repo.currentProfile();
-  if (!profile || profile.role !== "captain") redirect("/captains");
+  if (!profile || (profile.role !== "captain" && profile.role !== "admin")) redirect("/captains");
   const link = profile.username ? await captainShareUrl(profile.username) : null;
 
   return (

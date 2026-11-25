@@ -30,7 +30,7 @@ function message(error: unknown): string {
 async function captain() {
   const repo = await getRepo();
   const profile = await repo.currentProfile();
-  if (!profile || profile.role !== "captain") redirect("/captains");
+  if (!profile || (profile.role !== "captain" && profile.role !== "admin")) redirect("/captains");
   return { repo, profile };
 }
 
@@ -148,6 +148,90 @@ export async function setCaptainActive(formData: FormData) {
     redirect(`/admin?notice=${encodeURIComponent(message(error))}`);
   }
   redirect("/admin");
+}
+
+export async function updateAccountNameEmail(formData: FormData) {
+  const repo = await getRepo();
+  const admin = await repo.currentProfile();
+  if (!admin || admin.role !== "admin") redirect("/admin");
+  const id = String(formData.get("id") ?? "");
+  try {
+    await repo.updateAccountNameEmail(id, {
+      fullName: String(formData.get("fullName") ?? ""),
+      email: String(formData.get("email") ?? ""),
+    });
+  } catch (error) {
+    redirect(`/admin?notice=${encodeURIComponent(message(error))}`);
+  }
+  redirect("/admin");
+}
+
+function skateFields(formData: FormData) {
+  const startsAt = parseNyLocal(String(formData.get("startsAt") ?? ""));
+  const priceCents = dollarsToCents(String(formData.get("price") ?? ""));
+  const goaliePriceMode = parseGoaliePriceMode(formData.get("goaliePriceMode"));
+  const goaliePriceCents = goaliePriceMode === "custom" ? dollarsToCents(String(formData.get("goaliePrice") ?? "")) : 0;
+  const skill = String(formData.get("skill") ?? "") as SkillLevel;
+  return { startsAt, priceCents, goaliePriceMode, goaliePriceCents, skill, totalSpots: Number(formData.get("totalSpots")), goalieSpots: Number(formData.get("goalieSpots") ?? 0) };
+}
+
+export async function updateSkateAction(formData: FormData) {
+  const { repo, profile } = await captain();
+  const skateId = String(formData.get("skateId") ?? "");
+  const fields = skateFields(formData);
+  if (!fields.startsAt) redirect(`/app/skates/${skateId}/edit?notice=${encodeURIComponent("Pick a date and time.")}`);
+  if (fields.priceCents === null || fields.goaliePriceCents === null) {
+    redirect(`/app/skates/${skateId}/edit?notice=${encodeURIComponent("Enter prices in dollars.")}`);
+  }
+  if (!SKILL_LEVELS.includes(fields.skill)) redirect(`/app/skates/${skateId}/edit?notice=${encodeURIComponent("Pick a skill level.")}`);
+  try {
+    let rinkId = String(formData.get("rinkId") ?? "");
+    if (rinkId === "new") {
+      const rink = await repo.createRink({
+        name: String(formData.get("rinkName") ?? ""),
+        address: String(formData.get("rinkAddress") ?? ""),
+        city: String(formData.get("rinkCity") ?? ""),
+        region: String(formData.get("rinkRegion") ?? "RI"),
+        lat: Number(formData.get("lat")),
+        lng: Number(formData.get("lng")),
+        createdBy: profile.id,
+      });
+      rinkId = rink.id;
+    }
+    await repo.updateSkate(skateId, profile.id, {
+      title: String(formData.get("title") ?? ""),
+      startsAt: fields.startsAt,
+      endsAt: addMinutes(fields.startsAt, Number(formData.get("minutes") || 90)),
+      rinkId,
+      groupId: String(formData.get("groupId") ?? "") || null,
+      priceCents: fields.priceCents,
+      totalSpots: fields.totalSpots,
+      goalieSpots: fields.goalieSpots,
+      goaliePriceCents: fields.goaliePriceCents,
+      goaliePriceMode: fields.goaliePriceMode,
+      skillLevel: fields.skill,
+      notes: String(formData.get("notes") ?? ""),
+      paymentInstructions: String(formData.get("paymentInstructions") ?? ""),
+      openToPublic: formData.get("openToPublic") === "on",
+      openGoaliesToPublic: formData.get("openGoalies") === "on",
+    });
+  } catch (error) {
+    unstable_rethrow(error);
+    redirect(`/app/skates/${skateId}/edit?notice=${encodeURIComponent(message(error))}`);
+  }
+  revalidatePath(`/app/skates/${skateId}`);
+  redirect(`/app/skates/${skateId}`);
+}
+
+export async function deleteSkateAction(formData: FormData) {
+  const { repo, profile } = await captain();
+  const skateId = String(formData.get("skateId") ?? "");
+  try {
+    await repo.deleteSkate(skateId, profile.id);
+  } catch (error) {
+    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(message(error))}`);
+  }
+  redirect(profile.role === "admin" ? "/admin" : "/app");
 }
 
 export async function createSkateAction(_state: ActionState, formData: FormData): Promise<ActionState> {
@@ -359,7 +443,7 @@ export async function sendInvites(formData: FormData) {
   const { repo, profile } = await captain();
   const skateId = String(formData.get("skateId") ?? "");
   const skate = await repo.getSkate(skateId);
-  if (!skate || skate.captainId !== profile.id) redirect("/app");
+  if (!skate || (profile.role !== "admin" && skate.captainId !== profile.id)) redirect("/app");
   const rink = await repo.getRink(skate.rinkId);
   if (!rink) redirect("/app");
   const roster = await repo.listRoster(skateId);

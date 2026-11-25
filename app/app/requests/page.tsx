@@ -24,7 +24,7 @@ export default async function RequestsPage({
   const filter: "all" | PlayerRole = filterRaw === "goalie" || filterRaw === "skater" ? filterRaw : "all";
   const repo = await getRepo();
   const profile = await repo.currentProfile();
-  if (!profile || profile.role !== "captain") redirect("/captains");
+  if (!profile || (profile.role !== "captain" && profile.role !== "admin")) redirect("/captains");
   const latestAlert = profile.phone ? await repo.latestSmsTo(profile.phone) : null;
   const requests = (await repo.listJoinRequests(profile.id)).filter((request) => filter === "all" || request.role === filter);
   const skateIds = [...new Set(requests.map((request) => request.skateId))];

@@ -17,7 +17,7 @@ export default async function ContactsPage({
   const notice = one((await searchParams).notice);
   const repo = await getRepo();
   const profile = await repo.currentProfile();
-  if (!profile || profile.role !== "captain") redirect("/captains");
+  if (!profile || (profile.role !== "captain" && profile.role !== "admin")) redirect("/captains");
   const [groups, contacts] = await Promise.all([repo.listGroups(profile.id), repo.listContacts(profile.id)]);
 
   return (

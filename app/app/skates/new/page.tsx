@@ -9,7 +9,7 @@ import { redirect } from "next/navigation";
 export default async function NewSkatePage() {
   const repo = await getRepo();
   const profile = await repo.currentProfile();
-  if (!profile || profile.role !== "captain") redirect("/captains");
+  if (!profile || (profile.role !== "captain" && profile.role !== "admin")) redirect("/captains");
   const [rinks, groups] = await Promise.all([repo.listRinks(), repo.listGroups(profile.id)]);
 
   return (

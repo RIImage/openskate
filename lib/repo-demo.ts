@@ -53,9 +53,12 @@ function requireProfile(db: DemoDb, id: string): Profile {
   return profile;
 }
 
-function requireOwnSkate(db: DemoDb, skateId: string, captainId: string): Skate {
+function requireOwnSkate(db: DemoDb, skateId: string, actorId: string): Skate {
   const skate = db.skates.find((row) => row.id === skateId);
-  if (!skate || skate.captainId !== captainId) throw new RepoError("That skate is not on your list.");
+  const actor = db.profiles.find((row) => row.id === actorId);
+  if (!skate || !actor || (actor.role !== "admin" && skate.captainId !== actorId)) {
+    throw new RepoError("That skate is not on your list.");
+  }
   return skate;
 }
 
@@ -540,7 +543,7 @@ export const demoRepo: Repo = {
         const captain = db.profiles.find((row) => row.id === card.captainId);
         return Boolean(
           captain?.active &&
-            captain.role === "captain" &&
+            (captain.role === "captain" || captain.role === "admin") &&
             matchesSkill(card.skillLevel, skill) &&
             card.distanceMiles <= miles &&
             skateIsListed(card),
@@ -557,6 +560,88 @@ export const demoRepo: Repo = {
     const captain = db.profiles.find((row) => row.id === skate.captainId);
     if (!captain?.active) return null;
     return cardFor(db, skate, origin);
+  },
+
+  async listAllSkates() {
+    const db = loadDb();
+    return db.skates
+      .map((skate) => {
+        const rink = db.rinks.find((row) => row.id === skate.rinkId);
+        const captain = db.profiles.find((row) => row.id === skate.captainId);
+        if (!rink || !captain) return null;
+        const roster = db.roster.filter((row) => row.skateId === skate.id);
+        return {
+          ...skate,
+          rink,
+          spotsRemaining: spotsRemaining(skate.totalSpots, roster, "skater"),
+          goalieSpotsRemaining: spotsRemaining(skate.goalieSpots, roster, "goalie"),
+          inCount: roster.filter((row) => row.status === "in").length,
+          pendingCount: roster.filter((row) => row.status === "pending").length,
+          captainName: captain.fullName,
+        };
+      })
+      .filter((row): row is NonNullable<typeof row> => Boolean(row))
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  },
+
+  async updateSkate(id, actorId, input) {
+    if (input.title.trim().length < 2) throw new RepoError("Name the skate.");
+    if (input.totalSpots < 2 || input.totalSpots > 40) throw new RepoError("Spots should be between 2 and 40.");
+    if (!Number.isInteger(input.goalieSpots) || input.goalieSpots < 0 || input.goalieSpots > 4) {
+      throw new RepoError("Goalie spots should be between 0 and 4.");
+    }
+    return updateDb((db) => {
+      const skate = requireOwnSkate(db, id, actorId);
+      if (!db.rinks.some((rink) => rink.id === input.rinkId)) throw new RepoError("Pick a rink.");
+      skate.title = input.title.trim();
+      skate.startsAt = input.startsAt;
+      skate.endsAt = input.endsAt;
+      skate.rinkId = input.rinkId;
+      skate.groupId = input.groupId;
+      skate.priceCents = input.priceCents;
+      skate.totalSpots = input.totalSpots;
+      skate.goalieSpots = input.goalieSpots;
+      skate.goaliePriceCents = input.goaliePriceMode === "custom" ? input.goaliePriceCents : 0;
+      skate.goaliePriceMode = input.goaliePriceMode;
+      skate.skillLevel = input.skillLevel;
+      skate.notes = input.notes?.trim() || null;
+      skate.paymentInstructions = input.paymentInstructions?.trim() || null;
+      skate.openToPublic = input.openToPublic;
+      skate.openGoaliesToPublic = input.openGoaliesToPublic;
+      return skate;
+    });
+  },
+
+  async deleteSkate(id, actorId) {
+    updateDb((db) => {
+      requireOwnSkate(db, id, actorId);
+      db.skates = db.skates.filter((row) => row.id !== id);
+      db.teams = db.teams.filter((row) => row.skateId !== id);
+      db.roster = db.roster.filter((row) => row.skateId !== id);
+      db.joinRequests = db.joinRequests.filter((row) => row.skateId !== id);
+      db.charges = (db.charges ?? []).filter((row) => row.skateId !== id);
+      db.payments = db.payments.filter((row) => row.skateId !== id);
+    });
+  },
+
+  async updateAccountNameEmail(id, input) {
+    const fullName = input.fullName.trim();
+    const email = input.email.trim().toLowerCase();
+    if (fullName.length < 2) throw new RepoError("Enter a name.");
+    if (!isEmail(email)) throw new RepoError("Enter a valid email.");
+    return updateDb((db) => {
+      const profile = db.profiles.find((row) => row.id === id);
+      if (!profile || (profile.role !== "admin" && profile.role !== "captain")) {
+        throw new RepoError("That account is not on this list.");
+      }
+      const clash = db.profiles.find((row) => row.id !== id && row.email.toLowerCase() === email);
+      if (clash) {
+        throw new RepoError(`That email is already used by ${clash.fullName}. No new account was created.`);
+      }
+      profile.fullName = fullName;
+      profile.email = email;
+      return profile;
+    });
   },
 
   async listCaptainSkates(captainId) {
@@ -713,8 +798,8 @@ export const demoRepo: Repo = {
 
   async addContactToRoster(skateId, captainId, contactId) {
     return updateDb((db) => {
-      requireOwnSkate(db, skateId, captainId);
-      const contact = db.contacts.find((row) => row.id === contactId && row.captainId === captainId);
+      const skate = requireOwnSkate(db, skateId, captainId);
+      const contact = db.contacts.find((row) => row.id === contactId && row.captainId === skate.captainId);
       if (!contact) throw new RepoError("That contact is not yours.");
       if (db.roster.some((row) => row.skateId === skateId && row.contactId === contactId)) {
         throw new RepoError(`${contact.fullName} is already on this skate.`);
@@ -829,7 +914,7 @@ export const demoRepo: Repo = {
 
   async setPaymentInstructions(captainId, text) {
     return updateDb((db) => {
-      const profile = db.profiles.find((row) => row.id === captainId && row.role === "captain");
+      const profile = db.profiles.find((row) => row.id === captainId && (row.role === "captain" || row.role === "admin"));
       if (!profile) throw new RepoError("Captain account not found.");
       profile.paymentInstructions = text.trim() || null;
       return profile;
@@ -978,7 +1063,10 @@ export const demoRepo: Repo = {
 
   async listJoinRequests(captainId) {
     const db = loadDb();
-    const skateIds = new Set(db.skates.filter((row) => row.captainId === captainId).map((row) => row.id));
+    const actor = db.profiles.find((row) => row.id === captainId);
+    const skateIds = new Set(
+      db.skates.filter((row) => actor?.role === "admin" || row.captainId === captainId).map((row) => row.id),
+    );
     return db.joinRequests
       .filter((row) => skateIds.has(row.skateId))
       .map((row) => ({
@@ -1015,7 +1103,10 @@ export const demoRepo: Repo = {
 
   async markRequestsSeen(captainId) {
     updateDb((db) => {
-      const skateIds = new Set(db.skates.filter((row) => row.captainId === captainId).map((row) => row.id));
+      const actor = db.profiles.find((row) => row.id === captainId);
+      const skateIds = new Set(
+        db.skates.filter((row) => actor?.role === "admin" || row.captainId === captainId).map((row) => row.id),
+      );
       const stamp = nowIso();
       for (const request of db.joinRequests) {
         if (request.status === "pending" && !request.seenAt && skateIds.has(request.skateId)) request.seenAt = stamp;

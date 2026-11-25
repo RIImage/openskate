@@ -8,9 +8,9 @@ export default async function InvitePreviewPage({ params }: { params: Promise<{ 
   const { id } = await params;
   const repo = await getRepo();
   const profile = await repo.currentProfile();
-  if (!profile || profile.role !== "captain") redirect("/captains");
+  if (!profile || (profile.role !== "captain" && profile.role !== "admin")) redirect("/captains");
   const skate = await repo.getSkate(id);
-  if (!skate || skate.captainId !== profile.id) notFound();
+  if (!skate || (profile.role !== "admin" && skate.captainId !== profile.id)) notFound();
   const rink = await repo.getRink(skate.rinkId);
   if (!rink) notFound();
   const roster = await repo.listRoster(id);
