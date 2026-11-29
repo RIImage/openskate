@@ -6,6 +6,8 @@ import { Notice } from "@/components/brand";
 import { PaymentChoice } from "@/components/payment-choice";
 import { SubmitButton } from "@/components/bits";
 import { Pill } from "@/components/ui/badge";
+import { SkateChat } from "@/components/skate-chat";
+import { readSkateChat } from "@/lib/chat";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { paymentMethodLabel } from "@/shared/payments";
@@ -28,6 +30,7 @@ export default async function ConfirmPage({
   const { entry, skate, rink, captainName, paymentInstructions, team, counts } = bundle;
   const price = priceForRole(skate, entry.role);
   const due = await repo.dueForRoster(entry.id);
+  const chat = await readSkateChat({ skateId: skate.id, token });
   const inNet = entry.role === "goalie";
 
   return (
@@ -98,6 +101,9 @@ export default async function ConfirmPage({
           </form>
         </div>
       )}
+      {chat.status === "ok" ? (
+        <SkateChat skateId={skate.id} token={token} canDelete={false} initialMessages={chat.messages} />
+      ) : null}
       <Link href="/skates" className="text-sm font-semibold text-glacier">
         Browse other open spots
       </Link>
