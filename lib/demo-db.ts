@@ -4,6 +4,7 @@ import fs from "fs";
 import path from "path";
 import { hashPassword } from "@/lib/password";
 import { chargeDecision } from "@/shared/charges";
+import type { StoredChatMessage } from "@/shared/chat";
 import { priceForRole } from "@/shared/roster";
 import {
   DEMO_ADMIN,
@@ -67,6 +68,7 @@ export type DemoDb = {
   smsMessages: SmsMessage[];
   charges: Charge[];
   paymentReminders: PaymentReminder[];
+  skateMessages: StoredChatMessage[];
 };
 
 function filePath(): string {
@@ -129,33 +131,62 @@ export function createSeed(now = new Date()): DemoDb {
     smsMessages: [],
     charges: seedCharges(roster, skates, now),
     paymentReminders: [],
+    skateMessages: [],
   };
 }
 
 let memory: DemoDb | null = null;
+let memoryMtimeMs = -1;
 
 function save(db: DemoDb): void {
   const target = filePath();
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.writeFileSync(target, JSON.stringify(db));
+  memory = db;
+  try {
+    memoryMtimeMs = fs.statSync(target).mtimeMs;
+  } catch {
+    memoryMtimeMs = Date.now();
+  }
 }
 
 export function loadDb(): DemoDb {
-  if (memory) return memory;
+  const target = filePath();
+  let mtimeMs = -1;
   try {
-    const parsed = JSON.parse(fs.readFileSync(filePath(), "utf8")) as DemoDb;
-    if (parsed.seedVersion !== SEED_VERSION || !Array.isArray(parsed.charges)) throw new Error("reseed");
-    memory = parsed;
-    return memory;
+    mtimeMs = fs.statSync(target).mtimeMs;
   } catch {
-    memory = createSeed();
-    try {
-      save(memory);
-    } catch {
-      // Read-only filesystems still get an in-memory demo.
-    }
-    return memory;
+    mtimeMs = -1;
   }
+  // Route handlers and server actions can each cache this module. Reload when
+  // the file changes so a chat post shows up in the next poll.
+  if (memory && mtimeMs === memoryMtimeMs) return memory;
+  if (mtimeMs >= 0) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(target, "utf8")) as DemoDb;
+      if (parsed.seedVersion !== SEED_VERSION || !Array.isArray(parsed.charges)) throw new Error("reseed");
+      if (!Array.isArray(parsed.skateMessages)) parsed.skateMessages = [];
+      memory = parsed;
+      memoryMtimeMs = mtimeMs;
+      return memory;
+    } catch {
+      memory = createSeed();
+      try {
+        save(memory);
+      } catch {
+        memoryMtimeMs = -1;
+      }
+      return memory;
+    }
+  }
+  if (memory) return memory;
+  memory = createSeed();
+  try {
+    save(memory);
+  } catch {
+    memoryMtimeMs = -1;
+  }
+  return memory;
 }
 
 export function updateDb<T>(fn: (db: DemoDb) => T): T {

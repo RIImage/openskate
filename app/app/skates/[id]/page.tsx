@@ -8,6 +8,8 @@ import { RosterLive, SubmitButton } from "@/components/bits";
 import { SkillBadge, Pill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Select, TextArea } from "@/components/ui/input";
+import { readSkateChat } from "@/lib/chat";
+import { SkateChat } from "@/components/skate-chat";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { formatUsd } from "@/shared/format";
@@ -57,6 +59,7 @@ export default async function RosterPage({
   const needed = goaliesNeeded(skate.goalieSpots, goaliesIn);
   const goalieRows = roster.filter((row) => row.role === "goalie");
   const skaterRows = roster.filter((row) => row.role !== "goalie");
+  const chat = await readSkateChat({ skateId: id, token: null });
   const money = paymentSummary(
     roster.map((row) => ({ ...row, amountCents: priceForRole(skate, row.role) })),
     skate.priceCents,
@@ -91,6 +94,9 @@ export default async function RosterPage({
       </div>
       <Notice text={notice} />
       <RosterLive skateId={skate.id} />
+      {chat.status === "ok" ? (
+        <SkateChat skateId={skate.id} token={null} canDelete initialMessages={chat.messages} />
+      ) : null}
       {needed > 0 ? (
         <div className="rounded-3xl bg-amber-50 px-4 py-3 ring-1 ring-amber-200">
           <p className="font-semibold">{needGoalieLabel(needed)}</p>
