@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
+import { PublicNav } from "@/components/public-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { UseLocation } from "@/components/bits";
 import { SkillBadge } from "@/components/ui/badge";
@@ -56,11 +57,9 @@ export default async function MarketplacePage({
   return (
     <div>
       <header className="ice-sheet text-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <Wordmark tone="light" />
-          <Link href="/captains" className="text-sm font-semibold text-white/80">
-            Captains
-          </Link>
+          <PublicNav />
         </div>
         <div className="mx-auto max-w-3xl px-4 pb-8 pt-2">
           <p className="font-display text-5xl uppercase leading-none tracking-wide sm:text-6xl">Open ice near East Greenwich</p>

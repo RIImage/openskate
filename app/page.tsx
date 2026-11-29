@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
+import { PublicNav } from "@/components/public-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { SkillBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,20 +17,26 @@ export default async function HomePage() {
   return (
     <div>
       <header className="ice-sheet text-white">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
+        <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 px-4 py-4">
           <Wordmark tone="light" />
-          <Link href="/captains" className="text-sm font-semibold text-white/80">
-            Captains
-          </Link>
+          <PublicNav />
         </div>
         <div className="mx-auto max-w-3xl px-4 pb-10 pt-4">
           <p className="font-display text-5xl uppercase leading-none tracking-wide sm:text-7xl">Pickup hockey. Open spots.</p>
           <p className="mt-4 max-w-xl text-base text-white/80">
             Joseph Morel runs Open Skate from East Greenwich. Captains fill their rosters. Leftover ice goes on the marketplace. You don&apos;t need an account to play.
           </p>
-          <Button asChild variant="puck" className="mt-6 h-14 px-6 text-base">
-            <Link href="/skates">Find a skate near you</Link>
-          </Button>
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+            <Button asChild variant="puck" className="h-14 px-6 text-base">
+              <Link href="/skates">Find a skate near you</Link>
+            </Button>
+            <Link
+              href="/how-it-works"
+              className="inline-flex h-14 items-center justify-center rounded-full px-6 text-base font-semibold text-white ring-1 ring-white/40 hover:bg-white/10"
+            >
+              How it works
+            </Link>
+          </div>
         </div>
       </header>
       <main className="mx-auto grid max-w-3xl gap-4 px-4 py-6">

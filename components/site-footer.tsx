@@ -4,6 +4,9 @@ export function SiteFooter() {
   return (
     <footer className="mx-auto flex max-w-3xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-8 text-sm text-slate-500">
       <span>Open Skate · East Greenwich, Rhode Island</span>
+      <Link href="/how-it-works" className="font-semibold text-glacier">
+        How it works
+      </Link>
       <Link href="/privacy" className="font-semibold text-glacier">
         Privacy
       </Link>

@@ -16,6 +16,7 @@ const barlow = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://openskate.org"),
   title: { default: "Open Skate", template: "%s · Open Skate" },
   description: "Pickup hockey spots and captain rosters around East Greenwich, Rhode Island.",
 };
