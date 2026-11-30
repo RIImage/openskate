@@ -35,6 +35,13 @@ export default function TermsPage() {
           We do not share or sell mobile numbers or text opt-in data with third parties for their marketing. Numbers are used only for skate messages.
         </p>
         <p>
+          SMS consent is collected when you enter a mobile number on a spot request, or when you ask a captain to add your number. The wording is on{" "}
+          <Link href="/sms-opt-in" className="font-semibold text-glacier">
+            text message updates
+          </Link>
+          .
+        </p>
+        <p>
           <Link href="/privacy" className="font-semibold text-glacier">
             Privacy
           </Link>

@@ -1,8 +1,10 @@
 import twilio from "twilio";
 import { describe, expect, it } from "vitest";
 import {
+  SMS_CAPTAIN_ADD_CONSENT,
   SMS_HELP,
   SMS_MAX,
+  SMS_SPOT_CONSENT,
   captainRequestSms,
   chooseChannel,
   ensureSmsCompliance,
@@ -159,6 +161,15 @@ describe("outbound texts", () => {
     expect(goalie).toContain("Open Skate");
     expect(goalie.length).toBeLessThanOrEqual(SMS_MAX);
     expect(fitSms("short")).toBe("short");
+  });
+});
+
+describe("sms consent copy", () => {
+  it("keeps the spot-request and captain-add lines stable", () => {
+    expect(SMS_SPOT_CONSENT).toBe(
+      "By entering your mobile number you agree to receive texts from Open Skate about this skate (invites, confirmations, payment reminders). Msg & data rates may apply. Msg frequency varies. Reply STOP to opt out, HELP for help.",
+    );
+    expect(SMS_CAPTAIN_ADD_CONSENT).toBe("Only add numbers of players who agreed to get texts from you about skates.");
   });
 });
 

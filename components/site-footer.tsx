@@ -13,6 +13,9 @@ export function SiteFooter() {
       <Link href="/terms" className="font-semibold text-glacier">
         Terms
       </Link>
+      <Link href="/sms-opt-in" className="font-semibold text-glacier">
+        Text updates
+      </Link>
     </footer>
   );
 }

@@ -14,6 +14,7 @@ import { getRepo } from "@/lib/repo";
 import { formatMiles, formatUsd } from "@/shared/format";
 import { EAST_GREENWICH } from "@/shared/geo";
 import { marketplaceSpotLine, priceForRole } from "@/shared/roster";
+import { SMS_SPOT_CONSENT } from "@/shared/sms";
 import { formatWhen } from "@/shared/time";
 
 async function loadPublic(id: string) {
@@ -118,7 +119,7 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
                 <Label htmlFor="phone">Mobile phone</Label>
                 <Input id="phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="(401) 555-1234" required />
                 <p className="text-xs leading-relaxed text-slate-500">
-                  By entering your mobile number you agree to receive texts from Open Skate about this skate (invites, confirmations, payment reminders). Msg &amp; data rates may apply. Msg frequency varies. Reply STOP to opt out, HELP for help.{" "}
+                  {SMS_SPOT_CONSENT}{" "}
                   <a className="font-semibold text-glacier" href="/privacy">
                     Privacy
                   </a>

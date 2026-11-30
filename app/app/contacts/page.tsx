@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/bits";
 import { Pill } from "@/components/ui/badge";
 import { Input, Label, Select } from "@/components/ui/input";
 import { formatPhone } from "@/shared/phone";
+import { SMS_CAPTAIN_ADD_CONSENT } from "@/shared/sms";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 
@@ -112,7 +113,7 @@ export default async function ContactsPage({
                   <Input id={`name-${contact.id}`} name="fullName" defaultValue={contact.fullName} required />
                   <Label htmlFor={`phone-${contact.id}`}>Mobile</Label>
                   <Input id={`phone-${contact.id}`} name="phone" type="tel" autoComplete="tel" defaultValue={formatPhone(contact.phone)} placeholder="(401) 555-1234" required />
-                  <p className="text-xs leading-relaxed text-slate-500">Only add numbers of players who agreed to get texts from you about skates.</p>
+                  <p className="text-xs leading-relaxed text-slate-500">{SMS_CAPTAIN_ADD_CONSENT}</p>
                   <Label htmlFor={`email-${contact.id}`}>Email (optional)</Label>
                   <Input id={`email-${contact.id}`} name="email" type="email" autoComplete="email" defaultValue={contact.email ?? ""} />
                   <Label htmlFor={`position-${contact.id}`}>Position</Label>
@@ -131,7 +132,7 @@ export default async function ContactsPage({
         <form action={createContactAction} className="grid gap-2 rounded-3xl bg-white p-4 ring-1 ring-line">
           <Input name="fullName" placeholder="Name" required />
           <Input name="phone" type="tel" autoComplete="tel" placeholder="Mobile (401) 555-1234" required />
-          <p className="text-xs leading-relaxed text-slate-500">Only add numbers of players who agreed to get texts from you about skates.</p>
+          <p className="text-xs leading-relaxed text-slate-500">{SMS_CAPTAIN_ADD_CONSENT}</p>
           <Input name="email" type="email" placeholder="Email (optional)" />
           <Select name="position" defaultValue="skater" aria-label="Position">
             <option value="skater">Skater</option>

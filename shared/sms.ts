@@ -93,6 +93,13 @@ export function parseInboundBody(body: string): InboundIntent {
   return { kind: "unknown" };
 }
 
+/** Exact line under the mobile field on a public spot request. */
+export const SMS_SPOT_CONSENT =
+  "By entering your mobile number you agree to receive texts from Open Skate about this skate (invites, confirmations, payment reminders). Msg & data rates may apply. Msg frequency varies. Reply STOP to opt out, HELP for help.";
+
+/** Exact line on the captain contact form, next to the player's mobile number. */
+export const SMS_CAPTAIN_ADD_CONSENT = "Only add numbers of players who agreed to get texts from you about skates.";
+
 export const SMS_STOP = "Reply STOP to opt out.";
 
 export const SMS_HELP =

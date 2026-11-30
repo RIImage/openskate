@@ -41,6 +41,13 @@ export default function PrivacyPage() {
           Carriers deliver the texts. Twilio is the messaging provider. They process the message so it can be delivered. That is not a sale of your number.
         </p>
         <p>
+          SMS consent is the line next to the mobile number on a spot request. The same wording is on{" "}
+          <Link href="/sms-opt-in" className="font-semibold text-glacier">
+            text message updates
+          </Link>
+          .
+        </p>
+        <p>
           <Link href="/terms" className="font-semibold text-glacier">
             SMS terms
           </Link>
