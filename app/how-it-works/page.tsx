@@ -19,6 +19,7 @@ import { PublicNav } from "@/components/public-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { SkillBadge, Pill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { CANONICAL_APP_ORIGIN } from "@/lib/app-url";
 import type { SkillLevel } from "@/shared/types";
 
 const CONTACT = "rhodeislandimage@gmail.com";
@@ -26,7 +27,7 @@ const DESCRIPTION =
   "Run your pickup skate without the group-text chaos. Fill empty spots with local skaters near East Greenwich, Rhode Island. No account needed.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://openskate.org"),
+  metadataBase: new URL(CANONICAL_APP_ORIGIN),
   title: "How it works",
   description: DESCRIPTION,
   alternates: { canonical: "/how-it-works" },
@@ -237,9 +238,9 @@ export default function HowItWorksPage() {
       {
         "@type": "WebPage",
         name: "How Open Skate works",
-        url: "https://openskate.org/how-it-works",
+        url: `${CANONICAL_APP_ORIGIN}/how-it-works`,
         description: DESCRIPTION,
-        isPartOf: { "@type": "WebSite", name: "Open Skate", url: "https://openskate.org" },
+        isPartOf: { "@type": "WebSite", name: "Open Skate", url: CANONICAL_APP_ORIGIN },
       },
       {
         "@type": "FAQPage",

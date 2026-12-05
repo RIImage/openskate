@@ -273,7 +273,7 @@ export default async function AdminPage({
         <ol className="mt-3 list-decimal space-y-2 pl-5 text-slate-700">
           <li>Authentication → Users → Add user. Set email, password, and auto-confirm. Copy the user UUID.</li>
           <li>
-            SQL editor: insert a profiles row with role captain, the username slug, an invite_token, and an unsubscribe_token. The share link is NEXT_PUBLIC_APP_URL/c/slug.
+            SQL editor: insert a profiles row with role captain, the username slug, an invite_token, and an unsubscribe_token. The share link is https://openskate.org/c/slug.
           </li>
           <li>Turn off “Allow new users to sign up” so the public cannot register.</li>
           <li>Or run npm run bootstrap:admin, then create captains on this page. The service role key stays on the server.</li>

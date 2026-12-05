@@ -59,7 +59,7 @@ values (
 );
 ```
 
-3. The link is `https://YOUR_DOMAIN/c/costa`. In production that is `https://open-skate.vercel.app/c/costa`.
+3. The link is `https://YOUR_DOMAIN/c/costa`. In production that is `https://openskate.org/c/costa`. `https://open-skate.vercel.app/c/costa` opens the same page.
 
 ### Bootstrap the first admin
 
@@ -155,7 +155,7 @@ In the Twilio console, set the phone number webhook:
 - A message comes in: `https://open-skate.vercel.app/api/sms/inbound` (HTTP POST)
 - Optional status callback: `https://open-skate.vercel.app/api/sms/status` (HTTP POST)
 
-The app checks `X-Twilio-Signature` against `TWILIO_AUTH_TOKEN` and `NEXT_PUBLIC_APP_URL`. Replies `IN` / `OUT` (also `YES` / `NO`, `1` / `2`) update that number's latest pending invite. `STOP` or `UNSUBSCRIBE` opts the number out. `START` clears it. `HELP` sends a short reminder. Anything else asks them to use the link in the text.
+The app checks `X-Twilio-Signature` against `TWILIO_AUTH_TOKEN` and `NEXT_PUBLIC_APP_URL`. Leave that webhook on `https://open-skate.vercel.app` while `NEXT_PUBLIC_APP_URL` is that origin. Links inside the text use `https://openskate.org`. Replies `IN` / `OUT` (also `YES` / `NO`, `1` / `2`) update that number's latest pending invite. `STOP` or `UNSUBSCRIBE` opts the number out. `START` clears it. `HELP` sends a short reminder. Anything else asks them to use the link in the text.
 
 Apply `supabase/migrations/20261123160000_sms.sql` before relying on texts in production. It makes player email optional, stores one SMS opt-out per phone, and logs every text in `sms_messages`.
 
@@ -199,7 +199,7 @@ US local numbers need A2P 10DLC (or a verified toll-free number) before carriers
 
 ## Vercel
 
-Production is the Vercel project `open-skate` (team Open Skate) at https://open-skate.vercel.app, linked to this repo. Pushes to `main` deploy from Git. The Supabase project is `tsitvmyhaperbaffztrf`.
+Production is the Vercel project `open-skate` (team Open Skate), linked to this repo. The public site is https://openskate.org. https://open-skate.vercel.app is the same deployment and is not redirected, so old token links keep working. `www.openskate.org` redirects to the apex. Pushes to `main` deploy from Git. The Supabase project is `tsitvmyhaperbaffztrf`.
 
 Node is `22.x` (`engines` in `package.json`). Next.js 16 needs Node 20.9 or newer, and 22.x is what Vercel should use for this app.
 
@@ -207,7 +207,7 @@ Set these in the Vercel project, along with the Supabase URL, anon key, and serv
 
 - `DEMO_MODE=false`. With Supabase env set, the app uses Postgres. Do not turn demo mode on in production.
 - `STRIPE_ENABLED=false`. Cash and app instructions stay on. Card checkout stays hidden until Stripe is ready.
-- `NEXT_PUBLIC_APP_URL=https://open-skate.vercel.app`. Captain, confirm, and email links use that origin. If it is missing at runtime, links use `https://` plus `VERCEL_PROJECT_PRODUCTION_URL`, then `VERCEL_URL`, then the request host. `http://127.0.0.1:43123` is only the local-dev fallback and is never used in production.
+- `NEXT_PUBLIC_APP_URL` is `https://open-skate.vercel.app` on Production and Preview. Captain, confirm, email, and share links do not use that host: any `*.vercel.app` value is treated as an alias, and those links use `https://openskate.org`. A non-Vercel value (local dev is `http://127.0.0.1:43123`) is still used as the link origin. Twilio signature checks and status callbacks keep using `NEXT_PUBLIC_APP_URL`, so do not point it at `https://openskate.org` until the Twilio console webhook moves there too.
 - `SESSION_SECRET`: a long random string.
 - `CRON_SECRET`: Vercel Cron calls `GET /api/cron/weekly-reminders` from `vercel.json` on Mondays at 13:00 UTC (`0 13 * * 1`) and sends `Authorization: Bearer <CRON_SECRET>`.
 - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER=+14015995221`. Leave `SMS_ENABLED` unset so texts turn on when those three are present. Set `SMS_ENABLED=false` to keep email as the only channel.

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Barlow_Condensed, Outfit } from "next/font/google";
 import { connection } from "next/server";
 import { DemoBanner } from "@/components/brand";
+import { CANONICAL_APP_ORIGIN } from "@/lib/app-url";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -16,7 +17,7 @@ const barlow = Barlow_Condensed({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://openskate.org"),
+  metadataBase: new URL(CANONICAL_APP_ORIGIN),
   title: { default: "Open Skate", template: "%s · Open Skate" },
   description: "Pickup hockey spots and captain rosters around East Greenwich, Rhode Island.",
 };

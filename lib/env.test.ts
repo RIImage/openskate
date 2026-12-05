@@ -1,5 +1,14 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { appUrl, captainLink, captainShareUrl, normalizeOrigin, resolveAppOrigin } from "./app-url";
+import {
+  CANONICAL_APP_ORIGIN,
+  appUrl,
+  captainLink,
+  captainShareUrl,
+  normalizeOrigin,
+  resolveAppOrigin,
+  resolveWebhookOrigin,
+  webhookOrigin,
+} from "./app-url";
 
 const env = process.env as Record<string, string | undefined>;
 
@@ -21,33 +30,45 @@ describe("public app origin", () => {
     for (const [key, value] of Object.entries(previous)) setEnv(key, value);
   });
 
-  it("prefers NEXT_PUBLIC_APP_URL and strips a trailing slash", () => {
+  it("prefers a custom NEXT_PUBLIC_APP_URL and strips a trailing slash", () => {
+    expect(
+      resolveAppOrigin({
+        configured: "https://openskate.org/",
+        vercelProduction: "open-skate.vercel.app",
+        vercelUrl: "deploy.example",
+        requestOrigin: "https://request.example",
+        production: true,
+      }),
+    ).toBe("https://openskate.org");
+  });
+
+  it("skips vercel.app aliases and uses the canonical site", () => {
     expect(
       resolveAppOrigin({
         configured: "https://open-skate.vercel.app/",
-        vercelProduction: "preview.example",
-        vercelUrl: "deploy.example",
-        requestOrigin: "https://request.example",
+        vercelProduction: "open-skate.vercel.app",
+        vercelUrl: "open-skate-git-main.vercel.app",
+        production: true,
+      }),
+    ).toBeNull();
+    expect(
+      resolveWebhookOrigin({
+        configured: "https://open-skate.vercel.app/",
+        vercelProduction: "open-skate.vercel.app",
         production: true,
       }),
     ).toBe("https://open-skate.vercel.app");
   });
 
-  it("adds https to Vercel hosts and skips a production localhost value", () => {
+  it("adds https to a custom host and skips a production localhost value", () => {
     expect(
       resolveAppOrigin({
         configured: "http://127.0.0.1:43123",
-        vercelProduction: "open-skate.vercel.app",
+        vercelProduction: "openskate.org",
         vercelUrl: "open-skate-git-main.vercel.app",
         production: true,
       }),
-    ).toBe("https://open-skate.vercel.app");
-    expect(
-      resolveAppOrigin({
-        vercelUrl: "open-skate-git-main.vercel.app",
-        production: true,
-      }),
-    ).toBe("https://open-skate-git-main.vercel.app");
+    ).toBe("https://openskate.org");
   });
 
   it("uses the request host before the local-dev default", () => {
@@ -61,27 +82,31 @@ describe("public app origin", () => {
 
   it("rejects loopback hosts in production", () => {
     expect(normalizeOrigin("http://localhost:43123", true)).toBeNull();
-    expect(normalizeOrigin("https://open-skate.vercel.app", true)).toBe("https://open-skate.vercel.app");
+    expect(normalizeOrigin("https://openskate.org", true)).toBe("https://openskate.org");
     expect(resolveAppOrigin({ configured: "http://localhost:3000", production: true })).toBeNull();
   });
 
-  it("reads the runtime env and builds captain links", async () => {
+  it("builds captain and confirm links on openskate.org when the env is the Vercel alias", async () => {
     setEnv("NEXT_PUBLIC_APP_URL", "https://open-skate.vercel.app");
-    setEnv("VERCEL_PROJECT_PRODUCTION_URL", undefined);
-    setEnv("VERCEL_URL", undefined);
+    setEnv("VERCEL_PROJECT_PRODUCTION_URL", "open-skate.vercel.app");
+    setEnv("VERCEL_URL", "open-skate-abc.vercel.app");
+    setEnv("VERCEL", "1");
     setEnv("NODE_ENV", "production");
-    expect(await captainShareUrl("testy")).toBe("https://open-skate.vercel.app/c/testy");
-    expect(await captainLink("testy", "abc")).toBe("https://open-skate.vercel.app/c/testy?t=abc");
-    expect(await appUrl()).toBe("https://open-skate.vercel.app");
+    expect(await appUrl()).toBe(CANONICAL_APP_ORIGIN);
+    expect(await captainShareUrl("testy")).toBe("https://openskate.org/c/testy");
+    expect(await captainLink("testy", "abc")).toBe("https://openskate.org/c/testy?t=abc");
+    expect(`${await appUrl()}/confirm/cfm_matt`).toBe("https://openskate.org/confirm/cfm_matt");
+    expect(webhookOrigin()).toBe("https://open-skate.vercel.app");
   });
 
-  it("falls back to the Vercel production host when NEXT_PUBLIC_APP_URL is a loopback", async () => {
+  it("falls back to openskate.org in production when NEXT_PUBLIC_APP_URL is a loopback", async () => {
     setEnv("NEXT_PUBLIC_APP_URL", "http://127.0.0.1:43123");
     setEnv("VERCEL_PROJECT_PRODUCTION_URL", "open-skate.vercel.app");
     setEnv("VERCEL_URL", "open-skate-abc.vercel.app");
     setEnv("VERCEL", "1");
     setEnv("NODE_ENV", "production");
-    expect(await appUrl()).toBe("https://open-skate.vercel.app");
+    expect(await appUrl()).toBe("https://openskate.org");
+    expect(webhookOrigin()).toBe("https://open-skate.vercel.app");
   });
 
   it("uses the local dev origin only outside production", async () => {
@@ -91,5 +116,6 @@ describe("public app origin", () => {
     setEnv("VERCEL", undefined);
     setEnv("NODE_ENV", "development");
     expect(await appUrl()).toBe("http://127.0.0.1:43123");
+    expect(webhookOrigin()).toBeNull();
   });
 });

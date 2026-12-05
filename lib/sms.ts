@@ -1,7 +1,7 @@
 import "server-only";
 
 import twilio from "twilio";
-import { appUrl } from "@/lib/env";
+import { configuredPublicOrigin, webhookOrigin } from "@/lib/env";
 import { twilioReady, twilioWebhookUrl } from "@/shared/sms";
 
 export function validateTwilioRequest(url: string, params: Record<string, string>, signature: string | null): boolean {
@@ -16,7 +16,7 @@ export function validateTwilioRequest(url: string, params: Record<string, string
 
 export function publicTwilioUrl(request: Request): string {
   return twilioWebhookUrl({
-    configuredOrigin: process.env.NEXT_PUBLIC_APP_URL,
+    configuredOrigin: configuredPublicOrigin(),
     requestUrl: request.url,
     forwardedProto: request.headers.get("x-forwarded-proto"),
     forwardedHost: request.headers.get("x-forwarded-host") ?? request.headers.get("host"),
@@ -54,12 +54,8 @@ export async function sendTwilioSms(to: string, body: string): Promise<{ sid: st
     return { sid: `mock_${crypto.randomUUID()}`, error: null, mock: true };
   }
   try {
-    let statusCallback: string | undefined;
-    try {
-      statusCallback = `${await appUrl()}/api/sms/status`;
-    } catch {
-      statusCallback = undefined;
-    }
+    const callbackOrigin = webhookOrigin();
+    const statusCallback = callbackOrigin ? `${callbackOrigin}/api/sms/status` : undefined;
     const client = twilio(sid, token);
     const message = await client.messages.create({
       from,

@@ -5,7 +5,7 @@ export function isDemoMode(): boolean {
   return !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 }
 
-export { appUrl, captainLink, captainShareUrl } from "@/lib/app-url";
+export { appUrl, captainLink, captainShareUrl, configuredPublicOrigin, webhookOrigin } from "@/lib/app-url";
 
 export function emailFrom(): string {
   return process.env.EMAIL_FROM || "Open Skate <onboarding@resend.dev>";
