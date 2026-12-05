@@ -15,16 +15,41 @@ export function parsePaymentMethod(value: unknown): PaymentMethod | null {
 
 export function paymentMethodLabel(method: PaymentMethod | null): string {
   if (method === "cash") return "Cash";
-  if (method === "app") return "App";
+  if (method === "app") return "Venmo";
   return "Not chosen";
 }
 
-/** Skate text wins. Otherwise the captain's account text. */
+const OTHER_APP = /\b(?:paypal(?:\.me)?|apple\s*cash|cash\s*app|zelle)\b/i;
+
+/** Player-facing Venmo note. Drops PayPal, Apple Cash, and other apps. Never throws. */
+export function venmoInstructions(value: string | null | undefined): string | null {
+  const raw = value?.replace(/\r/g, "").trim();
+  if (!raw) return null;
+  const lines = raw
+    .split("\n")
+    .map((line) => keepVenmoLine(line))
+    .filter((line): line is string => Boolean(line));
+  const text = lines.join("\n").trim();
+  return text || null;
+}
+
+function keepVenmoLine(line: string): string | null {
+  const trimmed = line.trim();
+  if (!trimmed) return null;
+  if (!OTHER_APP.test(trimmed)) return trimmed;
+  const stripped = trimmed
+    .replace(/\b(?:paypal(?:\.me)?|apple\s*cash|cash\s*app|zelle)\b[^.\n]*/gi, "")
+    .replace(/\s{2,}/g, " ")
+    .replace(/^[,.\-–—:\s]+|[,.\-–—:\s]+$/g, "")
+    .replace(/\s+or\s*$/i, "")
+    .trim();
+  if (!stripped || OTHER_APP.test(stripped) || !/venmo|@\w+/i.test(stripped)) return null;
+  return stripped;
+}
+
+/** Skate Venmo note wins. Otherwise the captain's account note. Other apps are left out. */
 export function resolvePaymentInstructions(skate: string | null | undefined, profile: string | null | undefined): string | null {
-  const local = skate?.trim();
-  if (local) return local;
-  const fallback = profile?.trim();
-  return fallback || null;
+  return venmoInstructions(skate) ?? venmoInstructions(profile);
 }
 
 export function paymentSummary(entries: Payable[], priceCents: number) {
@@ -42,10 +67,8 @@ export function paymentSummary(entries: Payable[], priceCents: number) {
 
 export function paymentChoiceDetail(method: PaymentMethod, instructions: string | null): string {
   if (method === "cash") return "You're in. Pay cash at the rink. The captain marks you paid.";
-  const how = instructions
-    ? `Pay with: ${instructions}`
-    : "The captain hasn't posted Venmo, PayPal, or Apple Cash instructions yet.";
-  return `You're in. You chose App. ${how}`;
+  const how = instructions ? `Pay on Venmo: ${instructions}` : "The captain hasn't posted a Venmo handle yet.";
+  return `You're in. You chose Venmo. ${how}`;
 }
 
 export function invitePaymentLines(method: PaymentMethod | null, instructions: string | null): string[] {
@@ -53,9 +76,11 @@ export function invitePaymentLines(method: PaymentMethod | null, instructions: s
     method === "cash"
       ? "Payment: Cash — pay at the rink."
       : method === "app"
-        ? "Payment: App — Venmo, PayPal, Apple Cash, or later in the app."
-        : "Payment: choose Cash (at the rink) or App when you confirm.";
+        ? instructions
+          ? `Payment: Venmo — ${instructions}`
+          : "Payment: Venmo. The captain hasn't posted a handle yet."
+        : "Payment: choose Cash (at the rink) or Venmo when you confirm.";
   const lines = [choice];
-  if (instructions && method !== "cash") lines.push(`App instructions: ${instructions}`);
+  if (instructions && method == null) lines.push(`Venmo: ${instructions}`);
   return lines;
 }

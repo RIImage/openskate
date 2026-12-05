@@ -127,12 +127,12 @@ export default async function EditSkatePage({
           Open goalie spots to marketplace
         </label>
         <div className="grid gap-1">
-          <Label htmlFor="paymentInstructions">Payment handles for this skate</Label>
+          <Label htmlFor="paymentInstructions">Venmo handle for this skate</Label>
           <TextArea
             id="paymentInstructions"
             name="paymentInstructions"
             defaultValue={skate.paymentInstructions ?? ""}
-            placeholder="Venmo, PayPal, or Apple Cash. Leave blank to use the account instructions."
+            placeholder="Venmo @handle. Leave blank to use the handle on your account."
           />
           <p className="text-xs text-slate-500">Skater price is {formatUsd(skate.priceCents)} right now.</p>
         </div>

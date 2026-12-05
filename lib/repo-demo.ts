@@ -884,7 +884,7 @@ export const demoRepo: Repo = {
       if (!skate || skate.status === "cancelled") throw new RepoError("This skate was cancelled.");
       const price = priceForRole(skate, parsePlayerRole(row.role));
       if (status === "in" && price > 0 && paymentMethod !== "cash" && paymentMethod !== "app") {
-        throw new RepoError("Choose cash or app before you confirm in.");
+        throw new RepoError("Choose cash or Venmo before you confirm in.");
       }
       row.status = status;
       if (status === "in" && price === 0) {
@@ -1006,7 +1006,7 @@ export const demoRepo: Repo = {
       if (role === "goalie" && skate.goalieSpots <= 0) throw new RepoError("This skate isn't taking goalies.");
       const price = priceForRole(skate, role);
       const paymentMethod = price > 0 ? parsePaymentMethod(input.paymentMethod) : null;
-      if (price > 0 && !paymentMethod) throw new RepoError("Choose cash or app.");
+      if (price > 0 && !paymentMethod) throw new RepoError("Choose cash or Venmo.");
       if (existing) {
         if (existing.status === "pending") {
           existing.fullName = fullName;
@@ -1547,6 +1547,16 @@ export const demoRepo: Repo = {
         sentAt: nowIso(),
       });
     });
+  },
+
+  async hasSkateInviteSms(rosterId) {
+    return loadDb().notifications.some(
+      (row) =>
+        row.template === "skate_invite" &&
+        row.channel === "sms" &&
+        row.rosterId === rosterId &&
+        (row.status === "sent" || row.status === "mock_sent"),
+    );
   },
 
   async hasOutboundSms(phone) {

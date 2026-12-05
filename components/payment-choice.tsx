@@ -21,18 +21,18 @@ export function PaymentChoice({
       <label className="flex items-start gap-3 rounded-2xl bg-ice px-3 py-3 text-sm">
         <input type="radio" name="paymentMethod" value="app" required defaultChecked={defaultValue === "app"} className="mt-1" />
         <span>
-          <span className="font-semibold">App</span>
-          <span className="block text-slate-600">Venmo, PayPal, Apple Cash, or later in the app.</span>
+          <span className="font-semibold">Venmo</span>
+          <span className="block text-slate-600">Pay the captain on Venmo.</span>
         </span>
       </label>
       {instructions ? (
         <p className="rounded-2xl bg-white px-3 py-3 text-sm text-slate-700 ring-1 ring-line">
-          <span className="font-semibold">If you pay by app: </span>
+          <span className="font-semibold">Venmo: </span>
           {instructions}
         </p>
       ) : (
         <p className="text-xs text-slate-500">
-          Current choice: {paymentMethodLabel(defaultValue ?? null)}. App instructions appear here when the captain posts them.
+          Current choice: {paymentMethodLabel(defaultValue ?? null)}. A Venmo handle appears here when the captain posts one.
         </p>
       )}
     </fieldset>

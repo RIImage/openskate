@@ -5,6 +5,7 @@ import {
   paymentChoiceDetail,
   paymentSummary,
   resolvePaymentInstructions,
+  venmoInstructions,
 } from "./payments";
 
 describe("payment choice", () => {
@@ -19,6 +20,12 @@ describe("payment choice", () => {
     expect(resolvePaymentInstructions("Venmo @skate", "Venmo @captain")).toBe("Venmo @skate");
     expect(resolvePaymentInstructions("  ", "Venmo @captain")).toBe("Venmo @captain");
     expect(resolvePaymentInstructions(null, "  ")).toBeNull();
+    expect(resolvePaymentInstructions("PayPal.me/old", "Venmo @captain")).toBe("Venmo @captain");
+    expect(venmoInstructions("Venmo @Dana\nPayPal.me/dana — put your name in the note.")).toBe("Venmo @Dana");
+    expect(venmoInstructions("This skate: Venmo @ThayerThursday. Apple Cash 401-555-0100.")).toBe(
+      "This skate: Venmo @ThayerThursday",
+    );
+    expect(venmoInstructions("PayPal.me/only")).toBeNull();
   });
 
   it("counts paid, cash due, and app due without treating waived as collected", () => {

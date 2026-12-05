@@ -138,18 +138,25 @@ export default async function RosterPage({
           Text confirm links
         </SubmitButton>
       </form>
+      <form action={sendInvites}>
+        <input type="hidden" name="skateId" value={skate.id} />
+        <input type="hidden" name="resend" value="1" />
+        <SubmitButton variant="outline" className="w-full" pendingLabel="Sending…">
+          Resend confirm links
+        </SubmitButton>
+      </form>
       <p className="text-xs text-slate-500">
-        Players with a mobile number get a short text and can reply IN or OUT. Anyone without a number gets email. Opted-out numbers are skipped. A failed text stays on the roster and does not stop this page.
+        Each player gets one text with their link and confirms on that page. Players already texted for this skate are skipped. Resend sends the link again. Anyone without a number gets email. Opted-out numbers are skipped. A failed text stays on the roster and does not stop this page.
       </p>
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <h2 className="font-semibold">Payments</h2>
         <p className="mt-1 text-sm">
-          {money.paidCount} paid · {money.cashDue} cash due · {money.appDue} app due · {formatUsd(money.collectedCents)} collected
+          {money.paidCount} paid · {money.cashDue} cash due · {money.appDue} Venmo due · {formatUsd(money.collectedCents)} collected
         </p>
         <p className="mt-1 text-xs text-slate-500">Mark paid when you get the cash or the app transfer. Stripe checkout stays off until you turn it on.</p>
         <form action={saveSkatePaymentInstructions} className="mt-3 grid gap-2">
           <input type="hidden" name="skateId" value={skate.id} />
-          <TextArea name="instructions" defaultValue={skate.paymentInstructions ?? ""} placeholder="App instructions for this skate. Leave blank to use your account instructions." />
+          <TextArea name="instructions" defaultValue={skate.paymentInstructions ?? ""} placeholder="Venmo @handle for this skate. Leave blank to use your account handle." />
           <SubmitButton size="sm" variant="outline" pendingLabel="Saving…">
             Save skate instructions
           </SubmitButton>

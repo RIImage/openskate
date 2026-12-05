@@ -11,9 +11,9 @@ import { setFlash } from "@/lib/session";
 import { clearFlash } from "@/lib/session";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
 import { paymentReminderText, remindedWithin24h } from "@/shared/charges";
-import { summarizeDeliveries } from "@/shared/notify-rules";
+import { shouldSendSkateInvite, summarizeDeliveries } from "@/shared/notify-rules";
 import { captainRequestSms } from "@/shared/sms";
-import { invitePaymentLines, parsePaymentMethod, paymentChoiceDetail, resolvePaymentInstructions } from "@/shared/payments";
+import { invitePaymentLines, parsePaymentMethod, resolvePaymentInstructions, venmoInstructions } from "@/shared/payments";
 import { captainRequestSubject, parseGoaliePriceMode, parsePlayerRole, priceForRole, roleLabel, roleSpotLine } from "@/shared/roster";
 import { dollarsToCents, formatUsd } from "@/shared/format";
 import { addMinutes, formatWhenShort, parseNyLocal } from "@/shared/time";
@@ -448,14 +448,30 @@ export async function sendInvites(formData: FormData) {
   if (!rink) redirect("/app");
   const roster = await repo.listRoster(skateId);
   const teams = await repo.listTeams(skateId);
+  const resend = formData.get("resend") === "1";
   const messages = [];
+  let alreadyTexted = 0;
   for (const row of roster) {
     if (row.status === "out") continue;
     const target = await rosterTarget(repo, row);
+    let sentInvite = false;
+    if (target.phone) {
+      try {
+        sentInvite = await repo.hasSkateInviteSms(row.id);
+      } catch (error) {
+        console.error(error);
+      }
+    }
+    if (!shouldSendSkateInvite({ resend, alreadyTexted: sentInvite })) {
+      alreadyTexted += 1;
+      continue;
+    }
     messages.push(await inviteMessage({ ...target, roster: row, skate, rink, teams, profileInstructions: profile.paymentInstructions }));
   }
   const logs = await notifyAll(messages);
-  redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(summarizeDeliveries(logs))}`);
+  const summary = summarizeDeliveries(logs);
+  const note = alreadyTexted ? `${summary} · ${alreadyTexted} already texted` : summary;
+  redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(note)}`);
 }
 
 export async function createGroupAction(formData: FormData) {
@@ -603,7 +619,7 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
     const skateForPrice = await repo.getSkate(skateId);
     if (!skateForPrice) return { error: "That skate is not open." };
     const price = priceForRole(skateForPrice, role);
-    if (price > 0 && !paymentMethod) return { error: "Choose cash or app." };
+    if (price > 0 && !paymentMethod) return { error: "Choose cash or Venmo." };
     const { request, created } = await repo.createJoinRequest({
       skateId,
       fullName: String(formData.get("fullName") ?? ""),
@@ -625,7 +641,7 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
           await statusMessage({
             template: "join_received",
             subject: `Request received — ${skate.title}`,
-            detail: `The captain has your ${roleLabel(request.role).toLowerCase()} request. You'll get another message when it's approved or declined. ${roleSpotLine(request.role, priceForRole(skate, request.role))} ${priceForRole(skate, request.role) > 0 ? invitePaymentLines(request.paymentMethod, instructions).join(" ") : ""}`.trim(),
+            detail: `The captain has your ${roleLabel(request.role).toLowerCase()} request. ${roleSpotLine(request.role, priceForRole(skate, request.role))} ${priceForRole(skate, request.role) > 0 ? invitePaymentLines(request.paymentMethod, instructions).join(" ") : ""}`.trim(),
             name: request.fullName,
             email: request.email,
             phone: request.phone,
@@ -695,35 +711,10 @@ export async function confirmChoice(formData: FormData) {
   const owed = priceForRole(preview.skate, preview.entry.role);
   const paymentMethod = status === "in" && owed > 0 ? parsePaymentMethod(formData.get("paymentMethod")) : null;
   if (status === "in" && owed > 0 && !paymentMethod) {
-    redirect(`/confirm/${token}?notice=${encodeURIComponent("Choose cash or app before you confirm in.")}`);
+    redirect(`/confirm/${token}?notice=${encodeURIComponent("Choose cash or Venmo before you confirm in.")}`);
   }
   try {
-    const entry = await repo.setRosterStatusByToken(token, status, paymentMethod);
-    if (status === "in") {
-      const bundle = await repo.getConfirmBundle(token);
-      if (bundle) {
-        const target = await rosterTarget(repo, entry);
-        const detail = owed <= 0 ? roleSpotLine(entry.role, 0) + " You're in." : paymentChoiceDetail(entry.paymentMethod ?? "cash", bundle.paymentInstructions);
-        await notify(
-          await statusMessage({
-            template: "confirm_in",
-            subject: `You're in — ${bundle.skate.title}`,
-            detail,
-            name: target.name,
-            email: target.email,
-            phone: target.phone,
-            emailOptOut: target.emailOptOut,
-            unsubscribeToken: target.unsubscribeToken,
-            skate: bundle.skate,
-            rink: bundle.rink,
-            rosterId: entry.id,
-            contactId: target.contactId,
-            actionLabel: "View your spot",
-            actionUrl: `${(await appUrl())}/confirm/${token}`,
-          }),
-        );
-      }
-    }
+    await repo.setRosterStatusByToken(token, status, paymentMethod);
   } catch (error) {
     unstable_rethrow(error);
     redirect(`/confirm/${token}?notice=${encodeURIComponent(message(error))}`);
@@ -753,7 +744,7 @@ export async function remindUnpaid(formData: FormData) {
         skates: charges
           .filter((charge) => charge.status === "unpaid")
           .map((charge) => ({ label: `${formatWhenShort(charge.startsAt)} ${charge.rinkName}`.trim(), amountCents: charge.amountCents })),
-        instructions: profile.paymentInstructions,
+        instructions: venmoInstructions(profile.paymentInstructions),
       });
       const log = await notify({
         template: "payment_reminder",
@@ -839,7 +830,7 @@ export async function startCheckout(formData: FormData) {
   const token = String(formData.get("token") ?? "");
   if (!stripeEnabled()) {
     redirect(
-      `/request/${token}?notice=${encodeURIComponent("Card checkout is off. Pay cash at the rink, or use the captain's app instructions. They mark you paid.")}`,
+      `/request/${token}?notice=${encodeURIComponent("Card checkout is off. Pay cash at the rink, or Venmo the captain. They mark you paid.")}`,
     );
   }
   const repo = await getRepo();
@@ -940,7 +931,7 @@ async function sendReceipt(skateId: string, rosterId: string | null, amountCents
 export async function startConnect() {
   const { repo, profile } = await captain();
   if (!stripeEnabled()) {
-    redirect("/app/account?notice=" + encodeURIComponent("Stripe payouts are off. Players pay cash or through the app instructions on your account."));
+    redirect("/app/account?notice=" + encodeURIComponent("Stripe payouts are off. Players pay cash or Venmo using the handle on your account."));
   }
   const stripe = getStripe();
   if (!stripe) {

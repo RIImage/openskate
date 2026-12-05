@@ -91,7 +91,7 @@ export function paymentReminderText(input: {
   if (input.skates.length > 3) lines.push(`+${input.skates.length - 3} more`);
   const how = input.instructions?.trim()
     ? `Pay cash at the rink, or ${input.instructions.trim()}`
-    : "Pay cash at the rink, or use the captain's Venmo, PayPal, or Apple Cash.";
+    : "Pay cash at the rink, or Venmo the captain.";
   return fitSms(`Open Skate: you owe ${formatUsd(input.owedCents)}. ${lines.join(". ")}. ${how} Reply PAID after you send it.`);
 }
 

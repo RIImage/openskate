@@ -45,12 +45,13 @@ export default async function AccountPage({
           </div>
         ) : null}
         <form action={savePaymentInstructions} className="mt-4 grid gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">App payment instructions</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Venmo handle</p>
           <TextArea
             name="instructions"
             defaultValue={profile.paymentInstructions ?? ""}
-            placeholder="Venmo @handle, PayPal link, Apple Cash number"
+            placeholder="Venmo @handle"
           />
+          <p className="text-xs text-slate-500">Players pay cash or Venmo. PayPal and other apps are not shown to them.</p>
           <SubmitButton size="sm" variant="outline" pendingLabel="Saving…">
             Save instructions
           </SubmitButton>

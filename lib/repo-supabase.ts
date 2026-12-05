@@ -1007,7 +1007,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
       if (!skate || skate.status === "cancelled") throw new RepoError("This skate was cancelled.");
       const price = priceForRole(skate, entry.role);
       if (status === "in" && price > 0 && paymentMethod !== "cash" && paymentMethod !== "app") {
-        throw new RepoError("Choose cash or app before you confirm in.");
+        throw new RepoError("Choose cash or Venmo before you confirm in.");
       }
       const patch: Record<string, string | null> = { status, updated_at: new Date().toISOString() };
       if (status === "in" && price === 0) {
@@ -1157,7 +1157,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
       if (role === "goalie" && skate.goalieSpots <= 0) throw new RepoError("This skate isn't taking goalies.");
       const price = priceForRole(skate, role);
       const paymentMethod = price > 0 ? parsePaymentMethod(input.paymentMethod) : null;
-      if (price > 0 && !paymentMethod) throw new RepoError("Choose cash or app.");
+      if (price > 0 && !paymentMethod) throw new RepoError("Choose cash or Venmo.");
       const { data: byPhone } = await service
         .from("join_requests")
         .select("*")
@@ -1952,6 +1952,20 @@ export async function createSupabaseRepo(): Promise<Repo> {
       const service = admin ?? supabase;
       const { error } = await service.from("payment_reminders").insert({ captain_id: captainId, contact_id: contactId, channel });
       if (error) console.error(error);
+    },
+
+    async hasSkateInviteSms(rosterId) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service
+        .from("notification_log")
+        .select("id")
+        .eq("roster_id", rosterId)
+        .eq("template", "skate_invite")
+        .eq("channel", "sms")
+        .in("status", ["sent", "mock_sent"])
+        .limit(1);
+      if (error) throw new RepoError(error.message);
+      return (data ?? []).length > 0;
     },
 
     async hasOutboundSms(phone) {

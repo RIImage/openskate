@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summarizeDeliveries, weeklyReminderRecipients, shouldSendEmail } from "./notify-rules";
+import { shouldSendSkateInvite, summarizeDeliveries, weeklyReminderRecipients, shouldSendEmail } from "./notify-rules";
 import { renderSkateInvite, renderWeeklyReminder } from "./templates";
 import type { Contact } from "./types";
 
@@ -35,6 +35,12 @@ describe("email rules", () => {
     ];
     expect(weeklyReminderRecipients(contacts, true).map((row) => row.id)).toEqual(["c1", "c3", "c5"]);
     expect(weeklyReminderRecipients(contacts, false)).toEqual([]);
+  });
+
+  it("skips a player already texted for that skate unless the captain resends", () => {
+    expect(shouldSendSkateInvite({ resend: false, alreadyTexted: true })).toBe(false);
+    expect(shouldSendSkateInvite({ resend: false, alreadyTexted: false })).toBe(true);
+    expect(shouldSendSkateInvite({ resend: true, alreadyTexted: true })).toBe(true);
   });
 
   it("summarizes a send", () => {

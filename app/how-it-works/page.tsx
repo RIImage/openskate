@@ -57,7 +57,7 @@ const skills: { level: SkillLevel; line: string }[] = [
 const captainFeatures: { title: string; body: string; icon: LucideIcon }[] = [
   {
     title: "In, Out, Pending",
-    body: "See who is coming. Players reply on their link, or text back IN or OUT. Pending means they have not answered.",
+    body: "See who is coming. Players confirm on their link. Pending means they have not answered.",
     icon: ClipboardList,
   },
   {
@@ -87,7 +87,7 @@ const captainFeatures: { title: string; body: string; icon: LucideIcon }[] = [
   },
   {
     title: "Who paid",
-    body: "Players pick Cash or App. You mark them paid when the cash or the app payment shows up.",
+    body: "Players pick Cash or Venmo. You mark them paid when the cash or the Venmo payment shows up.",
     icon: Banknote,
   },
   {
@@ -125,7 +125,7 @@ const skaterFeatures: { title: string; body: string; icon: LucideIcon }[] = [
   },
   {
     title: "Pay the organizer",
-    body: "Cash at the rink, or by app. App means Venmo, PayPal, or Apple Cash, using the note the captain posts.",
+    body: "Cash at the rink, or Venmo. Venmo uses the handle the captain posts.",
     icon: Banknote,
   },
 ];
@@ -139,7 +139,7 @@ const captainSteps = [
 const skaterSteps = [
   { title: "Find a skate", body: "Look within about 40 miles of East Greenwich. Filter by skill." },
   { title: "Request a spot", body: "Name and mobile. No account and no app to download." },
-  { title: "Use your link", body: "Confirm In or Out, chat with the group, and pay cash or by app." },
+  { title: "Use your link", body: "Confirm In or Out, chat with the group, and pay cash or Venmo." },
 ];
 
 const skillCloser =
@@ -152,7 +152,7 @@ const faqs: { q: string; a: string }[] = [
   },
   {
     q: "How do I pay?",
-    a: "Pick Cash or App when you request a spot or confirm In. Cash is at the rink. App is Venmo, PayPal, or Apple Cash, using the note the captain posts. The captain marks you paid. Some goalie spots are free. The captain still says yes.",
+    a: "Pick Cash or Venmo when you request a spot or confirm In. Cash is at the rink. Venmo uses the handle the captain posts. The captain marks you paid. Some goalie spots are free. The captain still says yes.",
   },
   {
     q: "What areas?",

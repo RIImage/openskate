@@ -310,4 +310,5 @@ export type Repo = {
   recordPaymentReminder(captainId: string, contactId: string, channel: string): Promise<void>;
   paidClaimByPhone(phone: string): Promise<PaidClaim | null>;
   hasOutboundSms(phone: string): Promise<boolean>;
+  hasSkateInviteSms(rosterId: string): Promise<boolean>;
 };

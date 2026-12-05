@@ -130,7 +130,7 @@ export async function teamUpdateMessage(input: {
   const instructions = resolvePaymentInstructions(input.skate.paymentInstructions, input.profileInstructions);
   const pay =
     input.roster.paymentMethod === "app"
-      ? ` Payment: App. ${instructions ?? "The captain hasn't posted app instructions yet."}`
+      ? ` Payment: Venmo. ${instructions ?? "The captain hasn't posted a Venmo handle yet."}`
       : input.roster.paymentMethod
         ? ` Payment: ${paymentMethodLabel(input.roster.paymentMethod)}.`
         : "";

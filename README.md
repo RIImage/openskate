@@ -28,7 +28,7 @@ Do not deploy demo mode. Set Supabase keys and `SESSION_SECRET` before productio
 - Disable Supabase self-signup (see below) before go-live.
 - Roles are `admin` and `captain` on `profiles`.
 - Each captain has one link: `NEXT_PUBLIC_APP_URL/c/[slug]`. Opening it shows that captain's sign-in. A correct email and password continues to their dashboard at `/app`. An old `?t=` token still works when it matches.
-- Skaters request a spot with name and mobile. Email is optional. Status and payment use token links (`/request/[token]`, `/confirm/[token]`). They can also reply IN or OUT to the text.
+- Skaters request a spot with name and mobile. Email is optional. Status and payment use token links (`/request/[token]`, `/confirm/[token]`). They confirm on the link.
 
 ### Create captains
 
@@ -125,7 +125,7 @@ Hosted project: create a project, run the migration SQL (or `supabase link` and 
 
 ## Payments
 
-Players choose Cash or App when they confirm In or request a spot. Captains mark Paid or Unpaid on the roster. Post Venmo, PayPal, or Apple Cash instructions on **Account**, or override them on a skate. App payers see those instructions on the confirm page and in email.
+Players choose Cash or Venmo when they confirm In or request a spot. Captains mark Paid or Unpaid on the roster. Post a Venmo handle on **Account**, or override it on a skate. Venmo payers see that handle on the confirm page and in email. Older PayPal notes stay stored and are not shown.
 
 ## Stripe (later)
 

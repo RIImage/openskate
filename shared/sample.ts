@@ -108,7 +108,7 @@ export function sampleProfiles(): Profile[] {
       phone: "+14015550100",
       emailOptOut: false,
       unsubscribeToken: "unsub_dana_ricci",
-      paymentInstructions: "Venmo @DanaRicciHockey\nPayPal.me/danaricci — put your name in the note.",
+      paymentInstructions: "Venmo @DanaRicciHockey",
       createdAt: created,
     },
   ];
@@ -218,7 +218,7 @@ export function sampleSkates(now = new Date()): Skate[] {
   const wednesday = nextWeekdayAt(3, 20, 15, now);
   const friday = nextWeekdayAt(5, 21, 0, now);
   return [
-    skate(IDS.skateThursday, "Thursday B at Thayer", thursday, IDS.rinkThayer, IDS.groupWarwick, 2000, 14, "B", true, "Run by Dana. Bring a dark and a light jersey if you have both.", "This skate: Venmo @ThayerThursday. Apple Cash 401-555-0100.", 2, 0),
+    skate(IDS.skateThursday, "Thursday B at Thayer", thursday, IDS.rinkThayer, IDS.groupWarwick, 2000, 14, "B", true, "Run by Dana. Bring a dark and a light jersey if you have both.", "Venmo @ThayerThursday", 2, 0),
     skate(IDS.skateSunday, "Sunday mixed at West Warwick", sunday, IDS.rinkWestWarwick, null, 1500, 20, "Mixed", true, "Half-ice warmup, then full scrimmage.", null, 2, 0),
     skate(IDS.skateSaturday, "Saturday A at Schneider", saturday, IDS.rinkSchneider, null, 2500, 12, "A", true, "A skate. Goalies play free.", null, 2, 0),
     skate(IDS.skateTuesday, "Tuesday regulars", tuesday, IDS.rinkCranston, IDS.groupTuesday, 1500, 10, "B", false, "Private. Regulars first.", null, 2, 0),

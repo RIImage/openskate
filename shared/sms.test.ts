@@ -96,17 +96,22 @@ describe("inbound replies", () => {
     expect(parseInboundBody("maybe thursday")).toEqual({ kind: "unknown" });
   });
 
-  it("confirms a pending invite and asks for the link when the text is ambiguous", () => {
+  it("points an IN or OUT text at the confirm link and does not change status", () => {
     const inn = planInbound({ kind: "reply", status: "in" }, invite);
-    expect(inn.rosterStatus).toBe("in");
-    expect(inn.reply).toContain("You're in");
+    expect(inn.rosterStatus).toBeNull();
     expect(inn.reply).toContain(invite.confirmUrl);
+    expect(inn.reply.toLowerCase()).not.toContain("you're in");
     expect(inn.reply.length).toBeLessThanOrEqual(SMS_MAX);
+
+    const out = planInbound({ kind: "reply", status: "out" }, invite);
+    expect(out.rosterStatus).toBeNull();
+    expect(out.reply).toContain(invite.confirmUrl);
 
     const ambiguous = planInbound({ kind: "unknown" }, invite);
     expect(ambiguous.rosterStatus).toBeNull();
     expect(ambiguous.reply).toContain(invite.confirmUrl);
     expect(ambiguous.reply.toLowerCase()).toContain("link");
+    expect(ambiguous.reply).not.toContain("Reply IN or OUT");
 
     const stopped = planInbound({ kind: "opt_out" }, invite);
     expect(stopped.setOptOut).toBe(true);
@@ -120,9 +125,10 @@ describe("inbound replies", () => {
     expect(help.reply.length).toBeLessThanOrEqual(SMS_MAX);
   });
 
-  it("asks for cash or app when an IN reply still owes a payment choice", () => {
+  it("keeps the confirm link when an old IN text still arrives", () => {
     const reply = planInbound({ kind: "reply", status: "in" }, { ...invite, owesPaymentChoice: true });
-    expect(reply.reply.toLowerCase()).toContain("cash or app");
+    expect(reply.rosterStatus).toBeNull();
+    expect(reply.reply).toContain(invite.confirmUrl);
   });
 });
 
@@ -139,6 +145,17 @@ describe("outbound texts", () => {
     expect(body.length).toBeLessThanOrEqual(SMS_MAX);
     expect(body).toContain("https://open-skate.vercel.app/confirm/cfm_matt");
     expect(body).toContain("Thayer Arena");
+    expect(body).not.toContain("Reply IN or OUT");
+    expect(
+      inviteSms({
+        whenShort: "Thu, Nov 5, 8:00 PM",
+        rinkName: "Levy Rink",
+        teamLabel: "White",
+        roleLine: null,
+        paymentLine: null,
+        confirmUrl: "https://openskate.org/confirm/example",
+      }),
+    ).toBe("Open Skate: you're on for Thu, Nov 5, 8:00 PM at Levy Rink. Team White. Confirm: https://openskate.org/confirm/example");
   });
 
   it("distinguishes a goalie request from a skater request", () => {

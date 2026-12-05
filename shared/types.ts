@@ -16,7 +16,7 @@ export type PaymentStatus = "unpaid" | "pending" | "paid" | "refunded" | "waived
 
 export type ChargeStatus = "unpaid" | "paid" | "waived" | "void";
 
-/** Cash is collected at the rink. App is Venmo, PayPal, Apple Cash, or later Stripe. */
+/** Cash is collected at the rink. App is Venmo. Stripe stays off. */
 export type PaymentMethod = "cash" | "app";
 
 export type JoinStatus = "pending" | "approved" | "declined";

@@ -21,6 +21,12 @@ export function weeklyReminderRecipients(
   });
 }
 
+/** A player already texted for this skate is skipped until the captain chooses resend. */
+export function shouldSendSkateInvite(input: { resend: boolean; alreadyTexted: boolean }): boolean {
+  if (input.resend) return true;
+  return !input.alreadyTexted;
+}
+
 export function summarizeDeliveries(
   logs: Array<{ status: NotifyStatus }>,
 ): string {

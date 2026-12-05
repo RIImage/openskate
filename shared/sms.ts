@@ -156,20 +156,11 @@ export function planInbound(
         reply: "Open Skate couldn't find an open invite for this number. Use the link in your last text. Reply HELP for options.",
       };
     }
-    if (intent.status === "out") {
-      return {
-        setOptOut: null,
-        rosterStatus: "out",
-        claimPaid: false,
-        reply: fitSms(`You're out for ${invite.whenShort} at ${invite.rinkName}. ${invite.confirmUrl}`),
-      };
-    }
-    const pay = invite.owesPaymentChoice ? " Pick cash or app on your link." : "";
     return {
       setOptOut: null,
-      rosterStatus: "in",
+      rosterStatus: null,
       claimPaid: false,
-      reply: fitSms(`You're in for ${invite.whenShort} at ${invite.rinkName}.${pay} ${invite.confirmUrl}`),
+      reply: fitSms(`Confirm in or out on your link: ${invite.confirmUrl}`),
     };
   }
   const link = invite ? ` ${invite.confirmUrl}` : "";
@@ -177,7 +168,7 @@ export function planInbound(
     setOptOut: null,
     rosterStatus: null,
     claimPaid: false,
-    reply: fitSms(`Open Skate couldn't match that. Reply IN or OUT, or use your link.${link} Reply HELP for options.`),
+    reply: fitSms(`Open Skate couldn't match that. Use your link.${link} Reply HELP for options.`),
   };
 }
 
@@ -193,7 +184,7 @@ export function inviteSms(input: {
   const role = input.roleLine ? ` ${input.roleLine}` : "";
   const pay = input.paymentLine ? ` ${input.paymentLine}` : "";
   return fitSms(
-    `Open Skate: you're on for ${input.whenShort} at ${input.rinkName}.${team}${role}${pay} Confirm: ${input.confirmUrl} Reply IN or OUT.`,
+    `Open Skate: you're on for ${input.whenShort} at ${input.rinkName}.${team}${role}${pay} Confirm: ${input.confirmUrl}`,
   );
 }
 

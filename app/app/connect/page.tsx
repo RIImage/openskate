@@ -18,7 +18,7 @@ export default async function ConnectPage({
         <h1 className="font-display text-4xl uppercase leading-none">Payouts</h1>
         <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
           <p className="text-sm text-slate-700">
-            Stripe is off. Players pay cash at the rink or through the Venmo, PayPal, or Apple Cash instructions on your account. Joseph can turn card checkout on later without rebuilding this screen.
+            Stripe is off. Players pay cash at the rink or Venmo using the handle on your account. Joseph can turn card checkout on later without rebuilding this screen.
           </p>
         </section>
       </>

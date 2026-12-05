@@ -29,7 +29,7 @@ const samples: { label: string; body: string }[] = [
     label: "Request received. This is a first text, so it includes how to opt out.",
     body: ensureSmsCompliance(
       noticeSms({
-        detail: "The captain has your skater request. You'll get another message when it's approved or declined.",
+        detail: "The captain has your skater request.",
         whenShort: "Thu, Nov 5, 8:00 PM",
         rinkName: "Levy Rink",
         link: "https://openskate.org/request/example",
@@ -38,7 +38,7 @@ const samples: { label: string; body: string }[] = [
     ),
   },
   {
-    label: "Confirm in or out for a skate you requested or were added to.",
+    label: "One text with your confirm link. Open it to say in or out.",
     body: ensureSmsCompliance(
       inviteSms({
         whenShort: "Thu, Nov 5, 8:00 PM",
@@ -117,7 +117,7 @@ export default function SmsOptInPage() {
 
         <h2 className="text-base font-semibold text-ink">What the texts are about</h2>
         <p>
-          Texts are only about skates you requested or were added to. That means confirmations, In or Out requests, and time or rink changes. Open Skate does not send marketing texts.
+          Texts are only about skates you requested or were added to. You get one text with your personal link. Open it to say in or out and choose cash or Venmo. A captain can also text a payment reminder. Open Skate does not send marketing texts.
         </p>
 
         <h2 className="text-base font-semibold text-ink">When a captain adds you</h2>
@@ -126,7 +126,7 @@ export default function SmsOptInPage() {
         </p>
 
         <h2 className="text-base font-semibold text-ink">How often, and how to stop</h2>
-        <p>Message frequency varies, roughly a few texts per skate.</p>
+        <p>One invite text per skate, plus a payment reminder if you owe and the captain sends it.</p>
         <p>Message and data rates may apply.</p>
         <p>Reply STOP to opt out, HELP for help. Reply START to opt back in.</p>
         <p>Mobile numbers are never sold or shared for marketing. They are used only for skate messages.</p>
