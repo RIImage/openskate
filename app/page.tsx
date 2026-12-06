@@ -5,14 +5,14 @@ import { SiteFooter } from "@/components/site-footer";
 import { SkillBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getRepo } from "@/lib/repo";
-import { formatMiles, formatUsd } from "@/shared/format";
+import { formatUsd } from "@/shared/format";
 import { marketplaceSpotLine, priceForRole } from "@/shared/roster";
-import { EAST_GREENWICH } from "@/shared/geo";
+import { SOUTHERN_NEW_ENGLAND_QUERY } from "@/shared/geo";
 import { formatWhenShort } from "@/shared/time";
 
 export default async function HomePage() {
   const repo = await getRepo();
-  const skates = (await repo.listOpenSkates({ origin: EAST_GREENWICH, miles: 40, skill: null })).slice(0, 3);
+  const skates = (await repo.listOpenSkates({ origin: SOUTHERN_NEW_ENGLAND_QUERY, miles: null, skill: null, region: null })).slice(0, 3);
 
   return (
     <div>
@@ -24,7 +24,7 @@ export default async function HomePage() {
         <div className="mx-auto max-w-3xl px-4 pb-10 pt-4">
           <p className="font-display text-5xl uppercase leading-none tracking-wide sm:text-7xl">Pickup hockey. Open spots.</p>
           <p className="mt-4 max-w-xl text-base text-white/80">
-            Joseph Morel runs Open Skate from East Greenwich. Captains fill their rosters. Leftover ice goes on the marketplace. You don&apos;t need an account to play.
+            Captains fill their rosters. Leftover ice goes on the marketplace across Rhode Island, Connecticut, and Massachusetts. You don&apos;t need an account to play.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
             <Button asChild variant="puck" className="h-14 px-6 text-base">
@@ -41,14 +41,14 @@ export default async function HomePage() {
       </header>
       <main className="mx-auto grid max-w-3xl gap-4 px-4 py-6">
         <div className="flex items-end justify-between gap-3">
-          <h2 className="font-display text-3xl uppercase leading-none">Coming up within 40 miles</h2>
+          <h2 className="font-display text-3xl uppercase leading-none">Coming up in southern New England</h2>
           <Link href="/skates" className="text-sm font-semibold text-glacier">
             All open skates
           </Link>
         </div>
         {skates.length === 0 ? (
           <p className="rounded-3xl bg-white p-5 text-sm text-slate-600 ring-1 ring-line">
-            No public ice in the default radius right now. Check the full list after captains open leftover spots.
+            No public ice right now. Check the full list after captains open leftover spots.
           </p>
         ) : (
           <ul className="grid gap-3">
@@ -60,7 +60,7 @@ export default async function HomePage() {
                       <p className="font-display text-3xl uppercase leading-none">{formatWhenShort(skate.startsAt)}</p>
                       <h3 className="mt-1 font-semibold">{skate.title}</h3>
                       <p className="text-sm text-slate-600">
-                        {skate.rinkName} · {skate.rinkCity} · {formatMiles(skate.distanceMiles)}
+                        {skate.rinkName} · {skate.rinkCity}, {skate.rinkRegion}
                       </p>
                     </div>
                     <SkillBadge level={skate.skillLevel} />

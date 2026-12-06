@@ -3,7 +3,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { newToken } from "@/lib/ids";
 import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase";
-import { matchesSkill } from "@/shared/geo";
+import { inSouthernNewEngland, matchesSkill, SOUTHERN_NEW_ENGLAND_QUERY, SOUTHERN_NEW_ENGLAND_RADIUS_MILES } from "@/shared/geo";
 import { chargeDecision } from "@/shared/charges";
 import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone";
 import { inviteReplyPatch } from "@/shared/sms";
@@ -473,7 +473,9 @@ export async function createSupabaseRepo(): Promise<Repo> {
 
     async listRinks() {
       const { data, error } = await supabase.from("rinks").select("*").order("name");
-      return (must(data, error) as Row[]).map(rinkFrom);
+      return (must(data, error) as Row[])
+        .map(rinkFrom)
+        .sort((a, b) => a.region.localeCompare(b.region) || a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
     },
 
     async createRink(input) {
@@ -605,15 +607,22 @@ export async function createSupabaseRepo(): Promise<Repo> {
       return contactFrom(must(data, error) as Row);
     },
 
-    async listOpenSkates({ origin, miles, skill }) {
+    async listOpenSkates({ origin, miles, skill, region }) {
+      const point = origin ?? SOUTHERN_NEW_ENGLAND_QUERY;
+      const radius = miles ?? SOUTHERN_NEW_ENGLAND_RADIUS_MILES;
       const { data, error } = await supabase.rpc("list_open_skates", {
-        origin_lat: origin.lat,
-        origin_lng: origin.lng,
-        radius_miles: miles,
+        origin_lat: point.lat,
+        origin_lng: point.lng,
+        radius_miles: radius,
         skill: skill && skill !== "All" ? skill : null,
       });
       const rows = (must(data, error) as Row[]).map(cardFrom);
-      return rows.filter((card) => matchesSkill(card.skillLevel, skill));
+      return rows.filter(
+        (card) =>
+          matchesSkill(card.skillLevel, skill) &&
+          inSouthernNewEngland(card.rinkRegion, region) &&
+          (miles == null || card.distanceMiles <= miles),
+      );
     },
 
     async getPublicSkate(id, origin) {

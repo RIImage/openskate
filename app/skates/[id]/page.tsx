@@ -11,15 +11,15 @@ import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { appUrl } from "@/lib/env";
 import { getRepo } from "@/lib/repo";
-import { formatMiles, formatUsd } from "@/shared/format";
-import { EAST_GREENWICH } from "@/shared/geo";
+import { formatUsd } from "@/shared/format";
+import { SOUTHERN_NEW_ENGLAND_QUERY } from "@/shared/geo";
 import { marketplaceSpotLine, priceForRole } from "@/shared/roster";
 import { SMS_SPOT_CONSENT } from "@/shared/sms";
 import { formatWhen } from "@/shared/time";
 
 async function loadPublic(id: string) {
   const repo = await getRepo();
-  const skate = await repo.getPublicSkate(id, EAST_GREENWICH);
+  const skate = await repo.getPublicSkate(id, SOUTHERN_NEW_ENGLAND_QUERY);
   if (!skate) return null;
   return { skate };
 }
@@ -78,7 +78,7 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
             {skate.rinkAddress}
           </p>
           <p className="mt-2 text-sm text-slate-500">
-            {formatMiles(skate.distanceMiles)} from East Greenwich · {skate.captainName}
+            {skate.captainName}
           </p>
           <a className="mt-2 inline-block text-sm font-semibold text-glacier" href={map}>
             Open in maps

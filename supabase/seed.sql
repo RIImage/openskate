@@ -1,4 +1,6 @@
--- Rinks around East Greenwich. Sample captain, groups, and skates are created
+-- Original sample rinks. The full southern New England list is
+-- supabase/migrations/20261206150000_southern_new_england_rinks.sql.
+-- Sample captain, groups, and skates are created
 -- with `npm run seed:sample` because they need Auth users.
 insert into public.rinks (id, name, address, city, region, lat, lng) values
   ('11111111-1111-4111-8111-111111111111', 'Thayer Arena', '975 Sandy Lane', 'Warwick', 'RI', 41.7234, -71.4231),

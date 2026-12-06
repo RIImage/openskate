@@ -109,7 +109,7 @@ export function UseLocation() {
               url.searchParams.set("near", "you");
               router.push(`${url.pathname}?${url.searchParams.toString()}`);
             },
-            () => setError("Location permission was blocked. Showing East Greenwich."),
+            () => setError("Location permission was blocked. Showing all of southern New England."),
           );
         }}
       >

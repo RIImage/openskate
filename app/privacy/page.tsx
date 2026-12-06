@@ -19,7 +19,7 @@ export default function PrivacyPage() {
       <main className="mx-auto grid max-w-lg gap-4 px-4 py-6 text-sm leading-relaxed text-slate-700">
         <h1 className="font-display text-5xl uppercase leading-none text-ink">Privacy</h1>
         <p>
-          Open Skate is pickup hockey around East Greenwich, Rhode Island. Joseph Morel runs it. Questions:{" "}
+          Open Skate is pickup hockey in Rhode Island, Connecticut, and Massachusetts. Joseph Morel is the sole proprietor. Questions:{" "}
           <a className="font-semibold text-glacier" href="mailto:rhodeislandimage@gmail.com">
             rhodeislandimage@gmail.com
           </a>

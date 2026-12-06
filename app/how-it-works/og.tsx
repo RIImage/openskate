@@ -44,7 +44,7 @@ export function howItWorksImage() {
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ width: "100%", height: 2, backgroundColor: "rgba(127, 211, 230, 0.45)", marginBottom: 22 }} />
           <div style={{ display: "flex", fontSize: 28, color: "rgba(255,255,255,0.82)" }}>
-            Fill empty spots with local skaters · East Greenwich, Rhode Island
+            Fill empty spots with local skaters · Rhode Island, Connecticut, and Massachusetts
           </div>
         </div>
       </div>

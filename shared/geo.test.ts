@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { EAST_GREENWICH, DEFAULT_RADIUS_MILES, haversineMiles, matchesSkill, withinMiles } from "./geo";
+import { DEFAULT_RADIUS_MILES, haversineMiles, inSouthernNewEngland, matchesSkill, withinMiles } from "./geo";
+
+const PROVIDENCE = { lat: 41.824, lng: -71.4128 };
 
 describe("haversineMiles", () => {
   it("is zero for the same point", () => {
-    expect(haversineMiles(EAST_GREENWICH, EAST_GREENWICH)).toBe(0);
+    expect(haversineMiles(PROVIDENCE, PROVIDENCE)).toBe(0);
   });
 
   it("matches a known long-haul distance within a mile", () => {
@@ -15,15 +17,18 @@ describe("haversineMiles", () => {
   });
 
   it("treats one degree of latitude as about 69 miles", () => {
-    const north = { lat: EAST_GREENWICH.lat + 1, lng: EAST_GREENWICH.lng };
-    expect(haversineMiles(EAST_GREENWICH, north)).toBeCloseTo(69.1, 0);
+    const north = { lat: PROVIDENCE.lat + 1, lng: PROVIDENCE.lng };
+    expect(haversineMiles(PROVIDENCE, north)).toBeCloseTo(69.1, 0);
   });
 
-  it("keeps a 40-mile radius around East Greenwich", () => {
-    const nearby = { lat: EAST_GREENWICH.lat + 20 / 69, lng: EAST_GREENWICH.lng };
-    const far = { lat: EAST_GREENWICH.lat + 70 / 69, lng: EAST_GREENWICH.lng };
-    expect(withinMiles(EAST_GREENWICH, nearby, DEFAULT_RADIUS_MILES)).toBe(true);
-    expect(withinMiles(EAST_GREENWICH, far, DEFAULT_RADIUS_MILES)).toBe(false);
+  it("keeps a 40-mile optional radius and the three-state list", () => {
+    const nearby = { lat: PROVIDENCE.lat + 20 / 69, lng: PROVIDENCE.lng };
+    const far = { lat: PROVIDENCE.lat + 70 / 69, lng: PROVIDENCE.lng };
+    expect(withinMiles(PROVIDENCE, nearby, DEFAULT_RADIUS_MILES)).toBe(true);
+    expect(withinMiles(PROVIDENCE, far, DEFAULT_RADIUS_MILES)).toBe(false);
+    expect(inSouthernNewEngland("ri", "All")).toBe(true);
+    expect(inSouthernNewEngland("CT", "MA")).toBe(false);
+    expect(inSouthernNewEngland("NY", null)).toBe(false);
   });
 });
 

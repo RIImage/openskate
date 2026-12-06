@@ -8,9 +8,9 @@ export default function CaptainsPage() {
       <Wordmark />
       <h1 className="font-display text-5xl uppercase leading-none">Captains</h1>
       <p className="text-slate-700">
-        Open Skate does not have public sign-up. Joseph Morel creates each captain account and sends a private link. Skaters never need an account.
+        Open Skate does not have public sign-up. The admin creates each captain account and sends a private link. Skaters never need an account.
       </p>
-      <p className="text-sm text-slate-500">If you&apos;re a captain, open the link from Joseph. It looks like /c/your-name.</p>
+      <p className="text-sm text-slate-500">If you&apos;re a captain, open the link from the admin. It looks like /c/your-name.</p>
       <Link href="/" className="text-sm font-semibold text-glacier">
         Back to open spots
       </Link>

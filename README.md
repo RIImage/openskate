@@ -1,8 +1,8 @@
 # Open Skate
 
-Pickup hockey for East Greenwich, Rhode Island. Captains run private rosters. Leftover spots go on a public marketplace. Skaters do not create accounts.
+Pickup hockey in Rhode Island, Connecticut, and Massachusetts. Captains run private rosters. Leftover spots go on a public marketplace. Skaters do not create accounts.
 
-Joseph Morel is the admin. He creates every captain. There is no public sign-up page.
+The admin creates every captain. There is no public sign-up page.
 
 ## Run it locally
 
@@ -67,9 +67,9 @@ Preferred:
 
 ```bash
 # .env.local
-ADMIN_BOOTSTRAP_EMAIL=joseph@yourdomain.com
+ADMIN_BOOTSTRAP_EMAIL=admin@yourdomain.com
 ADMIN_BOOTSTRAP_PASSWORD=a-long-password
-ADMIN_BOOTSTRAP_NAME=Joseph Morel
+ADMIN_BOOTSTRAP_NAME=Open Skate Admin
 npm run bootstrap:admin
 ```
 
@@ -80,9 +80,9 @@ insert into public.profiles (id, role, full_name, email, username, active, unsub
 values (
   'PASTE-USER-UUID',
   'admin',
-  'Joseph Morel',
-  'joseph@yourdomain.com',
-  'joseph',
+  'Open Skate Admin',
+  'admin@yourdomain.com',
+  'admin',
   true,
   encode(gen_random_bytes(18), 'hex')
 );
@@ -131,7 +131,7 @@ Players choose Cash or Venmo when they confirm In or request a spot. Captains ma
 
 Leave `STRIPE_ENABLED=false`. The app does not need Stripe keys, and Connect and Checkout stay hidden.
 
-When Joseph is ready:
+When card checkout is ready:
 
 1. Create a Stripe account and enable Connect (Express).
 2. Set `STRIPE_ENABLED=true`, plus `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, and `STRIPE_WEBHOOK_SECRET`.

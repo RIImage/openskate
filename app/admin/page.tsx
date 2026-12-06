@@ -37,7 +37,7 @@ export default async function AdminPage({
             </div>
           </div>
           <h1 className="mt-6 text-2xl font-semibold">Sign in</h1>
-          <p className="mt-1 text-sm text-slate-600">Joseph&apos;s admin account. There is no registration page.</p>
+          <p className="mt-1 text-sm text-slate-600">Open Skate admin account. There is no registration page.</p>
           {notice ? (
             <div className="mt-4">
               <Notice text={notice} />

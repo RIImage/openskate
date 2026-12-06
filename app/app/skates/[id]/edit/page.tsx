@@ -86,7 +86,7 @@ export default async function EditSkatePage({
           <Select id="rinkId" name="rinkId" defaultValue={skate.rinkId}>
             {rinks.map((rink) => (
               <option key={rink.id} value={rink.id}>
-                {rink.name} — {rink.city}
+                {rink.name} — {rink.city}, {rink.region}
               </option>
             ))}
             <option value="new">Add a place…</option>

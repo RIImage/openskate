@@ -63,7 +63,7 @@ function shell(body: string, unsubscribeUrl: string): string {
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;">
         <tr><td style="background:#071525;padding:22px 28px;">
           <div style="font-family:Arial,sans-serif;letter-spacing:0.16em;font-size:13px;color:#7fd3e6;font-weight:700;">OPEN SKATE</div>
-          <div style="font-family:Arial,sans-serif;color:#ffffff;font-size:12px;margin-top:4px;">East Greenwich pickup hockey</div>
+          <div style="font-family:Arial,sans-serif;color:#ffffff;font-size:12px;margin-top:4px;">Southern New England pickup hockey</div>
         </td></tr>
         <tr><td style="padding:28px;">${body}</td></tr>
         <tr><td style="padding:0 28px 24px;font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#5c6b78;">

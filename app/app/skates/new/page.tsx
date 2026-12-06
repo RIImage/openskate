@@ -59,7 +59,7 @@ export default async function NewSkatePage() {
           <Select id="rinkId" name="rinkId" defaultValue={rinks[0]?.id}>
             {rinks.map((rink) => (
               <option key={rink.id} value={rink.id}>
-                {rink.name} — {rink.city}
+                {rink.name} — {rink.city}, {rink.region}
               </option>
             ))}
             <option value="new">Add a place…</option>
@@ -78,7 +78,7 @@ export default async function NewSkatePage() {
               <Input name="lat" placeholder="Latitude" inputMode="decimal" />
               <Input name="lng" placeholder="Longitude" inputMode="decimal" />
             </div>
-            <p className="text-xs text-slate-600">East Greenwich is 41.6629, -71.4495. Copy coordinates from Google Maps if you add a rink.</p>
+            <p className="text-xs text-slate-600">Pick a rink from the list. To add one that is not listed, copy its coordinates from Google Maps.</p>
           </div>
         </details>
         <div className="grid gap-1">

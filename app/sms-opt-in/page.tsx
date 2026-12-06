@@ -19,7 +19,7 @@ const CONFIRM = "https://openskate.org/confirm/example";
 export const metadata: Metadata = {
   title: "Text message updates",
   description:
-    "How skaters opt in to text message updates from Open Skate. Sent by Joseph Morel in East Greenwich, Rhode Island, from toll-free (855) 550-7185.",
+    "How skaters opt in to text message updates from Open Skate. Sent from toll-free (855) 550-7185.",
   alternates: { canonical: "/sms-opt-in" },
   robots: { index: true, follow: true },
 };
@@ -75,7 +75,7 @@ export default function SmsOptInPage() {
       <main className="mx-auto grid max-w-lg gap-4 px-4 py-6 text-sm leading-relaxed text-slate-700">
         <h1 className="font-display text-5xl uppercase leading-none text-ink">Text message updates from Open Skate</h1>
         <p>
-          Open Skate sends these texts. Joseph Morel runs Open Skate from East Greenwich, Rhode Island. Messages come from the toll-free number{" "}
+          Open Skate sends these texts about pickup hockey in Rhode Island, Connecticut, and Massachusetts. Messages come from the toll-free number{" "}
           <a className="font-semibold text-glacier" href="tel:+18555507185">
             (855) 550-7185
           </a>

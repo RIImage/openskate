@@ -41,7 +41,7 @@ export default async function ReminderPreviewPage({ params }: { params: Promise<
                 title: "No skate in the next 7 days",
                 whenLabel: "The Monday job skips a group when nothing is scheduled.",
                 rinkName: "Open Skate",
-                rinkAddress: "East Greenwich, RI",
+                rinkAddress: "Warwick, RI",
                 confirmUrl: null,
               },
             ],

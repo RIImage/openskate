@@ -24,7 +24,7 @@ import type { SkillLevel } from "@/shared/types";
 
 const CONTACT = "rhodeislandimage@gmail.com";
 const DESCRIPTION =
-  "Run your pickup skate without the group-text chaos. Fill empty spots with local skaters near East Greenwich, Rhode Island. No account needed.";
+  "Run your pickup skate without the group-text chaos. Fill empty spots with local skaters in Rhode Island, Connecticut, and Massachusetts. No account needed.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(CANONICAL_APP_ORIGIN),
@@ -104,8 +104,8 @@ const skaterFeatures: { title: string; body: string; icon: LucideIcon }[] = [
     icon: Smartphone,
   },
   {
-    title: "Spots near East Greenwich",
-    body: "Browse open ice within about 40 miles. That covers Rhode Island, eastern Connecticut, and southern Massachusetts.",
+    title: "Spots across southern New England",
+    body: "Browse open ice in Rhode Island, Connecticut, and Massachusetts. Filter by state or skill, or use your location.",
     icon: Search,
   },
   {
@@ -137,7 +137,7 @@ const captainSteps = [
 ];
 
 const skaterSteps = [
-  { title: "Find a skate", body: "Look within about 40 miles of East Greenwich. Filter by skill." },
+  { title: "Find a skate", body: "Look across Rhode Island, Connecticut, and Massachusetts. Filter by state or skill." },
   { title: "Request a spot", body: "Name and mobile. No account and no app to download." },
   { title: "Use your link", body: "Confirm In or Out, chat with the group, and pay cash or Venmo." },
 ];
@@ -148,7 +148,7 @@ const skillCloser =
 const faqs: { q: string; a: string }[] = [
   {
     q: "Do I need an account?",
-    a: `No. Skaters use a link. There is nothing to download. Captains do not sign up on this site. Joseph Morel creates each captain. If you run a skate, email ${CONTACT}.`,
+    a: `No. Skaters use a link. There is nothing to download. Captains do not sign up on this site. The admin creates each captain. If you run a skate, email ${CONTACT}.`,
   },
   {
     q: "How do I pay?",
@@ -156,7 +156,7 @@ const faqs: { q: string; a: string }[] = [
   },
   {
     q: "What areas?",
-    a: "The list starts at 40 miles from East Greenwich, Rhode Island. That reaches across Rhode Island, into eastern Connecticut, and into southern Massachusetts. Widen the miles on the skate list, or tap Use my location.",
+    a: "The list covers Rhode Island, Connecticut, and Massachusetts. Filter by state, or tap Use my location and pick a distance.",
   },
   {
     q: "What do skill levels mean?",
@@ -267,13 +267,13 @@ export default function HowItWorksPage() {
             Run your pickup skate without the group-text chaos.
           </h1>
           <p className="mt-4 max-w-xl text-base text-white/80">
-            Fill empty spots with local skaters. East Greenwich, Rhode Island, and the rinks around it.
+            Fill empty spots with local skaters in Rhode Island, Connecticut, and Massachusetts.
           </p>
           <div className="mt-6">
             <Ctas />
           </div>
           <p className="mt-4 max-w-xl text-sm text-white/70">
-            Captains are added by Joseph Morel. There is no sign-up page.
+            Captains are added by the admin. There is no sign-up page.
           </p>
         </div>
       </header>
@@ -346,7 +346,7 @@ export default function HowItWorksPage() {
           <h2 id="close-heading" className="font-display text-4xl uppercase leading-none">
             See you on the ice.
           </h2>
-          <p className="mt-3 max-w-xl text-white/80">Find an open spot, or tell Joseph you run a skate.</p>
+          <p className="mt-3 max-w-xl text-white/80">Find an open spot, or email the admin if you run a skate.</p>
           <div className="mt-6">
             <Ctas />
           </div>

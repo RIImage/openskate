@@ -4,7 +4,7 @@ import { loadDb, updateDb, type DemoDb } from "@/lib/demo-db";
 import { newId, newToken } from "@/lib/ids";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { clearDemoSession, readDemoSession, setDemoSession } from "@/lib/session";
-import { haversineMiles, matchesSkill, type LatLng } from "@/shared/geo";
+import { haversineMiles, inSouthernNewEngland, matchesSkill, type LatLng } from "@/shared/geo";
 import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone";
 import { chargeDecision } from "@/shared/charges";
 import { inviteReplyPatch } from "@/shared/sms";
@@ -62,7 +62,7 @@ function requireOwnSkate(db: DemoDb, skateId: string, actorId: string): Skate {
   return skate;
 }
 
-function cardFor(db: DemoDb, skate: Skate, origin: LatLng): SkateCard | null {
+function cardFor(db: DemoDb, skate: Skate, origin: LatLng | null): SkateCard | null {
   const rink = db.rinks.find((row) => row.id === skate.rinkId);
   const captain = db.profiles.find((row) => row.id === skate.captainId);
   if (!rink || !captain) return null;
@@ -93,7 +93,7 @@ function cardFor(db: DemoDb, skate: Skate, origin: LatLng): SkateCard | null {
     lng: rink.lng,
     captainId: captain.id,
     captainName: captain.fullName,
-    distanceMiles: haversineMiles(origin, rink),
+    distanceMiles: origin ? haversineMiles(origin, rink) : 0,
   };
 }
 
@@ -400,7 +400,7 @@ export const demoRepo: Repo = {
   },
 
   async listRinks() {
-    return [...loadDb().rinks].sort((a, b) => a.name.localeCompare(b.name));
+    return [...loadDb().rinks].sort((a, b) => a.region.localeCompare(b.region) || a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
   },
 
   async createRink(input: CreateRinkInput) {
@@ -532,7 +532,7 @@ export const demoRepo: Repo = {
     });
   },
 
-  async listOpenSkates({ origin, miles, skill }) {
+  async listOpenSkates({ origin, miles, skill, region }) {
     const db = loadDb();
     const now = Date.now();
     return db.skates
@@ -541,11 +541,13 @@ export const demoRepo: Repo = {
       .filter((card): card is SkateCard => {
         if (!card) return false;
         const captain = db.profiles.find((row) => row.id === card.captainId);
+        const nearEnough = origin == null || miles == null || card.distanceMiles <= miles;
         return Boolean(
           captain?.active &&
             (captain.role === "captain" || captain.role === "admin") &&
             matchesSkill(card.skillLevel, skill) &&
-            card.distanceMiles <= miles &&
+            inSouthernNewEngland(card.rinkRegion, region) &&
+            nearEnough &&
             skateIsListed(card),
         );
       })

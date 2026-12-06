@@ -1,3 +1,4 @@
+import { SOUTHERN_NEW_ENGLAND_RINKS } from "./southern-new-england-rinks";
 import { addMinutes, nextWeekdayAt } from "./time";
 import type {
   Contact,
@@ -14,7 +15,7 @@ import type {
 export const DEMO_ADMIN = {
   email: "joseph.morel@openskate.demo",
   password: "demo-admin",
-  name: "Joseph Morel",
+  name: "Open Skate Admin",
 };
 
 export const DEMO_CAPTAIN = {
@@ -55,30 +56,7 @@ export const IDS = {
 const created = "2026-10-01T15:00:00.000Z";
 
 export function sampleRinks(): Rink[] {
-  return [
-    rink(IDS.rinkThayer, "Thayer Arena", "975 Sandy Lane", "Warwick", "RI", 41.7234, -71.4231),
-    rink(IDS.rinkWestWarwick, "West Warwick Civic Center", "100 Factory Street", "West Warwick", "RI", 41.6968, -71.5215),
-    rink(IDS.rinkCranston, "Cranston Veterans Memorial Rink", "900 Phenix Avenue", "Cranston", "RI", 41.7698, -71.4702),
-    rink(IDS.rinkSchneider, "Schneider Arena", "331 Huxley Avenue", "Providence", "RI", 41.8434, -71.4378),
-    rink(IDS.rinkLynch, "Dennis M. Lynch Arena", "25 Andrew Ferland Way", "Pawtucket", "RI", 41.8678, -71.3855),
-    rink(IDS.rinkBoss, "Boss Ice Arena", "1 Keaney Road", "Kingston", "RI", 41.4869, -71.5254),
-    rink(IDS.rinkMeehan, "Meehan Auditorium", "225 Hope Street", "Providence", "RI", 41.8303, -71.4004),
-    rink(IDS.rinkCanton, "Canton Ice House", "50 Shawmut Road", "Canton", "MA", 42.158, -71.121),
-    rink(IDS.rinkMarlborough, "New England Sports Center", "121 Donald Lynch Boulevard", "Marlborough", "MA", 42.3406, -71.5918),
-    rink(IDS.rinkBolton, "Bolton Ice Palace", "145 South Road", "Bolton", "CT", 41.768, -72.433),
-  ];
-}
-
-function rink(
-  id: string,
-  name: string,
-  address: string,
-  city: string,
-  region: string,
-  lat: number,
-  lng: number,
-): Rink {
-  return { id, name, address, city, region, lat, lng, createdBy: null };
+  return SOUTHERN_NEW_ENGLAND_RINKS.map((rink) => ({ ...rink, createdBy: null }));
 }
 
 export function sampleProfiles(): Profile[] {

@@ -213,7 +213,12 @@ export type Repo = {
   }): Promise<Contact>;
   setContactRegular(id: string, captainId: string, isRegular: boolean): Promise<Contact>;
   setContactGoalie(id: string, captainId: string, isGoalie: boolean): Promise<Contact>;
-  listOpenSkates(query: { origin: LatLng; miles: number; skill: string | null }): Promise<SkateCard[]>;
+  listOpenSkates(query: {
+    origin: LatLng | null;
+    miles: number | null;
+    skill: string | null;
+    region: string | null;
+  }): Promise<SkateCard[]>;
   getPublicSkate(id: string, origin: LatLng): Promise<SkateCard | null>;
   listCaptainSkates(captainId: string): Promise<SkateWithRink[]>;
   listAllSkates(): Promise<Array<SkateWithRink & { captainName: string }>>;

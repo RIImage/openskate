@@ -43,7 +43,7 @@ export async function loginCaptain(_state: ActionState, formData: FormData): Pro
   const known = await repo.getCaptainBySlug(slug);
   const tokenOk = token.length === 0 || known?.inviteToken === token;
   if (!known || !tokenOk) return { error: "This captain link is not valid." };
-  if (!known.active) return { error: "This captain account is paused. Ask Joseph to turn it back on." };
+  if (!known.active) return { error: "This captain account is paused. Ask the admin to turn it back on." };
   const profile = await repo.signIn(identifier, password);
   if (!profile || profile.id !== known.id) {
     if (profile) await repo.signOut();

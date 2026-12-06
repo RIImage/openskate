@@ -34,13 +34,13 @@ export default async function CaptainLoginPage({
           </div>
         </div>
         {!valid ? (
-          <p className="mt-6 text-sm text-slate-700">This captain link is not valid. Ask Joseph Morel for a new one.</p>
+          <p className="mt-6 text-sm text-slate-700">This captain link is not valid. Ask the admin for a new one.</p>
         ) : paused ? (
           <p className="mt-6 text-sm text-slate-700">This captain account is paused.</p>
         ) : (
           <>
             <h1 className="mt-6 text-2xl font-semibold">Sign in, {captain?.fullName.split(" ")[0]}</h1>
-            <p className="mt-1 text-sm text-slate-600">Use the email and password Joseph set. There is no sign-up.</p>
+            <p className="mt-1 text-sm text-slate-600">Use the email and password the admin set. There is no sign-up.</p>
             <StateForm action={loginCaptain} className="mt-5 grid gap-3">
               <input type="hidden" name="slug" value={slug} />
               <input type="hidden" name="token" value={token} />
