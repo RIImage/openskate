@@ -66,7 +66,7 @@ export function sampleProfiles(): Profile[] {
       role: "admin",
       fullName: DEMO_ADMIN.name,
       email: DEMO_ADMIN.email,
-      username: "joseph",
+      username: "admin",
       inviteToken: null,
       active: true,
       phone: null,
