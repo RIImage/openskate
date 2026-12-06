@@ -10,19 +10,19 @@ export function PaymentChoice({
 }) {
   return (
     <fieldset className="grid gap-2">
-      <legend className="text-sm font-semibold">How will you pay?</legend>
-      <label className="flex items-start gap-3 rounded-2xl bg-ice px-3 py-3 text-sm">
+      <legend className="text-base font-semibold">How will you pay?</legend>
+      <label className="flex min-h-12 items-start gap-3 rounded-2xl bg-ice px-3 py-3 text-base">
         <input type="radio" name="paymentMethod" value="cash" required defaultChecked={defaultValue === "cash"} className="mt-1" />
         <span>
           <span className="font-semibold">Cash</span>
-          <span className="block text-slate-600">Pay at the rink. The captain marks you paid.</span>
+          <span className="block text-base text-slate-600">Pay at the rink. The captain marks you paid.</span>
         </span>
       </label>
-      <label className="flex items-start gap-3 rounded-2xl bg-ice px-3 py-3 text-sm">
+      <label className="flex min-h-12 items-start gap-3 rounded-2xl bg-ice px-3 py-3 text-base">
         <input type="radio" name="paymentMethod" value="app" required defaultChecked={defaultValue === "app"} className="mt-1" />
         <span>
           <span className="font-semibold">Venmo</span>
-          <span className="block text-slate-600">Pay the captain on Venmo.</span>
+          <span className="block text-base text-slate-600">Pay the captain on Venmo.</span>
         </span>
       </label>
       {instructions ? (

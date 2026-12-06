@@ -7,7 +7,7 @@ import { Notice } from "@/components/brand";
 import { RosterLive, SubmitButton } from "@/components/bits";
 import { SkillBadge, Pill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input, Select, TextArea } from "@/components/ui/input";
+import { Input, Label, Select, TextArea } from "@/components/ui/input";
 import { readSkateChat } from "@/lib/chat";
 import { SkateChat } from "@/components/skate-chat";
 import { getRepo } from "@/lib/repo";
@@ -208,10 +208,16 @@ export default async function RosterPage({
             );
           })}
         </ul>
-        <form action={addSkateTeam} className="mt-3 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
+        <form action={addSkateTeam} className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
           <input type="hidden" name="skateId" value={skate.id} />
-          <Input name="name" placeholder="Team name" aria-label="Team name" required maxLength={40} />
-          <Input name="jerseyColor" placeholder="Jersey color" aria-label="Jersey color" required maxLength={40} />
+          <div className="grid gap-1">
+            <Label htmlFor="team-name">Team name</Label>
+            <Input id="team-name" name="name" placeholder="White" required maxLength={40} />
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="jersey-color">Jersey color</Label>
+            <Input id="jersey-color" name="jerseyColor" placeholder="White" required maxLength={40} />
+          </div>
           <SubmitButton size="sm" variant="outline" pendingLabel="Adding…">
             Add team
           </SubmitButton>
@@ -228,13 +234,13 @@ export default async function RosterPage({
             {section.title} <span className="text-lg font-semibold normal-case text-slate-500">{section.count}</span>
           </h2>
           {section.rows.length === 0 ? <p className="text-sm text-slate-500">No {section.title.toLowerCase()} yet.</p> : null}
-      <ul className="grid gap-3">
+      <ul className="grid gap-4">
         {section.rows.map((row) => (
-          <li key={row.id} className="rounded-3xl bg-white p-4 ring-1 ring-line">
-            <div className="flex items-start justify-between gap-2">
+          <li key={row.id} className="rounded-3xl bg-white p-5 ring-1 ring-line">
+            <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="font-semibold">{row.fullName}</h2>
-                <p className="text-xs text-slate-500">
+                <h2 className="text-lg font-semibold">{row.fullName}</h2>
+                <p className="mt-1 text-base text-slate-600">
                   {row.phone ? formatPhone(row.phone) : "No mobile"}
                   {row.email ? ` · ${row.email}` : ""}
                   {row.emailOptOut ? " · email unsubscribed" : ""}
@@ -273,7 +279,7 @@ export default async function RosterPage({
                 )}
               </div>
             </div>
-            <div className="mt-3 grid grid-cols-3 gap-2">
+            <div className="mt-4 grid grid-cols-3 gap-2">
               {statuses.map((status) => (
                 <form key={status} action={setRosterStatus}>
                   <input type="hidden" name="skateId" value={skate.id} />
@@ -290,7 +296,7 @@ export default async function RosterPage({
                 </form>
               ))}
             </div>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap gap-3">
               <form action={setRosterPayment}>
                 <input type="hidden" name="skateId" value={skate.id} />
                 <input type="hidden" name="rosterId" value={row.id} />
@@ -347,15 +353,27 @@ export default async function RosterPage({
             </SubmitButton>
           </form>
         ) : null}
-        <form action={addManualRoster} className="grid gap-2">
+        <form action={addManualRoster} className="grid gap-3">
           <input type="hidden" name="skateId" value={skate.id} />
-          <Input name="fullName" placeholder="Name" required />
-          <Input name="phone" type="tel" autoComplete="tel" placeholder="Mobile (401) 555-1234" required />
-          <Input name="email" type="email" placeholder="Email (optional)" />
-          <Select name="role" defaultValue="skater" aria-label="Position">
-            <option value="skater">Skater</option>
-            <option value="goalie">Goalie</option>
-          </Select>
+          <div className="grid gap-1">
+            <Label htmlFor="add-name">Name</Label>
+            <Input id="add-name" name="fullName" autoComplete="name" required />
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="add-phone">Mobile</Label>
+            <Input id="add-phone" name="phone" type="tel" autoComplete="tel" placeholder="(401) 555-1234" required />
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="add-email">Email (optional)</Label>
+            <Input id="add-email" name="email" type="email" autoComplete="email" />
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="add-role">Position</Label>
+            <Select id="add-role" name="role" defaultValue="skater">
+              <option value="skater">Skater</option>
+              <option value="goalie">Goalie</option>
+            </Select>
+          </div>
           <SubmitButton variant="outline" pendingLabel="Adding…">
             Add to roster
           </SubmitButton>

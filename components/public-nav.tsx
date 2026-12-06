@@ -7,7 +7,7 @@ const links = [
 
 export function PublicNav({ current }: { current?: (typeof links)[number]["id"] }) {
   return (
-    <nav aria-label="Site" className="ml-auto flex items-center gap-x-4 gap-y-1">
+    <nav aria-label="Site" className="ml-auto flex items-center gap-x-4 gap-y-2">
       {links.map((link) => {
         const active = current === link.id;
         return (
@@ -15,7 +15,7 @@ export function PublicNav({ current }: { current?: (typeof links)[number]["id"] 
             key={link.id}
             href={link.href}
             aria-current={active ? "page" : undefined}
-            className={`text-sm font-semibold ${active ? "text-white" : "text-white/80 hover:text-white"}`}
+            className={`inline-flex min-h-11 items-center text-base font-semibold ${active ? "text-white" : "text-white/80 hover:text-white"}`}
           >
             {link.label}
           </Link>

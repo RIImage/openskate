@@ -54,7 +54,7 @@ export function AssignmentForm({
           checked={captain}
           disabled={!side}
           onChange={(event) => setCaptain(event.target.checked)}
-          className="h-4 w-4 accent-glacier"
+          className="h-6 w-6 accent-glacier"
         />
         Team captain
       </label>

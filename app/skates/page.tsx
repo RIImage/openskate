@@ -74,7 +74,7 @@ export default async function MarketplacePage({
             <Link
               key={option}
               href={href({ position: option })}
-              className={`rounded-full px-3 py-1.5 text-sm font-semibold ${position === option ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-line"}`}
+              className={`inline-flex min-h-11 items-center rounded-full px-4 text-base font-semibold ${position === option ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-line"}`}
             >
               {option === "any" ? "Any" : option === "skater" ? "Skater" : "Goalie"}
             </Link>
@@ -85,7 +85,7 @@ export default async function MarketplacePage({
             <Link
               key={level}
               href={href({ skill: level })}
-              className={`rounded-full px-3 py-1.5 text-sm font-semibold ${skill === level ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-line"}`}
+              className={`inline-flex min-h-11 items-center rounded-full px-4 text-base font-semibold ${skill === level ? "bg-ink text-white" : "bg-white text-ink ring-1 ring-line"}`}
             >
               {level === "All" ? "All levels" : level}
             </Link>
@@ -96,7 +96,7 @@ export default async function MarketplacePage({
             <Link
               key={option}
               href={href({ miles: option })}
-              className={`rounded-full px-3 py-1.5 text-sm font-semibold ${radius === option ? "bg-glacier text-white" : "bg-white text-ink ring-1 ring-line"}`}
+              className={`inline-flex min-h-11 items-center rounded-full px-4 text-base font-semibold ${radius === option ? "bg-glacier text-white" : "bg-white text-ink ring-1 ring-line"}`}
             >
               {option} mi
             </Link>

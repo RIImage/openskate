@@ -11,7 +11,7 @@ const skillClass: Record<SkillLevel, string> = {
 
 export function SkillBadge({ level }: { level: SkillLevel }) {
   return (
-    <span className={cn("inline-flex h-7 items-center rounded-full px-2.5 text-xs font-bold tracking-wide", skillClass[level])}>
+    <span className={cn("inline-flex min-h-8 items-center rounded-full px-3 text-sm font-bold tracking-wide", skillClass[level])}>
       {level}
     </span>
   );
@@ -24,5 +24,5 @@ export function Pill({ children, tone = "ice" }: { children: React.ReactNode; to
     warn: "bg-amber-100 text-warn",
     out: "bg-slate-200 text-slate-600",
   };
-  return <span className={cn("inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold", tones[tone])}>{children}</span>;
+  return <span className={cn("inline-flex min-h-8 items-center rounded-full px-3 py-1 text-sm font-semibold", tones[tone])}>{children}</span>;
 }

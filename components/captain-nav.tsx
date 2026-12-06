@@ -15,11 +15,11 @@ export function CaptainNav({ pending = 0 }: { pending?: number }) {
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {items.map((item) => (
           <li key={item.href}>
-            <Link href={item.href} className="relative flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold text-ink">
-              <item.icon className="h-5 w-5" aria-hidden="true" />
+            <Link href={item.href} className="relative flex min-h-20 flex-col items-center justify-center gap-1 px-1 text-sm font-semibold text-ink">
+              <item.icon className="h-6 w-6" aria-hidden="true" />
               {item.label}
               {item.href === "/app/requests" && pending > 0 ? (
-                <span className="absolute right-[28%] top-2 grid h-4 min-w-4 place-items-center rounded-full bg-puck px-1 text-[10px] text-white">
+                <span className="absolute right-[22%] top-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-puck px-1 text-xs font-bold text-white">
                   {pending}
                 </span>
               ) : null}

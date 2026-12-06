@@ -5,23 +5,74 @@
   --font-display: var(--font-barlow);
   --color-ink: #071525;
   --color-ice: #e7f4f8;
-  --color-glacier: #0e7490;
-  --color-puck: #d7263d;
+  --color-glacier: #0b5f73;
+  --color-puck: #c01f34;
   --color-line: #d5e2ea;
   --color-paper: #f3f6f8;
   --color-good: #1f7a45;
-  --color-warn: #9a6408;
+  --color-warn: #7a4e06;
+}
+
+/* 18px root so the whole type scale, including buttons sized in rem, steps up from 16px. */
+html {
+  font-size: 18px;
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-outfit), sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-glacier);
-  outline-offset: 2px;
+  outline: 3px solid var(--color-glacier);
+  outline-offset: 3px;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  width: 1.35rem;
+  height: 1.35rem;
+  accent-color: var(--color-glacier);
+}
+
+::placeholder {
+  color: #3d4d5c;
+  opacity: 1;
+}
+
+/* Secondary copy stays dark enough for WCAG AA on white and on the page background. */
+.text-slate-400 {
+  color: #3d4d5c;
+}
+
+.text-slate-500 {
+  color: #243140;
+}
+
+.text-slate-600 {
+  color: #1a2733;
+}
+
+.text-white\/70 {
+  color: rgb(255 255 255 / 0.92);
+}
+
+.text-white\/80 {
+  color: rgb(255 255 255 / 0.96);
+}
+
+/* The old 12px and 14px steps become readable body sizes at the 18px root. */
+.text-xs {
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.text-sm {
+  font-size: 1rem;
+  line-height: 1.5;
 }
 
 .ice-sheet {
