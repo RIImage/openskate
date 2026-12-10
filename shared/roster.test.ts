@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, assignmentLabel, canRequestSpot, captainRequestSubject, goaliePriceLabel, goaliesNeeded, joinReuse, needGoalieLabel, priceForRole, publicSpotLine, roleSpotLine, skateIsListed, spotsRemaining, spotsTaken } from "./roster";
+import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, assignmentLabel, canRequestSpot, captainRequestSubject, goaliePriceLabel, goaliesNeeded, joinReuse, needGoalieLabel, priceForRole, publicSpotLine, roleSpotLine, skateIsListed, spotsRemaining, spotsTaken, whosInPlainText } from "./roster";
 
 describe("roster spots", () => {
   const entries = [
@@ -46,6 +46,43 @@ describe("roster spots", () => {
     expect(skateIsListed({ openToPublic: true, spotsRemaining: 0, openGoaliesToPublic: false, goalieSpotsRemaining: 2 }, "any")).toBe(false);
     expect(captainRequestSubject("goalie", "Casey Net", "Sun, Nov 1, 6:00 PM")).toBe("Goalie request: Casey Net for Sun, Nov 1, 6:00 PM");
     expect(captainRequestSubject("skater", "Matt", "Thu, Nov 5, 8:00 PM")).toBe("Skater request: Matt for Thu, Nov 5, 8:00 PM");
+  });
+
+  it("writes a plain who's-in list grouped by team", () => {
+    const text = whosInPlainText({
+      title: "Thursday B at Thayer",
+      whenLabel: "Thursday, December 17 at 8:00 PM ET",
+      rinkName: "Thayer Arena",
+      teams: [
+        { id: "white", label: "White" },
+        { id: "dark", label: "Dark" },
+      ],
+      players: [
+        { fullName: "Alex Costa", role: "skater", teamId: "dark" },
+        { fullName: "Pat McKenna", role: "goalie", teamId: "white" },
+        { fullName: "Erin Souza", role: "skater", teamId: "white" },
+        { fullName: "Riley Duarte", role: "skater", teamId: null },
+      ],
+    });
+    expect(text).toBe(
+      [
+        "Thursday B at Thayer",
+        "Thursday, December 17 at 8:00 PM ET",
+        "Thayer Arena",
+        "",
+        "White",
+        "- Erin Souza",
+        "- Pat McKenna (goalie)",
+        "",
+        "Dark",
+        "- Alex Costa",
+        "",
+        "No team",
+        "- Riley Duarte",
+        "",
+        "4 in · 1 goalie · 3 skaters",
+      ].join("\n"),
+    );
   });
 
   it("marks a paid guest in", () => {

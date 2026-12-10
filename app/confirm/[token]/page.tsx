@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { confirmChoice } from "@/app/actions";
+import { claimPaid, confirmChoice } from "@/app/actions";
 import { Wordmark } from "@/components/brand";
 import { Notice } from "@/components/brand";
 import { PaymentChoice } from "@/components/payment-choice";
@@ -63,6 +63,13 @@ export default async function ConfirmPage({
             Total {formatUsd(due.totalCents)}.
           </p>
           <p className="mt-2 text-sm text-slate-600">Pay cash at the rink{due.instructions ? `, or ${due.instructions}` : ""}.</p>
+          <form action={claimPaid} className="mt-3">
+            <input type="hidden" name="token" value={token} />
+            <SubmitButton variant="outline" pendingLabel="Telling your captain…">
+              I paid
+            </SubmitButton>
+          </form>
+          <p className="mt-2 text-xs text-slate-500">This tells your captain. They still mark you paid.</p>
         </section>
       ) : null}
       <p className="text-sm">

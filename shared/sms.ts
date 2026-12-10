@@ -199,9 +199,9 @@ export function planInbound(
     }
     return {
       setOptOut: null,
-      rosterStatus: null,
+      rosterStatus: intent.status,
       claimPaid: false,
-      reply: fitSms(`${SMS_OPENER} Confirm in or out on your link: ${invite.confirmUrl}`),
+      reply: inviteReplySms({ status: intent.status, whenShort: invite.whenShort, rinkName: invite.rinkName }),
     };
   }
   const link = invite ? ` ${invite.confirmUrl}` : "";
@@ -211,6 +211,13 @@ export function planInbound(
     claimPaid: false,
     reply: fitSms(`${SMS_OPENER} Couldn't match that. Use your link.${link} Reply HELP for options.`),
   };
+}
+
+/** Short branded reply after a text of IN or OUT actually updates the roster. */
+export function inviteReplySms(input: { status: "in" | "out"; whenShort: string; rinkName: string }): string {
+  const word = input.status === "in" ? "IN" : "OUT";
+  const tail = input.status === "in" ? " See you there." : "";
+  return fitSms(`${SMS_OPENER} You're ${word} for ${input.whenShort} at ${input.rinkName}.${tail}`);
 }
 
 export function inviteSms(input: {

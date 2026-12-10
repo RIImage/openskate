@@ -104,12 +104,13 @@ export function UseLocation() {
           navigator.geolocation.getCurrentPosition(
             (pos) => {
               const url = new URL(window.location.href);
+              url.searchParams.delete("scope");
               url.searchParams.set("lat", pos.coords.latitude.toFixed(5));
               url.searchParams.set("lng", pos.coords.longitude.toFixed(5));
               url.searchParams.set("near", "you");
               router.push(`${url.pathname}?${url.searchParams.toString()}`);
             },
-            () => setError("Location permission was blocked. Showing all of southern New England."),
+            () => setError("Location permission was blocked."),
           );
         }}
       >

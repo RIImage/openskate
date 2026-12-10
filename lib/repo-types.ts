@@ -230,6 +230,7 @@ export type Repo = {
   getSkate(id: string): Promise<Skate | null>;
   getRink(id: string): Promise<Rink | null>;
   createSkate(input: CreateSkateInput): Promise<Skate>;
+  copySkateNextWeek(id: string, actorId: string): Promise<Skate>;
   setSkatePublic(id: string, captainId: string, open: boolean): Promise<void>;
   setOpenGoalies(id: string, captainId: string, open: boolean): Promise<void>;
   setSkateGoalies(

@@ -10,6 +10,7 @@ import { setFlash } from "@/lib/session";
 import { clearFlash } from "@/lib/session";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
 import { summarizeDeliveries } from "@/shared/notify-rules";
+import { paidClaimReply, paidClaimText } from "@/shared/charges";
 import { blastText, captainRequestSms } from "@/shared/sms";
 import { parsePaymentMethod } from "@/shared/payments";
 import { captainRequestSubject, parseGoaliePriceMode, parsePlayerRole, priceForRole, roleLabel, roleSpotLine } from "@/shared/roster";
@@ -221,6 +222,20 @@ export async function updateSkateAction(formData: FormData) {
   }
   revalidatePath(`/app/skates/${skateId}`);
   redirect(`/app/skates/${skateId}`);
+}
+
+export async function copySkateNextWeekAction(formData: FormData) {
+  const { repo, profile } = await captain();
+  const skateId = String(formData.get("skateId") ?? "");
+  try {
+    const skate = await repo.copySkateNextWeek(skateId, profile.id);
+    revalidatePath("/app");
+    revalidatePath("/");
+    redirect(`/app/skates/${skate.id}`);
+  } catch (error) {
+    unstable_rethrow(error);
+    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(message(error))}`);
+  }
 }
 
 export async function deleteSkateAction(formData: FormData) {
@@ -640,6 +655,34 @@ function formatSafe(iso: string): string {
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(iso));
+}
+
+export async function claimPaid(formData: FormData) {
+  const token = String(formData.get("token") ?? "");
+  const repo = await getRepo();
+  const bundle = await repo.getConfirmBundle(token);
+  if (!bundle) redirect(`/confirm/${token}?notice=${encodeURIComponent("This confirm link is not valid.")}`);
+  const due = await repo.dueForRoster(bundle.entry.id);
+  if (due.totalCents <= 0) {
+    redirect(`/confirm/${token}?notice=${encodeURIComponent("Nothing is owed on this link.")}`);
+  }
+  const captainProfile = await repo.staffById(bundle.skate.captainId);
+  if (captainProfile) {
+    const reviewUrl = `${await appUrl()}/app/balances`;
+    await notify({
+      template: "payment_claim",
+      toEmail: captainProfile.email,
+      toPhone: captainProfile.phone,
+      emailOptOut: captainProfile.emailOptOut,
+      subject: `${bundle.entry.fullName} says they paid`,
+      text: paidClaimText({ playerName: bundle.entry.fullName, owedCents: due.totalCents, reviewUrl }),
+      html: `<p>${paidClaimText({ playerName: bundle.entry.fullName, owedCents: due.totalCents, reviewUrl })}</p>`,
+      smsBody: paidClaimText({ playerName: bundle.entry.fullName, owedCents: due.totalCents, reviewUrl }),
+      skateId: bundle.skate.id,
+      rosterId: bundle.entry.id,
+    });
+  }
+  redirect(`/confirm/${token}?notice=${encodeURIComponent(paidClaimReply(bundle.captainName, due.totalCents))}`);
 }
 
 export async function confirmChoice(formData: FormData) {

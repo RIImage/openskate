@@ -92,6 +92,13 @@ export function addMinutes(iso: string, minutes: number): string {
   return new Date(new Date(iso).getTime() + minutes * 60 * 1000).toISOString();
 }
 
+/** Same Eastern wall-clock time, this many calendar days later. 8:00 PM stays 8:00 PM across daylight saving. */
+export function addEasternDays(iso: string, days: number): string {
+  const parts = zonedParts(new Date(iso));
+  const shifted = new Date(Date.UTC(parts.year, parts.month - 1, parts.day + days));
+  return zonedToUtc(shifted.getUTCFullYear(), shifted.getUTCMonth() + 1, shifted.getUTCDate(), parts.hour, parts.minute).toISOString();
+}
+
 export function formatWhen(iso: string): string {
   const label = new Intl.DateTimeFormat("en-US", {
     timeZone: APP_TIME_ZONE,

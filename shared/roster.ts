@@ -162,6 +162,39 @@ export const DEFAULT_SKATE_TEAMS = [
 ] as const;
 
 /** One label for a configured team. Matching name and color render once. */
+/** Plain text a captain can paste into a group chat. In players only, grouped by team. */
+export function whosInPlainText(input: {
+  title: string;
+  whenLabel: string;
+  rinkName: string;
+  teams: Array<{ id: string; label: string }>;
+  players: Array<{ fullName: string; role: PlayerRole; teamId: string | null }>;
+}): string {
+  const byTeam = new Map<string, string[]>();
+  const unassigned: string[] = [];
+  for (const player of [...input.players].sort((a, b) => a.fullName.localeCompare(b.fullName))) {
+    const line = player.role === "goalie" ? `${player.fullName} (goalie)` : player.fullName;
+    if (!player.teamId) {
+      unassigned.push(line);
+      continue;
+    }
+    const list = byTeam.get(player.teamId) ?? [];
+    list.push(line);
+    byTeam.set(player.teamId, list);
+  }
+  const blocks: string[] = [];
+  for (const team of input.teams) {
+    const names = byTeam.get(team.id);
+    if (!names?.length) continue;
+    blocks.push([team.label, ...names.map((name) => `- ${name}`)].join("\n"));
+  }
+  if (unassigned.length) blocks.push(["No team", ...unassigned.map((name) => `- ${name}`)].join("\n"));
+  const goalies = input.players.filter((player) => player.role === "goalie").length;
+  const skaters = input.players.length - goalies;
+  const counts = `${input.players.length} in · ${goalies} goalie${goalies === 1 ? "" : "s"} · ${skaters} skater${skaters === 1 ? "" : "s"}`;
+  return [input.title, input.whenLabel, input.rinkName, "", blocks.join("\n\n"), "", counts].filter((part) => part !== undefined).join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
 export function assignmentLabel(team: { name: string; jerseyColor: string } | null | undefined): string | null {
   if (!team) return null;
   const name = team.name.trim();

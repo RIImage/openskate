@@ -7,12 +7,12 @@ import { Button } from "@/components/ui/button";
 import { getRepo } from "@/lib/repo";
 import { formatUsd } from "@/shared/format";
 import { marketplaceSpotLine, priceForRole } from "@/shared/roster";
-import { SOUTHERN_NEW_ENGLAND_QUERY } from "@/shared/geo";
+import { DEFAULT_RADIUS_MILES, EAST_GREENWICH } from "@/shared/geo";
 import { formatWhenCard } from "@/shared/time";
 
 export default async function HomePage() {
   const repo = await getRepo();
-  const skates = (await repo.listOpenSkates({ origin: SOUTHERN_NEW_ENGLAND_QUERY, miles: null, skill: null, region: null })).slice(0, 3);
+  const skates = (await repo.listOpenSkates({ origin: EAST_GREENWICH, miles: DEFAULT_RADIUS_MILES, skill: null, region: null })).slice(0, 3);
 
   return (
     <div>
@@ -41,7 +41,7 @@ export default async function HomePage() {
       </header>
       <main className="mx-auto grid max-w-3xl gap-4 px-4 py-6">
         <div className="flex items-end justify-between gap-3">
-          <h2 className="font-display text-3xl uppercase leading-none">Coming up in southern New England</h2>
+          <h2 className="font-display text-3xl uppercase leading-none">Coming up near East Greenwich</h2>
           <Link href="/skates" className="text-sm font-semibold text-glacier">
             All open skates
           </Link>

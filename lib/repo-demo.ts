@@ -10,7 +10,7 @@ import { chargeDecision } from "@/shared/charges";
 import { inviteReplyPatch } from "@/shared/sms";
 import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
 import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, joinReuse, parsePlayerRole, priceForRole, skateIsListed, skatersConfirmed, spotsRemaining } from "@/shared/roster";
-import { formatWhenShort, isWithinNextDays } from "@/shared/time";
+import { addEasternDays, formatWhenShort, isWithinNextDays } from "@/shared/time";
 import type {
   ConnectAccount,
   Contact,
@@ -729,6 +729,73 @@ export const demoRepo: Repo = {
     });
   },
 
+  async copySkateNextWeek(id, actorId) {
+    return updateDb((db) => {
+      const source = requireOwnSkate(db, id, actorId);
+      const stamp = nowIso();
+      const skate: Skate = {
+        id: newId(),
+        captainId: source.captainId,
+        groupId: source.groupId,
+        rinkId: source.rinkId,
+        title: source.title,
+        startsAt: addEasternDays(source.startsAt, 7),
+        endsAt: source.endsAt ? addEasternDays(source.endsAt, 7) : null,
+        priceCents: source.priceCents,
+        totalSpots: source.totalSpots,
+        goalieSpots: source.goalieSpots,
+        goaliePriceCents: source.goaliePriceCents,
+        goaliePriceMode: source.goaliePriceMode,
+        skillLevel: source.skillLevel,
+        notes: source.notes,
+        paymentInstructions: source.paymentInstructions,
+        openToPublic: source.openToPublic,
+        openGoaliesToPublic: source.openGoaliesToPublic,
+        status: "scheduled",
+        createdAt: stamp,
+      };
+      db.skates.push(skate);
+      const teams = db.teams
+        .filter((team) => team.skateId === source.id)
+        .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+      for (const team of teams) {
+        db.teams.push({
+          id: newId(),
+          skateId: skate.id,
+          name: team.name,
+          jerseyColor: team.jerseyColor,
+          sortOrder: team.sortOrder,
+        });
+      }
+      for (const row of db.roster.filter((entry) => entry.skateId === source.id)) {
+        const price = priceForRole(skate, row.role);
+        db.roster.push({
+          id: newId(),
+          skateId: skate.id,
+          contactId: row.contactId,
+          guestSkaterId: row.guestSkaterId,
+          fullName: row.fullName,
+          email: row.email,
+          phone: row.phone,
+          status: "pending",
+          role: row.role,
+          teamId: null,
+          team: null,
+          jerseyColor: null,
+          isTeamCaptain: false,
+          paymentMethod: null,
+          paymentStatus: price <= 0 ? "waived" : "unpaid",
+          confirmToken: newToken(),
+          emailOptOut: row.emailOptOut,
+          unsubscribeToken: newToken(),
+          createdAt: stamp,
+          updatedAt: stamp,
+        });
+      }
+      return skate;
+    });
+  },
+
   async setSkatePublic(id, captainId, open) {
     updateDb((db) => {
       requireOwnSkate(db, id, captainId).openToPublic = open;
@@ -1438,7 +1505,6 @@ export const demoRepo: Repo = {
     const guestIds = new Set(db.guests.filter((row) => row.phone === normalized).map((row) => row.id));
     const matches = db.roster
       .filter((row) => {
-        if (row.status !== "pending") return false;
         if (row.phone === normalized) return true;
         if (row.contactId && contactIds.has(row.contactId)) return true;
         if (row.guestSkaterId && guestIds.has(row.guestSkaterId)) return true;
@@ -1447,7 +1513,7 @@ export const demoRepo: Repo = {
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt) || b.createdAt.localeCompare(a.createdAt));
     for (const roster of matches) {
       const skate = db.skates.find((row) => row.id === roster.skateId);
-      if (!skate || skate.status === "cancelled") continue;
+      if (!skate || skate.status !== "scheduled" || new Date(skate.startsAt).getTime() <= Date.now()) continue;
       const rink = db.rinks.find((row) => row.id === skate.rinkId);
       if (!rink) continue;
       return { roster, skate, rink };

@@ -9,7 +9,7 @@ import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone
 import { inviteReplyPatch } from "@/shared/sms";
 import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
 import { assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, joinReuse, parseGoaliePriceMode, parsePlayerRole, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
-import { formatWhenShort, isWithinNextDays } from "@/shared/time";
+import { addEasternDays, formatWhenShort, isWithinNextDays } from "@/shared/time";
 import type {
   ConnectAccount,
   Contact,
@@ -841,6 +841,77 @@ export async function createSupabaseRepo(): Promise<Repo> {
           email_opt_out: contact.email_opt_out,
         }));
         if (rows.length) await supabase.from("skate_roster").insert(rows);
+      }
+      return skate;
+    },
+
+    async copySkateNextWeek(id, actorId) {
+      const source = await ownSkate(id, actorId);
+      const { data: teamRows, error: teamError } = await supabase.from("skate_teams").select("*").eq("skate_id", source.id).order("sort_order");
+      const teams = (must(teamRows, teamError) as Row[]).map(teamFrom);
+      const { data: rosterRows, error: rosterError } = await supabase.from("skate_roster").select("*").eq("skate_id", source.id);
+      const roster = (must(rosterRows, rosterError) as Row[]).map(rosterFrom);
+      const { data, error } = await supabase
+        .from("skates")
+        .insert({
+          captain_id: source.captainId,
+          group_id: source.groupId,
+          rink_id: source.rinkId,
+          title: source.title,
+          starts_at: addEasternDays(source.startsAt, 7),
+          ends_at: source.endsAt ? addEasternDays(source.endsAt, 7) : null,
+          price_cents: source.priceCents,
+          total_spots: source.totalSpots,
+          goalie_spots: source.goalieSpots,
+          goalie_price_cents: source.goaliePriceCents,
+          goalie_price_mode: source.goaliePriceMode,
+          skill_level: source.skillLevel,
+          notes: source.notes,
+          payment_instructions: source.paymentInstructions,
+          open_to_public: source.openToPublic,
+          open_goalies_to_public: source.openGoaliesToPublic,
+          status: "scheduled",
+        })
+        .select("*")
+        .single();
+      const skate = skateFrom(must(data, error) as Row);
+      if (teams.length) {
+        const teamInsert = await supabase.from("skate_teams").insert(
+          teams.map((team) => ({
+            skate_id: skate.id,
+            name: team.name,
+            jersey_color: team.jerseyColor,
+            sort_order: team.sortOrder,
+          })),
+        );
+        if (teamInsert.error) throw new RepoError(teamInsert.error.message);
+      }
+      if (roster.length) {
+        const rosterInsert = await supabase.from("skate_roster").insert(
+          roster.map((row) => {
+            const price = priceForRole(skate, row.role);
+            return {
+              skate_id: skate.id,
+              contact_id: row.contactId,
+              guest_skater_id: row.guestSkaterId,
+              full_name: row.fullName,
+              email: row.email,
+              phone: row.phone,
+              status: "pending",
+              player_role: row.role,
+              team_id: null,
+              team: null,
+              jersey_color: null,
+              is_team_captain: false,
+              payment_method: null,
+              payment_status: price <= 0 ? "waived" : "unpaid",
+              confirm_token: newToken(),
+              unsubscribe_token: newToken(),
+              email_opt_out: row.emailOptOut,
+            };
+          }),
+        );
+        if (rosterInsert.error) throw new RepoError(rosterInsert.error.message);
       }
       return skate;
     },
@@ -1826,7 +1897,6 @@ export async function createSupabaseRepo(): Promise<Repo> {
       const { data, error } = await service
         .from("skate_roster")
         .select("*")
-        .eq("status", "pending")
         .or(ors.join(","))
         .order("updated_at", { ascending: false })
         .limit(20);
@@ -1834,7 +1904,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
       for (const row of (data ?? []) as Row[]) {
         const roster = rosterFrom(row);
         const skate = await loadSkate(service, roster.skateId).catch(() => null);
-        if (!skate || skate.status === "cancelled") continue;
+        if (!skate || skate.status !== "scheduled" || new Date(skate.startsAt).getTime() <= Date.now()) continue;
         const rink = await loadRink(service, skate.rinkId).catch(() => null);
         if (!rink) continue;
         return { roster, skate, rink };

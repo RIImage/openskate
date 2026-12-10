@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { addContactToRoster, addManualRoster, addSkateTeam, deleteSkateAction, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, sendSkateBlast, setOpenGoalies, setRosterPayment, setRosterRole, setRosterStatus, setSkateGoalies, setSkatePublic, setSkateStatus } from "@/app/actions";
+import { addContactToRoster, addManualRoster, addSkateTeam, copySkateNextWeekAction, deleteSkateAction, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, sendSkateBlast, setOpenGoalies, setRosterPayment, setRosterRole, setRosterStatus, setSkateGoalies, setSkatePublic, setSkateStatus } from "@/app/actions";
 import { GoaliePriceChoice } from "@/components/goalie-price-choice";
 import { AssignmentForm } from "@/components/assignment-form";
+import { CopyWhosIn } from "@/components/copy-whos-in";
 import { Notice } from "@/components/brand";
 import { RosterLive, SubmitButton } from "@/components/bits";
 import { SkillBadge, Pill } from "@/components/ui/badge";
@@ -16,7 +17,7 @@ import { formatUsd } from "@/shared/format";
 import { formatPhone } from "@/shared/phone";
 import { BLAST_MAX, smsIndicator, smsIndicatorLabel } from "@/shared/sms";
 import { paymentMethodLabel, paymentSummary } from "@/shared/payments";
-import { assignmentLabel, goaliePriceLabel, goaliesConfirmed, goaliesNeeded, needGoalieLabel, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
+import { assignmentLabel, goaliePriceLabel, goaliesConfirmed, goaliesNeeded, needGoalieLabel, priceForRole, skatersConfirmed, spotsRemaining, whosInPlainText } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
 import type { RosterStatus } from "@/shared/types";
 
@@ -70,9 +71,28 @@ export default async function RosterPage({
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-display text-4xl uppercase leading-none">{formatWhen(skate.startsAt)}</p>
-          <Link href={`/app/skates/${skate.id}/edit`} className="text-sm font-semibold text-glacier">
-            Edit skate
-          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            <CopyWhosIn
+              text={whosInPlainText({
+                title: skate.title,
+                whenLabel: formatWhen(skate.startsAt),
+                rinkName: rink.name,
+                teams: teams.map((team) => ({ id: team.id, label: assignmentLabel(team) ?? team.name })),
+                players: roster
+                  .filter((row) => row.status === "in")
+                  .map((row) => ({ fullName: row.fullName, role: row.role, teamId: row.teamId })),
+              })}
+            />
+            <form action={copySkateNextWeekAction}>
+              <input type="hidden" name="skateId" value={skate.id} />
+              <SubmitButton variant="outline" size="sm" pendingLabel="Copying…">
+                Same time next week
+              </SubmitButton>
+            </form>
+            <Link href={`/app/skates/${skate.id}/edit`} className="text-sm font-semibold text-glacier">
+              Edit skate
+            </Link>
+          </div>
         </div>
         <div className="mt-2 flex items-start justify-between gap-3">
           <h1 className="text-xl font-semibold">{skate.title}</h1>

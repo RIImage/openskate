@@ -12,6 +12,9 @@ export const SOUTHERN_NEW_ENGLAND_QUERY = { lat: 42.05, lng: -71.8 };
 
 export const SOUTHERN_NEW_ENGLAND_RADIUS_MILES = 250;
 
+/** East Greenwich, RI. The marketplace starts here when a skater has not shared a location. */
+export const EAST_GREENWICH = { lat: 41.6629, lng: -71.4495 };
+
 export const DEFAULT_RADIUS_MILES = 40;
 
 export function inSouthernNewEngland(region: string | null | undefined, filter: string | null | undefined): boolean {

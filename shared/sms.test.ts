@@ -14,6 +14,7 @@ import {
   chooseChannel,
   ensureSmsCompliance,
   fitSms,
+  inviteReplySms,
   inviteSms,
   parseInboundBody,
   planInbound,
@@ -101,17 +102,24 @@ describe("inbound replies", () => {
     expect(parseInboundBody("maybe thursday")).toEqual({ kind: "unknown" });
   });
 
-  it("points an IN or OUT text at the confirm link and does not change status", () => {
+  it("marks an IN or OUT text and confirms it in the brand voice", () => {
     const inn = planInbound({ kind: "reply", status: "in" }, invite);
-    expect(inn.rosterStatus).toBeNull();
+    expect(inn.rosterStatus).toBe("in");
+    expect(inn.reply).toBe(inviteReplySms({ status: "in", whenShort: invite.whenShort, rinkName: invite.rinkName }));
     expect(inn.reply.startsWith(SMS_OPENER)).toBe(true);
-    expect(inn.reply).toContain(invite.confirmUrl);
-    expect(inn.reply.toLowerCase()).not.toContain("you're in");
+    expect(inn.reply).toContain("You're IN");
+    expect(inn.reply).toContain("See you there.");
+    expect(inn.reply).not.toContain(invite.confirmUrl);
     expect(inn.reply.length).toBeLessThanOrEqual(SMS_MAX);
 
     const out = planInbound({ kind: "reply", status: "out" }, invite);
-    expect(out.rosterStatus).toBeNull();
-    expect(out.reply).toContain(invite.confirmUrl);
+    expect(out.rosterStatus).toBe("out");
+    expect(out.reply).toContain("You're OUT");
+    expect(out.reply).toContain(invite.rinkName);
+
+    const missing = planInbound({ kind: "reply", status: "in" }, null);
+    expect(missing.rosterStatus).toBeNull();
+    expect(missing.reply).toContain("link");
 
     const ambiguous = planInbound({ kind: "unknown" }, invite);
     expect(ambiguous.rosterStatus).toBeNull();
@@ -133,10 +141,11 @@ describe("inbound replies", () => {
     expect(help.reply.length).toBeLessThanOrEqual(SMS_MAX);
   });
 
-  it("keeps the confirm link when an old IN text still arrives", () => {
+  it("still marks IN when the player has not picked cash or Venmo yet", () => {
     const reply = planInbound({ kind: "reply", status: "in" }, { ...invite, owesPaymentChoice: true });
-    expect(reply.rosterStatus).toBeNull();
-    expect(reply.reply).toContain(invite.confirmUrl);
+    expect(reply.rosterStatus).toBe("in");
+    expect(reply.reply).toContain("You're IN");
+    expect(reply.reply).not.toContain(invite.confirmUrl);
   });
 });
 

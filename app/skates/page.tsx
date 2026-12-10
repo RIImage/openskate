@@ -9,7 +9,7 @@ import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { formatMiles, formatUsd } from "@/shared/format";
 import { marketplaceSpotLine, priceForRole, skateIsListed, type MarketplacePosition } from "@/shared/roster";
-import { DEFAULT_RADIUS_MILES, SOUTHERN_NEW_ENGLAND_QUERY, SOUTHERN_NEW_ENGLAND_STATES } from "@/shared/geo";
+import { DEFAULT_RADIUS_MILES, EAST_GREENWICH, SOUTHERN_NEW_ENGLAND_QUERY, SOUTHERN_NEW_ENGLAND_STATES } from "@/shared/geo";
 import { formatWhenCard } from "@/shared/time";
 import { RADIUS_OPTIONS, SKILL_LEVELS } from "@/shared/types";
 
@@ -29,31 +29,41 @@ export default async function MarketplacePage({
   const state = stateRaw === "ALL" || !SOUTHERN_NEW_ENGLAND_STATES.includes(stateRaw as (typeof SOUTHERN_NEW_ENGLAND_STATES)[number]) ? "All" : stateRaw;
   const positionRaw = one(query.position) ?? "any";
   const position: MarketplacePosition = positionRaw === "skater" || positionRaw === "goalie" ? positionRaw : "any";
-  const nearYou = one(query.near) === "you";
+  const wide = one(query.scope) === "all";
+  const nearYou = !wide && one(query.near) === "you";
   const lat = Number(one(query.lat));
   const lng = Number(one(query.lng));
-  const origin = nearYou && Number.isFinite(lat) && Number.isFinite(lng) ? { lat, lng } : null;
+  const hasPin = nearYou && Number.isFinite(lat) && Number.isFinite(lng);
+  const pin = hasPin ? { lat, lng } : EAST_GREENWICH;
   const requestedMiles = Number(one(query.miles) ?? DEFAULT_RADIUS_MILES);
   const radius = RADIUS_OPTIONS.includes(requestedMiles as (typeof RADIUS_OPTIONS)[number]) ? requestedMiles : DEFAULT_RADIUS_MILES;
   const repo = await getRepo();
   const skates = (await repo.listOpenSkates({
-    origin: origin ?? SOUTHERN_NEW_ENGLAND_QUERY,
-    miles: origin ? radius : null,
+    origin: wide ? SOUTHERN_NEW_ENGLAND_QUERY : pin,
+    miles: wide ? null : radius,
     skill: skill === "All" ? null : skill,
     region: state === "All" ? null : state,
   })).filter((skate) => skateIsListed(skate, position));
 
-  function href(next: { miles?: number; skill?: string; position?: MarketplacePosition; state?: string; clearNear?: boolean }) {
+  function href(next: { miles?: number; skill?: string; position?: MarketplacePosition; state?: string; scope?: "eg" | "all" | "you" }) {
     const params = new URLSearchParams();
     params.set("skill", next.skill ?? skill);
     params.set("state", next.state ?? state);
     params.set("position", next.position ?? position);
-    if (!next.clearNear && origin) {
-      params.set("lat", String(origin.lat));
-      params.set("lng", String(origin.lng));
-      params.set("near", "you");
-      params.set("miles", String(next.miles ?? radius));
+    const scope = next.scope ?? (wide ? "all" : hasPin ? "you" : "eg");
+    if (scope === "all") {
+      params.set("scope", "all");
+      return `/skates?${params.toString()}`;
     }
+    if (scope === "you" && hasPin) {
+      params.set("near", "you");
+      params.set("lat", String(pin.lat));
+      params.set("lng", String(pin.lng));
+      params.set("miles", String(next.miles ?? radius));
+      return `/skates?${params.toString()}`;
+    }
+    const miles = next.miles ?? DEFAULT_RADIUS_MILES;
+    if (miles !== DEFAULT_RADIUS_MILES) params.set("miles", String(miles));
     return `/skates?${params.toString()}`;
   }
 
@@ -67,8 +77,12 @@ export default async function MarketplacePage({
         <div className="mx-auto max-w-3xl px-4 pb-8 pt-2">
           <p className="font-display text-5xl uppercase leading-none tracking-wide sm:text-6xl">Open ice in southern New England</p>
           <p className="mt-3 max-w-xl text-base text-white/80">
-            Captains post the spots their roster didn&apos;t fill. Browse pickup hockey in Rhode Island, Connecticut, and Massachusetts
-            {origin ? `, within ${radius} miles of you` : ""}.
+            Captains post the spots their roster didn&apos;t fill. Browse pickup hockey
+            {wide
+              ? " across Rhode Island, Connecticut, and Massachusetts"
+              : hasPin
+                ? `, within ${radius} miles of you`
+                : `, within ${radius} miles of East Greenwich, RI`}.
           </p>
         </div>
       </header>
@@ -107,8 +121,9 @@ export default async function MarketplacePage({
           ))}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          {origin
-            ? RADIUS_OPTIONS.map((option) => (
+          {wide
+            ? null
+            : RADIUS_OPTIONS.map((option) => (
                 <Link
                   key={option}
                   href={href({ miles: option })}
@@ -116,21 +131,30 @@ export default async function MarketplacePage({
                 >
                   {option} mi
                 </Link>
-              ))
-            : null}
+              ))}
           <UseLocation />
-          {origin ? (
-            <Link href={href({ clearNear: true })} className="inline-flex min-h-11 items-center text-base font-semibold text-glacier">
-              Any distance
+          {wide ? (
+            <Link href={href({ scope: "eg" })} className="inline-flex min-h-11 items-center text-base font-semibold text-glacier">
+              About 40 miles from East Greenwich
             </Link>
-          ) : null}
+          ) : (
+            <Link href={href({ scope: "all" })} className="inline-flex min-h-11 items-center text-base font-semibold text-glacier">
+              All of southern New England
+            </Link>
+          )}
         </div>
         {skates.length === 0 ? (
           <div className="rounded-3xl bg-white p-6 ring-1 ring-line">
             <h2 className="font-display text-3xl uppercase">No open ice in this list</h2>
             <p className="mt-2 text-sm text-slate-600">
               Nothing public
-              {origin ? ` within ${radius} miles of you` : state === "All" ? " in Rhode Island, Connecticut, or Massachusetts" : ` in ${state}`}
+              {wide
+                ? state === "All"
+                  ? " in Rhode Island, Connecticut, or Massachusetts"
+                  : ` in ${state}`
+                : hasPin
+                  ? ` within ${radius} miles of you`
+                  : ` within ${radius} miles of East Greenwich, RI`}
               {skill !== "All" ? ` at level ${skill}` : ""}
               {position !== "any" ? ` for ${position}s` : ""}. Check back after captains post leftover spots.
             </p>
@@ -146,7 +170,7 @@ export default async function MarketplacePage({
                       <h2 className="mt-1 text-lg font-semibold">{skate.title}</h2>
                       <p className="text-sm text-slate-600">
                         {skate.rinkName} · {skate.rinkCity}, {skate.rinkRegion}
-                        {origin ? ` · ${formatMiles(skate.distanceMiles)}` : ""}
+                        {!wide ? ` · ${formatMiles(skate.distanceMiles)}` : ""}
                       </p>
                     </div>
                     <div className="flex flex-col items-end gap-2">
