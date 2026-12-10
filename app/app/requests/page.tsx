@@ -79,6 +79,7 @@ export default async function RequestsPage({
             const chosen = teams.find((team) => team.id === request.teamId) ?? null;
             const room = roomBySkate.get(request.skateId) ?? { goalie: 0, skater: 0 };
             const goalieFull = request.role === "goalie" && room.goalie <= 0;
+            const skaterFull = request.role === "skater" && room.skater <= 0;
             const canAddAsSkater = goalieFull && room.skater > 0;
             return (
             <li key={request.id} className="rounded-3xl bg-white p-4 ring-1 ring-line">
@@ -102,7 +103,8 @@ export default async function RequestsPage({
               {request.status === "pending" ? (
                 <div className="mt-3 grid gap-2">
                   {goalieFull ? <p className="text-sm text-amber-950">Goalie spots are full.</p> : null}
-                  {canAddAsSkater ? (
+                  {skaterFull ? <p className="text-sm text-amber-950">Skater spots are full.</p> : null}
+                  {skaterFull ? null : canAddAsSkater ? (
                     <form action={decideJoin} className="grid gap-2">
                       <input type="hidden" name="id" value={request.id} />
                       <input type="hidden" name="status" value="approved" />

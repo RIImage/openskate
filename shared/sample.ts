@@ -201,7 +201,7 @@ export function sampleSkates(now = new Date()): Skate[] {
     skate(IDS.skateSaturday, "Saturday A at Schneider", saturday, IDS.rinkSchneider, null, 2500, 12, "A", true, "A skate. Goalies play free.", null, 2, 0),
     skate(IDS.skateTuesday, "Tuesday regulars", tuesday, IDS.rinkCranston, IDS.groupTuesday, 1500, 10, "B", false, "Private. Regulars first.", null, 2, 0),
     skate(IDS.skateCanton, "Wednesday C in Canton", wednesday, IDS.rinkCanton, null, 1800, 16, "C", true, "Just over the MA line. Easy pace.", null, 2, 0),
-    skate(IDS.skateMarlborough, "Friday A in Marlborough", friday, IDS.rinkMarlborough, null, 3000, 18, "A", true, "Outside the default 40-mile radius.", null, 2, 0),
+    skate(IDS.skateMarlborough, "Friday A in Marlborough", friday, IDS.rinkMarlborough, null, 3000, 18, "A", true, "About 50 miles from East Greenwich. Use your location to limit the miles.", null, 2, 0),
   ];
 }
 

@@ -10,7 +10,7 @@ import { one } from "@/lib/query";
 import { formatMiles, formatUsd } from "@/shared/format";
 import { marketplaceSpotLine, priceForRole, skateIsListed, type MarketplacePosition } from "@/shared/roster";
 import { DEFAULT_RADIUS_MILES, SOUTHERN_NEW_ENGLAND_QUERY, SOUTHERN_NEW_ENGLAND_STATES } from "@/shared/geo";
-import { formatWhenShort } from "@/shared/time";
+import { formatWhenCard } from "@/shared/time";
 import { RADIUS_OPTIONS, SKILL_LEVELS } from "@/shared/types";
 
 export const metadata: Metadata = {
@@ -142,7 +142,7 @@ export default async function MarketplacePage({
                 <Link href={`/skates/${skate.id}`} className="block rounded-3xl bg-white p-4 ring-1 ring-line">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="font-display text-3xl uppercase leading-none">{formatWhenShort(skate.startsAt)}</p>
+                      <p className="font-display text-3xl uppercase leading-none">{formatWhenCard(skate.startsAt)}</p>
                       <h2 className="mt-1 text-lg font-semibold">{skate.title}</h2>
                       <p className="text-sm text-slate-600">
                         {skate.rinkName} · {skate.rinkCity}, {skate.rinkRegion}

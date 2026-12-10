@@ -26,7 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   await connection();
   return (
     <html lang="en" className={`${outfit.variable} ${barlow.variable} h-full antialiased`}>
-      <body className="min-h-full">
+      <body className="min-h-full overflow-x-clip">
         <DemoBanner />
         {children}
       </body>

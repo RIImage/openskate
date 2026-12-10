@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_RADIUS_MILES, haversineMiles, inSouthernNewEngland, matchesSkill, withinMiles } from "./geo";
 
+const EAST_GREENWICH = { lat: 41.6629, lng: -71.4495 };
+
 const PROVIDENCE = { lat: 41.824, lng: -71.4128 };
 
 describe("haversineMiles", () => {
@@ -19,6 +21,15 @@ describe("haversineMiles", () => {
   it("treats one degree of latitude as about 69 miles", () => {
     const north = { lat: PROVIDENCE.lat + 1, lng: PROVIDENCE.lng };
     expect(haversineMiles(PROVIDENCE, north)).toBeCloseTo(69.1, 0);
+  });
+
+  it("keeps East Greenwich inside 40 miles of Warwick and outside Marlborough", () => {
+    const thayer = { lat: 41.70679, lng: -71.41543 };
+    const marlborough = { lat: 42.36519, lng: -71.59616 };
+    expect(withinMiles(EAST_GREENWICH, thayer, DEFAULT_RADIUS_MILES)).toBe(true);
+    expect(withinMiles(EAST_GREENWICH, marlborough, DEFAULT_RADIUS_MILES)).toBe(false);
+    expect(haversineMiles(EAST_GREENWICH, marlborough)).toBeGreaterThan(45);
+    expect(haversineMiles(EAST_GREENWICH, marlborough)).toBeLessThan(55);
   });
 
   it("keeps a 40-mile optional radius and the three-state list", () => {

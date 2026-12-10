@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { appUrl } from "@/lib/env";
 import { getRepo } from "@/lib/repo";
 import { formatUsd } from "@/shared/format";
-import { formatWhenShort } from "@/shared/time";
+import { formatWhenCard } from "@/shared/time";
 import { redirect } from "next/navigation";
 
 export default async function DashboardPage() {
@@ -45,7 +45,7 @@ export default async function DashboardPage() {
               <Link href={`/app/skates/${skate.id}`} className="block">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-display text-3xl uppercase leading-none">{formatWhenShort(skate.startsAt)}</p>
+                    <p className="font-display text-3xl uppercase leading-none">{formatWhenCard(skate.startsAt)}</p>
                     <h2 className="mt-1 font-semibold">{skate.title}</h2>
                     <p className="text-sm text-slate-600">
                       {skate.rink.name} · {skate.rink.city}

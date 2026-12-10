@@ -1,4 +1,4 @@
-import { paymentMethodLabel } from "@/shared/payments";
+import { displayVenmoNote, paymentMethodLabel } from "@/shared/payments";
 import type { PaymentMethod } from "@/shared/types";
 
 export function PaymentChoice({
@@ -28,7 +28,7 @@ export function PaymentChoice({
       {instructions ? (
         <p className="rounded-2xl bg-white px-3 py-3 text-sm text-slate-700 ring-1 ring-line">
           <span className="font-semibold">Venmo: </span>
-          {instructions}
+          {displayVenmoNote(instructions)}
         </p>
       ) : (
         <p className="text-xs text-slate-500">

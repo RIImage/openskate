@@ -8,7 +8,7 @@ import { chargeDecision } from "@/shared/charges";
 import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone";
 import { inviteReplyPatch } from "@/shared/sms";
 import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
-import { assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, parseGoaliePriceMode, parsePlayerRole, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
+import { assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, joinReuse, parseGoaliePriceMode, parsePlayerRole, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { formatWhenShort, isWithinNextDays } from "@/shared/time";
 import type {
   ConnectAccount,
@@ -380,6 +380,28 @@ export async function createSupabaseRepo(): Promise<Repo> {
       const service = adminOrThrow(admin);
       const { data, error } = await service.from("profiles").select("*").eq("role", "captain").order("full_name");
       return (must(data, error) as Row[]).map(profileFrom);
+    },
+
+    async staffById(id) {
+      if (!admin) return null;
+      const { data, error } = await admin.from("profiles").select("*").eq("id", id).maybeSingle();
+      if (error || !data) return null;
+      const profile = profileFrom(data as Row);
+      if (profile.role !== "admin" && profile.role !== "captain") return null;
+      return profile;
+    },
+
+    async publicPaymentNote(skateId) {
+      if (!admin) return null;
+      try {
+        const skate = await loadSkate(admin, skateId);
+        if (skate.status !== "scheduled" || (!skate.openToPublic && !skate.openGoaliesToPublic)) return null;
+        const captain = await loadProfile(admin, skate.captainId);
+        if (!captain.active) return null;
+        return resolvePaymentInstructions(skate.paymentInstructions, captain.paymentInstructions);
+      } catch {
+        return null;
+      }
     },
 
     async createCaptain(input) {
@@ -1185,26 +1207,43 @@ export async function createSupabaseRepo(): Promise<Repo> {
       }
       if (existing) {
         const current = joinFrom(existing as Row);
-        if (current.status === "pending") {
-          await service
-            .from("join_requests")
-            .update({
-              payment_method: paymentMethod,
-              team_id: teamId,
-              player_role: role,
-              seen_at: null,
-              full_name: fullName,
-              email,
-              phone,
-            })
-            .eq("id", current.id);
-          current.paymentMethod = paymentMethod;
-          current.teamId = teamId;
-          current.role = role;
-          current.seenAt = null;
-          current.fullName = fullName;
-          current.email = email;
-          current.phone = phone;
+        const reuse = joinReuse(current.status);
+        if (reuse === "keep") return { request: current, created: false };
+        if (reuse === "reopen") {
+          const { data: rosterRows } = await service.from("skate_roster").select("status, player_role").eq("skate_id", skate.id);
+          const entries = ((rosterRows ?? []) as Row[]).map((row) => ({
+            status: row.status as RosterStatus,
+            role: parsePlayerRole(row.player_role),
+          }));
+          const cap = role === "goalie" ? skate.goalieSpots : skate.totalSpots;
+          if (spotsRemaining(cap, entries, role) <= 0) {
+            throw new RepoError(role === "goalie" ? "No goalie spots left." : "No skater spots left.");
+          }
+        }
+        const { error: updateError } = await service
+          .from("join_requests")
+          .update({
+            payment_method: paymentMethod,
+            team_id: teamId,
+            player_role: role,
+            seen_at: null,
+            full_name: fullName,
+            email,
+            phone,
+            ...(reuse === "reopen" ? { status: "pending" as const } : {}),
+          })
+          .eq("id", current.id);
+        if (updateError) throw new RepoError(updateError.message);
+        current.paymentMethod = paymentMethod;
+        current.teamId = teamId;
+        current.role = role;
+        current.seenAt = null;
+        current.fullName = fullName;
+        current.email = email;
+        current.phone = phone;
+        if (reuse === "reopen") {
+          current.status = "pending";
+          return { request: current, created: true };
         }
         return { request: current, created: false };
       }

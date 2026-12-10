@@ -600,7 +600,7 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
     if (created) {
       const skate = await repo.getSkate(skateId);
       const rink = skate ? await repo.getRink(skate.rinkId) : null;
-      const captainProfile = skate ? (await repo.listCaptains()).find((row) => row.id === skate.captainId) : undefined;
+      const captainProfile = skate ? await repo.staffById(skate.captainId) : null;
       if (skate && rink && captainProfile) {
         const reviewUrl = `${await appUrl()}/app/requests`;
         const whenShort = formatWhenShort(skate.startsAt);

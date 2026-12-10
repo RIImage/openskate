@@ -9,7 +9,7 @@ import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone
 import { chargeDecision } from "@/shared/charges";
 import { inviteReplyPatch } from "@/shared/sms";
 import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
-import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, parsePlayerRole, priceForRole, skateIsListed, skatersConfirmed, spotsRemaining } from "@/shared/roster";
+import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, joinReuse, parsePlayerRole, priceForRole, skateIsListed, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { formatWhenShort, isWithinNextDays } from "@/shared/time";
 import type {
   ConnectAccount,
@@ -316,6 +316,21 @@ export const demoRepo: Repo = {
     return loadDb()
       .profiles.filter((row) => row.role === "captain")
       .sort((a, b) => a.fullName.localeCompare(b.fullName));
+  },
+
+  async staffById(id) {
+    const profile = loadDb().profiles.find((row) => row.id === id);
+    if (!profile || (profile.role !== "admin" && profile.role !== "captain")) return null;
+    return profile;
+  },
+
+  async publicPaymentNote(skateId) {
+    const db = loadDb();
+    const skate = db.skates.find((row) => row.id === skateId);
+    if (!skate || skate.status !== "scheduled" || (!skate.openToPublic && !skate.openGoaliesToPublic)) return null;
+    const captain = db.profiles.find((row) => row.id === skate.captainId);
+    if (!captain?.active) return null;
+    return resolvePaymentInstructions(skate.paymentInstructions, captain.paymentInstructions);
   },
 
   async createCaptain(input: CreateCaptainInput) {
@@ -1010,14 +1025,25 @@ export const demoRepo: Repo = {
       const paymentMethod = price > 0 ? parsePaymentMethod(input.paymentMethod) : null;
       if (price > 0 && !paymentMethod) throw new RepoError("Choose cash or Venmo.");
       if (existing) {
-        if (existing.status === "pending") {
-          existing.fullName = fullName;
-          existing.email = email;
-          existing.phone = phone;
-          existing.paymentMethod = paymentMethod;
-          existing.teamId = teamId;
-          existing.role = role;
-          existing.seenAt = null;
+        const reuse = joinReuse(existing.status);
+        if (reuse === "keep") return { request: existing, created: false };
+        if (reuse === "reopen") {
+          const roster = db.roster.filter((row) => row.skateId === skate.id);
+          const cap = role === "goalie" ? skate.goalieSpots : skate.totalSpots;
+          if (spotsRemaining(cap, roster, role) <= 0) {
+            throw new RepoError(role === "goalie" ? "No goalie spots left." : "No skater spots left.");
+          }
+        }
+        existing.fullName = fullName;
+        existing.email = email;
+        existing.phone = phone;
+        existing.paymentMethod = paymentMethod;
+        existing.teamId = teamId;
+        existing.role = role;
+        existing.seenAt = null;
+        if (reuse === "reopen") {
+          existing.status = "pending";
+          return { request: existing, created: true };
         }
         return { request: existing, created: false };
       }

@@ -60,11 +60,9 @@ export default async function AccountPage({
         <p className="mt-1 text-sm text-slate-600">Enter the password you use now, then choose a new one.</p>
         <ChangePasswordForm className="mt-3 grid gap-3" />
         <div className="mt-4 flex flex-wrap gap-2">
-          {stripeEnabled() ? (
-            <Link href="/app/connect" className="inline-flex h-11 items-center rounded-full bg-ink px-4 text-sm font-semibold text-white">
-              Payouts
-            </Link>
-          ) : null}
+          <Link href="/app/connect" className="inline-flex h-11 items-center rounded-full bg-ink px-4 text-sm font-semibold text-white">
+            {stripeEnabled() ? "Payouts" : "Payouts (Stripe off)"}
+          </Link>
           <form action={logout}>
             <SubmitButton variant="outline" pendingLabel="Signing out…">
               Sign out

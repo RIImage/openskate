@@ -99,6 +99,19 @@ export function joinStatusLabel(status: "pending" | "approved" | "declined"): st
   return "Waiting on the captain";
 }
 
+/** What to do when the same person asks again. A decline can be reopened. An approval stays. */
+export function joinReuse(status: "pending" | "approved" | "declined"): "refresh" | "reopen" | "keep" {
+  if (status === "declined") return "reopen";
+  if (status === "pending") return "refresh";
+  return "keep";
+}
+
+/** Captain-facing goalie price. "Same as skaters" uses the skater price, not the stored zero. */
+export function goaliePriceLabel(skate: { priceCents: number; goaliePriceCents: number; goaliePriceMode?: GoaliePriceMode }): string {
+  const price = priceForRole(skate, "goalie");
+  return price <= 0 ? "Goalies free" : `${formatUsd(price)} goalie`;
+}
+
 /** Pending confirmations and approved guests hold a spot. Out does not. Goalies and skaters are separate. */
 export function spotsTaken(entries: SpotEntry[], role: PlayerRole = "skater"): number {
   return entries.filter((entry) => entry.status !== "out" && parsePlayerRole(entry.role) === role).length;

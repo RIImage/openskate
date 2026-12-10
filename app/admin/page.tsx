@@ -7,7 +7,7 @@ import { Mark } from "@/components/brand";
 import { Input, Label } from "@/components/ui/input";
 import { appUrl, isDemoMode } from "@/lib/env";
 import { formatPhone } from "@/shared/phone";
-import { formatWhenShort } from "@/shared/time";
+import { formatWhenCard } from "@/shared/time";
 import { smsEnabled } from "@/shared/sms";
 import { getRepo } from "@/lib/repo";
 import { readFlash } from "@/lib/session";
@@ -75,7 +75,7 @@ export default async function AdminPage({
   const textsOn = smsEnabled(process.env);
 
   return (
-    <main className="mx-auto grid max-w-3xl gap-5 px-4 py-6">
+    <main className="mx-auto grid w-full min-w-0 max-w-3xl gap-5 overflow-x-clip px-4 py-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-5xl uppercase leading-none">Admin</h1>
         <div className="flex items-center gap-3">
@@ -145,7 +145,7 @@ export default async function AdminPage({
               <div>
                 <p className="font-semibold">{skate.title}</p>
                 <p className="text-xs text-slate-600">
-                  {formatWhenShort(skate.startsAt)} · {skate.rink.name} · {skate.captainName} · {skate.status}
+                  {formatWhenCard(skate.startsAt)} · {skate.rink.name} · {skate.captainName} · {skate.status}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

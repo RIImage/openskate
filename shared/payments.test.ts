@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  displayVenmoNote,
   invitePaymentLines,
   parsePaymentMethod,
   paymentChoiceDetail,
@@ -26,6 +27,8 @@ describe("payment choice", () => {
       "This skate: Venmo @ThayerThursday",
     );
     expect(venmoInstructions("PayPal.me/only")).toBeNull();
+    expect(displayVenmoNote("Venmo @ThayerThursday")).toBe("@ThayerThursday");
+    expect(displayVenmoNote("@DanaRicciHockey")).toBe("@DanaRicciHockey");
   });
 
   it("counts paid, cash due, and app due without treating waived as collected", () => {

@@ -16,7 +16,7 @@ import { formatUsd } from "@/shared/format";
 import { formatPhone } from "@/shared/phone";
 import { BLAST_MAX, smsIndicator, smsIndicatorLabel } from "@/shared/sms";
 import { paymentMethodLabel, paymentSummary } from "@/shared/payments";
-import { assignmentLabel, goaliesConfirmed, goaliesNeeded, needGoalieLabel, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
+import { assignmentLabel, goaliePriceLabel, goaliesConfirmed, goaliesNeeded, needGoalieLabel, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
 import type { RosterStatus } from "@/shared/types";
 
@@ -89,7 +89,7 @@ export default async function RosterPage({
           <Pill>{remaining} skater spots</Pill>
           {skate.goalieSpots > 0 ? <Pill tone="ice">{goaliesLeft} goalie spots</Pill> : null}
           <Pill>{formatUsd(skate.priceCents)}</Pill>
-          {skate.goalieSpots > 0 ? <Pill>{skate.goaliePriceCents <= 0 ? "Goalies free" : `${formatUsd(skate.goaliePriceCents)} goalie`}</Pill> : null}
+          {skate.goalieSpots > 0 ? <Pill>{goaliePriceLabel(skate)}</Pill> : null}
         </div>
       </div>
       <Notice text={notice} />
@@ -176,6 +176,7 @@ export default async function RosterPage({
             <Input id="goalieSpots" name="goalieSpots" type="number" min={0} max={4} defaultValue={skate.goalieSpots} required />
           </div>
           <GoaliePriceChoice
+            key={`${skate.goaliePriceMode}-${skate.goaliePriceCents}`}
             mode={skate.goaliePriceMode}
             customDollars={skate.goaliePriceCents % 100 === 0 ? String(skate.goaliePriceCents / 100) : (skate.goaliePriceCents / 100).toFixed(2)}
           />
@@ -271,7 +272,7 @@ export default async function RosterPage({
                 ) : null}
                 {row.role === "goalie" ? <Pill tone="ice">Goalie</Pill> : null}
                 {row.isTeamCaptain ? <Pill tone="good">Team captain</Pill> : null}
-                {row.role === "goalie" && !row.paymentMethod ? (
+                {row.role === "goalie" && priceForRole(skate, "goalie") <= 0 ? (
                   <Pill tone="good">No charge</Pill>
                 ) : (
                   <>
@@ -392,7 +393,14 @@ export default async function RosterPage({
               Cancel this skate
             </SubmitButton>
           </form>
-          <p className="w-full text-xs text-slate-500">Canceling texts everyone on the roster. A player with no mobile number gets email.</p>
+          <form action={setSkateStatus}>
+            <input type="hidden" name="skateId" value={skate.id} />
+            <input type="hidden" name="status" value="completed" />
+            <SubmitButton variant="outline" pendingLabel="Saving…">
+              Mark complete
+            </SubmitButton>
+          </form>
+          <p className="w-full text-xs text-slate-500">Canceling texts everyone on the roster, once. A player with no mobile number gets email. Marking complete does not text anyone.</p>
           <form action={deleteSkateAction}>
             <input type="hidden" name="skateId" value={skate.id} />
             <SubmitButton variant="ghost" pendingLabel="Deleting…">
@@ -401,7 +409,23 @@ export default async function RosterPage({
           </form>
         </div>
       ) : (
-        <p className="text-sm text-slate-500">This skate is {skate.status}.</p>
+        <div className="flex flex-wrap gap-2">
+          <p className="w-full text-sm text-slate-500">This skate is {skate.status}.</p>
+          <form action={setSkateStatus}>
+            <input type="hidden" name="skateId" value={skate.id} />
+            <input type="hidden" name="status" value="scheduled" />
+            <SubmitButton variant="outline" pendingLabel="Saving…">
+              Put back on the schedule
+            </SubmitButton>
+          </form>
+          <form action={deleteSkateAction}>
+            <input type="hidden" name="skateId" value={skate.id} />
+            <SubmitButton variant="ghost" pendingLabel="Deleting…">
+              Delete this skate
+            </SubmitButton>
+          </form>
+          <p className="w-full text-xs text-slate-500">Putting it back does not text anyone.</p>
+        </div>
       )}
     </>
   );

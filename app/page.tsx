@@ -8,7 +8,7 @@ import { getRepo } from "@/lib/repo";
 import { formatUsd } from "@/shared/format";
 import { marketplaceSpotLine, priceForRole } from "@/shared/roster";
 import { SOUTHERN_NEW_ENGLAND_QUERY } from "@/shared/geo";
-import { formatWhenShort } from "@/shared/time";
+import { formatWhenCard } from "@/shared/time";
 
 export default async function HomePage() {
   const repo = await getRepo();
@@ -57,7 +57,7 @@ export default async function HomePage() {
                 <Link href={`/skates/${skate.id}`} className="block rounded-3xl bg-white p-4 ring-1 ring-line">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <p className="font-display text-3xl uppercase leading-none">{formatWhenShort(skate.startsAt)}</p>
+                      <p className="font-display text-3xl uppercase leading-none">{formatWhenCard(skate.startsAt)}</p>
                       <h3 className="mt-1 font-semibold">{skate.title}</h3>
                       <p className="text-sm text-slate-600">
                         {skate.rinkName} · {skate.rinkCity}, {skate.rinkRegion}

@@ -42,7 +42,7 @@ export default async function RequestPage({
         <p className="text-sm text-slate-600">
           {bundle.rink.name}, {bundle.rink.address}, {bundle.rink.city}
         </p>
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 flex flex-wrap gap-2">
           <Pill tone={bundle.request.status === "approved" ? "good" : bundle.request.status === "declined" ? "out" : "warn"}>
             {joinStatusLabel(bundle.request.status)}
           </Pill>

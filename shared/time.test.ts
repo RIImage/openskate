@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toE164 } from "./phone";
-import { formatWhen, nextWeekdayAt, weekKey, zonedToUtc } from "./time";
+import { formatWhen, formatWhenCard, nextWeekdayAt, weekKey, zonedToUtc } from "./time";
 
 describe("zonedToUtc", () => {
   it("converts a winter Eastern evening to UTC", () => {
@@ -18,6 +18,11 @@ describe("zonedToUtc", () => {
 
   it("builds a Monday week key in Eastern time", () => {
     expect(weekKey(new Date("2026-10-27T16:00:00.000Z"))).toBe("2026-10-26");
+  });
+
+  it("labels a short on-screen time as Eastern", () => {
+    expect(formatWhenCard("2026-01-16T01:00:00.000Z")).toBe("Thu, Jan 15, 8:00 PM ET");
+    expect(formatWhen("2026-01-16T01:00:00.000Z")).toContain("ET");
   });
 });
 

@@ -78,6 +78,7 @@ export default async function EditSkatePage({
           <Input id="goalieSpots" name="goalieSpots" type="number" min={0} max={4} defaultValue={skate.goalieSpots} required />
         </div>
         <GoaliePriceChoice
+          key={`${skate.goaliePriceMode}-${skate.goaliePriceCents}`}
           mode={skate.goaliePriceMode}
           customDollars={skate.goaliePriceMode === "custom" ? String(skate.goaliePriceCents / 100) : "0"}
         />

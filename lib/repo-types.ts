@@ -189,6 +189,8 @@ export type Repo = {
   signOut(): Promise<void>;
   currentProfile(): Promise<Profile | null>;
   listCaptains(): Promise<Profile[]>;
+  staffById(id: string): Promise<Profile | null>;
+  publicPaymentNote(skateId: string): Promise<string | null>;
   createCaptain(input: CreateCaptainInput): Promise<Profile>;
   resetCaptainPassword(id: string, password: string): Promise<Profile>;
   changeOwnPassword(currentPassword: string, newPassword: string): Promise<void>;

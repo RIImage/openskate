@@ -7,7 +7,7 @@ import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { formatUsd } from "@/shared/format";
 import { formatPhone } from "@/shared/phone";
-import { formatWhenShort } from "@/shared/time";
+import { formatWhenCard } from "@/shared/time";
 
 export default async function BalancesPage({
   searchParams,
@@ -47,7 +47,7 @@ export default async function BalancesPage({
               </div>
               <p className="mt-2 text-sm text-slate-600">
                 {player.unpaidCount} unpaid skate{player.unpaidCount === 1 ? "" : "s"}
-                {player.oldestUnpaidAt ? ` · oldest ${formatWhenShort(player.oldestUnpaidAt)}` : ""}
+                {player.oldestUnpaidAt ? ` · oldest ${formatWhenCard(player.oldestUnpaidAt)}` : ""}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <form action={setChargeStatusAction}>
@@ -73,7 +73,7 @@ export default async function BalancesPage({
                     <div>
                       <p className="font-semibold">{charge.skateTitle}</p>
                       <p className="text-xs text-slate-600">
-                        {formatWhenShort(charge.startsAt)}
+                        {formatWhenCard(charge.startsAt)}
                         {charge.rinkName ? ` · ${charge.rinkName}` : ""} · {formatUsd(charge.amountCents)}
                       </p>
                     </div>

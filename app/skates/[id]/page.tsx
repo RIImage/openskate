@@ -54,9 +54,10 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
   const full = !skaterOpen && !goalieOpen;
   const map = `https://maps.google.com/?q=${skate.lat},${skate.lng}`;
   const publicUrl = `${await appUrl()}/skates/${skate.id}`;
+  const instructions = full ? null : await (await getRepo()).publicPaymentNote(skate.id);
 
   return (
-    <div>
+    <div className={full ? undefined : "pb-28"}>
       <header className="border-b border-line bg-white px-4 py-4">
         <div className="mx-auto flex max-w-lg items-center justify-between">
           <Wordmark />
@@ -65,7 +66,7 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
           </Link>
         </div>
       </header>
-      <main className="mx-auto grid max-w-lg gap-4 px-4 py-5 pb-28">
+      <main className="mx-auto grid max-w-lg gap-4 px-4 py-5">
         <div className="rounded-3xl bg-white p-5 ring-1 ring-line">
           <div className="flex items-start justify-between gap-3">
             <p className="font-display text-4xl uppercase leading-none">{formatWhen(skate.startsAt)}</p>
@@ -139,7 +140,7 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
                 goalieSpots={skate.goalieSpots}
                 skaterPriceCents={skate.priceCents}
                 goaliePriceCents={goaliePrice}
-                instructions={null}
+                instructions={instructions}
               />
             </StateForm>
           )}

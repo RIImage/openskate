@@ -115,6 +115,11 @@ export function formatWhenShort(iso: string): string {
   }).format(new Date(iso));
 }
 
+/** On-screen short time. Eastern, and labeled, so a phone in another zone is not misleading. Texts keep formatWhenShort. */
+export function formatWhenCard(iso: string): string {
+  return `${formatWhenShort(iso)} ET`;
+}
+
 export function weekKey(now = new Date()): string {
   const parts = zonedParts(now);
   const utc = zonedToUtc(parts.year, parts.month, parts.day, 12, 0);

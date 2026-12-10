@@ -52,6 +52,12 @@ export function resolvePaymentInstructions(skate: string | null | undefined, pro
   return venmoInstructions(skate) ?? venmoInstructions(profile);
 }
 
+/** Drop a leading "Venmo" so the payment box does not read "Venmo: Venmo @handle". */
+export function displayVenmoNote(instructions: string): string {
+  const rest = instructions.trim().replace(/^venmo\b\s*:?\s*/i, "").trim();
+  return rest || instructions.trim();
+}
+
 export function paymentSummary(entries: Payable[], priceCents: number) {
   const active = entries.filter((entry) => entry.status !== "out");
   const settled = (entry: Payable) =>
