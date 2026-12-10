@@ -863,6 +863,29 @@ export const demoRepo: Repo = {
     });
   },
 
+  async renameSkateTeam(skateId, captainId, teamId, name, jerseyColor) {
+    const trimmedName = name.trim();
+    const trimmedColor = jerseyColor.trim();
+    if (trimmedName.length < 1 || trimmedName.length > 40) throw new RepoError("Team name should be 1–40 characters.");
+    if (trimmedColor.length < 1 || trimmedColor.length > 40) throw new RepoError("Jersey color should be 1–40 characters.");
+    return updateDb((db) => {
+      requireOwnSkate(db, skateId, captainId);
+      const team = db.teams.find((row) => row.id === teamId && row.skateId === skateId);
+      if (!team) throw new RepoError("That team is not on this skate.");
+      const clash = db.teams.some(
+        (row) => row.skateId === skateId && row.id !== teamId && row.name.toLowerCase() === trimmedName.toLowerCase(),
+      );
+      if (clash) throw new RepoError("That team is already on this skate.");
+      team.name = trimmedName;
+      team.jerseyColor = trimmedColor;
+      for (const row of db.roster) {
+        if (row.teamId !== team.id) continue;
+        applyTeam(row, team, row.isTeamCaptain);
+      }
+      return team;
+    });
+  },
+
   async removeSkateTeam(skateId, captainId, teamId) {
     updateDb((db) => {
       requireOwnSkate(db, skateId, captainId);

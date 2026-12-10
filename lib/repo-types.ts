@@ -244,6 +244,7 @@ export type Repo = {
   listRoster(skateId: string): Promise<RosterEntry[]>;
   listTeams(skateId: string): Promise<SkateTeam[]>;
   addSkateTeam(skateId: string, captainId: string, name: string, jerseyColor: string): Promise<SkateTeam>;
+  renameSkateTeam(skateId: string, captainId: string, teamId: string, name: string, jerseyColor: string): Promise<SkateTeam>;
   removeSkateTeam(skateId: string, captainId: string, teamId: string): Promise<void>;
   addContactToRoster(skateId: string, captainId: string, contactId: string): Promise<RosterEntry>;
   addManualRoster(skateId: string, captainId: string, input: ManualRosterInput): Promise<RosterEntry>;

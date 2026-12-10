@@ -305,6 +305,51 @@ export async function createSkateAction(_state: ActionState, formData: FormData)
   }
 }
 
+export async function saveTeamBuilder(formData: FormData) {
+  const { repo, profile } = await captain();
+  const skateId = String(formData.get("skateId") ?? "");
+  const back = `/app/skates/${skateId}/builder`;
+  let payload: {
+    teams: Array<{ id: string; name: string; jerseyColor: string }>;
+    created: Array<{ key: string; name: string; jerseyColor: string }>;
+    assignments: Array<{ rosterId: string; teamKey: string | null }>;
+  };
+  try {
+    const parsed = JSON.parse(String(formData.get("payload") ?? "")) as typeof payload;
+    if (!Array.isArray(parsed.teams) || !Array.isArray(parsed.created) || !Array.isArray(parsed.assignments)) {
+      throw new Error("bad");
+    }
+    payload = parsed;
+  } catch {
+    redirect(`${back}?notice=${encodeURIComponent("Those team moves could not be read.")}`);
+  }
+  try {
+    const roster = await repo.listRoster(skateId);
+    const known = new Map(roster.map((row) => [row.id, row]));
+    for (const team of payload.teams) {
+      await repo.renameSkateTeam(skateId, profile.id, team.id, team.name, team.jerseyColor);
+    }
+    const ids = new Map<string, string>();
+    for (const team of payload.created) {
+      const created = await repo.addSkateTeam(skateId, profile.id, team.name, team.jerseyColor);
+      ids.set(team.key, created.id);
+    }
+    for (const move of payload.assignments) {
+      const current = known.get(move.rosterId);
+      if (!current || current.status === "out") continue;
+      const teamId = move.teamKey ? (ids.get(move.teamKey) ?? move.teamKey) : null;
+      const keepCaptain = Boolean(teamId) && current.isTeamCaptain && current.teamId === teamId;
+      await repo.setRosterAssignment(move.rosterId, profile.id, teamId, keepCaptain);
+    }
+  } catch (error) {
+    unstable_rethrow(error);
+    redirect(`${back}?notice=${encodeURIComponent(message(error))}`);
+  }
+  revalidatePath(`/app/skates/${skateId}`);
+  revalidatePath(back);
+  redirect(`${back}?notice=${encodeURIComponent("Teams saved. Nobody was texted.")}`);
+}
+
 export async function addSkateTeam(formData: FormData) {
   const { repo, profile } = await captain();
   const skateId = String(formData.get("skateId") ?? "");

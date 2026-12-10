@@ -991,6 +991,34 @@ export async function createSupabaseRepo(): Promise<Repo> {
       return teamFrom(must(data, error) as Row);
     },
 
+    async renameSkateTeam(skateId, captainId, teamId, name, jerseyColor) {
+      await ownSkate(skateId, captainId);
+      const trimmedName = name.trim();
+      const trimmedColor = jerseyColor.trim();
+      if (trimmedName.length < 1 || trimmedName.length > 40) throw new RepoError("Team name should be 1–40 characters.");
+      if (trimmedColor.length < 1 || trimmedColor.length > 40) throw new RepoError("Jersey color should be 1–40 characters.");
+      const { data: existing } = await supabase.from("skate_teams").select("id, name").eq("skate_id", skateId);
+      if ((existing ?? []).some((row) => String((row as Row).id) !== teamId && String((row as Row).name).toLowerCase() === trimmedName.toLowerCase())) {
+        throw new RepoError("That team is already on this skate.");
+      }
+      const { data, error } = await supabase
+        .from("skate_teams")
+        .update({ name: trimmedName, jersey_color: trimmedColor })
+        .eq("id", teamId)
+        .eq("skate_id", skateId)
+        .select("*")
+        .single();
+      const team = teamFrom(must(data, error) as Row);
+      const side = assignmentFromTeam(team, false).team;
+      const rosterUpdate = await supabase
+        .from("skate_roster")
+        .update({ jersey_color: team.jerseyColor, team: side })
+        .eq("skate_id", skateId)
+        .eq("team_id", teamId);
+      if (rosterUpdate.error) throw new RepoError(rosterUpdate.error.message);
+      return team;
+    },
+
     async removeSkateTeam(skateId, captainId, teamId) {
       await ownSkate(skateId, captainId);
       const cleared = await supabase

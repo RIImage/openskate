@@ -72,6 +72,9 @@ export default async function RosterPage({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="font-display text-4xl uppercase leading-none">{formatWhen(skate.startsAt)}</p>
           <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline" size="sm">
+              <Link href={`/app/skates/${skate.id}/builder`}>Team builder</Link>
+            </Button>
             <CopyWhosIn
               text={whosInPlainText({
                 title: skate.title,
