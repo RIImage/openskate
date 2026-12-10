@@ -7,6 +7,7 @@ import { clearDemoSession, readDemoSession, setDemoSession } from "@/lib/session
 import { haversineMiles, inSouthernNewEngland, matchesSkill, type LatLng } from "@/shared/geo";
 import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone";
 import { chargeDecision } from "@/shared/charges";
+import { inviteAlreadySent } from "@/shared/notify-rules";
 import { inviteReplyPatch } from "@/shared/sms";
 import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
 import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, parsePlayerRole, priceForRole, skateIsListed, skatersConfirmed, spotsRemaining } from "@/shared/roster";
@@ -1551,14 +1552,14 @@ export const demoRepo: Repo = {
     });
   },
 
-  async hasSkateInviteSms(rosterId) {
-    return loadDb().notifications.some(
+  async hasSkateInvite(input) {
+    const logs = loadDb().notifications.filter(
       (row) =>
         row.template === "skate_invite" &&
-        row.channel === "sms" &&
-        row.rosterId === rosterId &&
+        row.skateId === input.skateId &&
         (row.status === "sent" || row.status === "mock_sent"),
     );
+    return inviteAlreadySent(logs, input);
   },
 
   async hasOutboundSms(phone) {

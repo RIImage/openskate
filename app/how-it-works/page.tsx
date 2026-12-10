@@ -115,7 +115,7 @@ const skaterFeatures: { title: string; body: string; icon: LucideIcon }[] = [
   },
   {
     title: "Request a spot",
-    body: "Leave your name and mobile. Email is optional. You get a text with a link. The captain approves it.",
+    body: "Leave your name and mobile. Email is optional. The captain gets the request and approves it. Requesting a spot does not text you.",
     icon: CircleCheck,
   },
   {

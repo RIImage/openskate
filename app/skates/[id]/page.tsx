@@ -104,7 +104,7 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
         <section id="request" className="rounded-3xl bg-white p-5 ring-1 ring-line">
           <h2 className="font-display text-3xl uppercase">Request a spot</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Name and mobile. This skate is {skate.skillLevel}. Pick skater or goalie. You&apos;ll get a text with a link. No account.
+            Name and mobile. This skate is {skate.skillLevel}. Pick skater or goalie. The captain reviews the request. Requesting a spot does not text you. No account.
           </p>
           {full ? (
             <p className="mt-4 rounded-2xl bg-amber-50 px-3 py-3 text-sm text-amber-950">Skater and goalie spots are full.</p>

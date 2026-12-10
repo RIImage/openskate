@@ -57,6 +57,7 @@ export default async function ReminderPreviewPage({ params }: { params: Promise<
           People
         </Link>
       </div>
+      <p className="text-sm text-slate-600">This is a preview only. Weekly reminders are not texted or emailed.</p>
       {!rendered ? (
         <p className="text-sm text-slate-600">Mark at least one contact with a mobile number as a regular to preview this.</p>
       ) : (

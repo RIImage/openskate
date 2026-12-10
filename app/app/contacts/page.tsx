@@ -1,9 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { createContactAction, createGroupAction, sendWeeklyNow, setContactGoalie, setContactRegular, setGroupReminder, updateContactAction } from "@/app/actions";
+import { createContactAction, createGroupAction, setContactGoalie, setContactRegular, updateContactAction } from "@/app/actions";
 import { Notice } from "@/components/brand";
 import { SubmitButton } from "@/components/bits";
-import { Pill } from "@/components/ui/badge";
 import { Input, Label, Select } from "@/components/ui/input";
 import { formatPhone } from "@/shared/phone";
 import { SMS_CAPTAIN_ADD_CONSENT } from "@/shared/sms";
@@ -37,37 +35,13 @@ export default async function ContactsPage({
                   <h3 className="font-semibold">{group.name}</h3>
                   <p className="text-sm text-slate-600">{regulars} regulars</p>
                 </div>
-                <Pill tone={group.weeklyReminderEnabled ? "good" : "out"}>
-                  {group.weeklyReminderEnabled ? "Weekly reminder on" : "Weekly reminder off"}
-                </Pill>
               </div>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <form action={setGroupReminder}>
-                  <input type="hidden" name="groupId" value={group.id} />
-                  <input type="hidden" name="enabled" value={group.weeklyReminderEnabled ? "false" : "true"} />
-                  <SubmitButton size="sm" variant="outline" pendingLabel="…">
-                    {group.weeklyReminderEnabled ? "Turn weekly off" : "Turn weekly on"}
-                  </SubmitButton>
-                </form>
-                <form action={sendWeeklyNow}>
-                  <input type="hidden" name="groupId" value={group.id} />
-                  <SubmitButton size="sm" variant="ice" pendingLabel="Sending…" disabled={!group.weeklyReminderEnabled}>
-                    Send this week&apos;s reminder
-                  </SubmitButton>
-                </form>
-                <Link href={`/app/contacts/reminder/${group.id}`} className="inline-flex h-9 items-center rounded-full px-3 text-xs font-semibold text-glacier">
-                  Preview
-                </Link>
-              </div>
+              <p className="mt-3 text-sm text-slate-600">Weekly reminder texts are off. Nothing sends on a schedule.</p>
             </article>
           );
         })}
         <form action={createGroupAction} className="grid gap-2 rounded-3xl bg-white p-4 ring-1 ring-line">
           <Input name="name" placeholder="Group name" required />
-          <label className="flex items-center gap-2 text-sm font-semibold">
-            <input type="checkbox" name="weekly" defaultChecked className="h-4 w-4" />
-            Weekly reminder
-          </label>
           <SubmitButton variant="outline" pendingLabel="Adding…">
             Add group
           </SubmitButton>
@@ -148,7 +122,7 @@ export default async function ContactsPage({
           </Select>
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input type="checkbox" name="isRegular" className="h-4 w-4" />
-            Regular — include in the weekly reminder
+            Regular
           </label>
           <SubmitButton pendingLabel="Saving…">Add contact</SubmitButton>
         </form>

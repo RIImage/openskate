@@ -1,4 +1,21 @@
+import { toE164 } from "./phone";
 import type { Contact, NotifyStatus } from "./types";
+
+/**
+ * What may actually leave the app. A first invite and a captain blast go to players.
+ * Join-request and payment-claim notices go to the captain. Everything else is dropped
+ * before Twilio or Resend, including the email fallback.
+ */
+const SENDABLE_TEMPLATES = new Set([
+  "skate_invite",
+  "skate_blast",
+  "join_received_captain",
+  "payment_claim",
+]);
+
+export function maySendTemplate(template: string): boolean {
+  return SENDABLE_TEMPLATES.has(template);
+}
 
 export function shouldSendEmail(input: {
   email: string | null | undefined;
@@ -21,10 +38,27 @@ export function weeklyReminderRecipients(
   });
 }
 
-/** A player already texted for this skate is skipped until the captain chooses resend. */
+/** A player already invited for this skate is skipped until the captain chooses resend. */
 export function shouldSendSkateInvite(input: { resend: boolean; alreadyTexted: boolean }): boolean {
   if (input.resend) return true;
   return !input.alreadyTexted;
+}
+
+/** True when this person already got a successful invite for the same skate, by text or email. */
+export function inviteAlreadySent(
+  logs: Array<{ rosterId: string | null; contactId: string | null; recipient: string }>,
+  target: { rosterId: string; contactId: string | null; phone: string | null; email: string | null },
+): boolean {
+  const phone = toE164(target.phone);
+  const email = target.email?.trim().toLowerCase() || null;
+  return logs.some((log) => {
+    if (log.rosterId && log.rosterId === target.rosterId) return true;
+    if (target.contactId && log.contactId && log.contactId === target.contactId) return true;
+    const recipient = log.recipient.trim().toLowerCase();
+    if (phone && recipient === phone) return true;
+    if (email && recipient === email) return true;
+    return false;
+  });
 }
 
 export function summarizeDeliveries(

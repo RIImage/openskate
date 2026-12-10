@@ -3,22 +3,20 @@
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { applicationFeeCents, appUrl, captainShareUrl } from "@/lib/env";
-import { inviteMessage, receiptDetail, rinkLine, rosterTarget, statusMessage, teamUpdateMessage } from "@/lib/messages";
+import { blastMessage, inviteMessage, rinkLine, rosterTarget } from "@/lib/messages";
 import { notify, notifyAll } from "@/lib/notify";
 import { getRepo, RepoError } from "@/lib/repo";
-import { sendWeeklyReminders } from "@/lib/reminders";
 import { setFlash } from "@/lib/session";
 import { clearFlash } from "@/lib/session";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
-import { paymentReminderText, remindedWithin24h } from "@/shared/charges";
 import { shouldSendSkateInvite, summarizeDeliveries } from "@/shared/notify-rules";
-import { captainRequestSms } from "@/shared/sms";
-import { invitePaymentLines, parsePaymentMethod, resolvePaymentInstructions, venmoInstructions } from "@/shared/payments";
+import { blastText, captainRequestSms } from "@/shared/sms";
+import { parsePaymentMethod } from "@/shared/payments";
 import { captainRequestSubject, parseGoaliePriceMode, parsePlayerRole, priceForRole, roleLabel, roleSpotLine } from "@/shared/roster";
-import { dollarsToCents, formatUsd } from "@/shared/format";
+import { dollarsToCents } from "@/shared/format";
 import { addMinutes, formatWhenShort, parseNyLocal } from "@/shared/time";
 import { adminSignInError } from "@/shared/password-reset";
-import { SKILL_LEVELS, type PlayerRole, type RosterStatus, type SkillLevel } from "@/shared/types";
+import { SKILL_LEVELS, type RosterStatus, type SkillLevel } from "@/shared/types";
 
 export type ActionState = { error?: string } | null;
 
@@ -355,6 +353,7 @@ export async function setSkateStatus(formData: FormData) {
   const id = String(formData.get("skateId") ?? "");
   const status = String(formData.get("status") ?? "");
   if (status !== "cancelled" && status !== "scheduled" && status !== "completed") return;
+  // Status changes, including cancel, do not text or email anyone. The captain sends a blast to tell the roster.
   await repo.setSkateStatus(id, profile.id, status);
   revalidatePath(`/app/skates/${id}`);
   revalidatePath("/");
@@ -415,30 +414,8 @@ export async function saveAssignment(formData: FormData) {
   if (wantsCaptain && !teamId) {
     redirect(`/app/skates/${skateId}?notice=${encodeURIComponent("Pick a team before naming a team captain.")}`);
   }
-  const { entry, changed, displaced } = await repo.setRosterAssignment(rosterId, profile.id, teamId, wantsCaptain);
-  const skate = await repo.getSkate(entry.skateId);
-  const rink = skate ? await repo.getRink(skate.rinkId) : null;
-  const teams = skate ? await repo.listTeams(skate.id) : [];
-  if (skate && rink && changed) {
-    const target = await rosterTarget(repo, entry);
-    await notify(await teamUpdateMessage({ ...target, roster: entry, skate, rink, teams, profileInstructions: profile.paymentInstructions }));
-  }
-  if (skate && rink && displaced) {
-    const target = await rosterTarget(repo, displaced);
-    const teamName = teams.find((team) => team.id === displaced.teamId)?.name ?? "that";
-    await notify(
-      await teamUpdateMessage({
-        ...target,
-        roster: displaced,
-        skate,
-        rink,
-        teams,
-        profileInstructions: profile.paymentInstructions,
-        detail: `You're no longer the ${teamName} team captain.`,
-      }),
-    );
-  }
-  revalidatePath(`/app/skates/${entry.skateId}`);
+  await repo.setRosterAssignment(rosterId, profile.id, teamId, wantsCaptain);
+  revalidatePath(`/app/skates/${skateId}`);
 }
 
 export async function sendInvites(formData: FormData) {
@@ -457,12 +434,16 @@ export async function sendInvites(formData: FormData) {
     if (row.status === "out") continue;
     const target = await rosterTarget(repo, row);
     let sentInvite = false;
-    if (target.phone) {
-      try {
-        sentInvite = await repo.hasSkateInviteSms(row.id);
-      } catch (error) {
-        console.error(error);
-      }
+    try {
+      sentInvite = await repo.hasSkateInvite({
+        rosterId: row.id,
+        skateId,
+        contactId: target.contactId ?? null,
+        phone: target.phone,
+        email: target.email,
+      });
+    } catch (error) {
+      console.error(error);
     }
     if (!shouldSendSkateInvite({ resend, alreadyTexted: sentInvite })) {
       alreadyTexted += 1;
@@ -472,8 +453,32 @@ export async function sendInvites(formData: FormData) {
   }
   const logs = await notifyAll(messages);
   const summary = summarizeDeliveries(logs);
-  const note = alreadyTexted ? `${summary} · ${alreadyTexted} already texted` : summary;
+  const note = alreadyTexted ? `${summary} · ${alreadyTexted} already invited` : summary;
   redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(note)}`);
+}
+
+export async function sendSkateBlast(formData: FormData) {
+  const { repo, profile } = await captain();
+  const skateId = String(formData.get("skateId") ?? "");
+  const body = blastText(String(formData.get("body") ?? ""));
+  if (!body) {
+    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent("Write a message to text the roster.")}`);
+  }
+  const skate = await repo.getSkate(skateId);
+  if (!skate || (profile.role !== "admin" && skate.captainId !== profile.id)) redirect("/app");
+  const rink = await repo.getRink(skate.rinkId);
+  if (!rink) redirect("/app");
+  const roster = await repo.listRoster(skateId);
+  if (!roster.length) {
+    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent("Nobody is on this skate.")}`);
+  }
+  const messages = [];
+  for (const row of roster) {
+    const target = await rosterTarget(repo, row);
+    messages.push(await blastMessage({ ...target, roster: row, skate, rink, body }));
+  }
+  const logs = await notifyAll(messages);
+  redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(summarizeDeliveries(logs))}`);
 }
 
 export async function createGroupAction(formData: FormData) {
@@ -492,17 +497,9 @@ export async function setGroupReminder(formData: FormData) {
   revalidatePath("/app/contacts");
 }
 
-export async function sendWeeklyNow(formData: FormData) {
-  const { profile } = await captain();
-  const groupId = String(formData.get("groupId") ?? "");
-  try {
-    const result = await sendWeeklyReminders({ groupId, captainId: profile.id, force: true });
-    const text = result.note ?? `Sent ${result.emailed} reminders.`;
-    redirect(`/app/contacts?notice=${encodeURIComponent(text)}`);
-  } catch (error) {
-    unstable_rethrow(error);
-    redirect(`/app/contacts?notice=${encodeURIComponent(message(error))}`);
-  }
+export async function sendWeeklyNow() {
+  await captain();
+  redirect(`/app/contacts?notice=${encodeURIComponent("Weekly reminders are off. Nothing was texted or emailed.")}`);
 }
 
 function positionIsGoalie(formData: FormData): boolean {
@@ -577,33 +574,7 @@ export async function decideJoin(formData: FormData) {
   if (status !== "approved" && status !== "declined") return;
   try {
     const placeAs = formData.get("asRole") ? parsePlayerRole(formData.get("asRole")) : null;
-    const result = await repo.setJoinStatus(id, profile.id, status, String(formData.get("teamId") ?? "") || null, placeAs);
-    const skate = await repo.getSkate(result.request.skateId);
-    const rink = skate ? await repo.getRink(skate.rinkId) : null;
-    const guest = await repo.getGuest(result.request.guestSkaterId);
-    if (skate && rink && guest) {
-      const actionUrl = `${(await appUrl())}/request/${result.request.viewToken}`;
-      await notify(
-        await statusMessage({
-          template: status === "approved" ? "join_approved" : "join_declined",
-          subject: status === "approved" ? `You're approved — ${skate.title}` : `Request update — ${skate.title}`,
-          detail:
-            status === "approved"
-              ? approvedDetail(result.request.role, priceForRole(skate, result.request.role))
-              : "The captain can't take this request. The spot was not held.",
-          name: result.request.fullName,
-          email: result.request.email,
-          phone: result.request.phone,
-          emailOptOut: guest.emailOptOut,
-          unsubscribeToken: guest.unsubscribeToken,
-          skate,
-          rink,
-          actionLabel: status === "approved" ? "View and pay" : "View request",
-          actionUrl,
-          rosterId: result.roster?.id ?? null,
-        }),
-      );
-    }
+    await repo.setJoinStatus(id, profile.id, status, String(formData.get("teamId") ?? "") || null, placeAs);
   } catch (error) {
     redirect(`/app/requests?notice=${encodeURIComponent(message(error))}`);
   }
@@ -634,49 +605,28 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
     if (created) {
       const skate = await repo.getSkate(skateId);
       const rink = skate ? await repo.getRink(skate.rinkId) : null;
-      const guest = await repo.getGuest(request.guestSkaterId);
-      const captain = skate ? (await repo.listCaptains()).find((row) => row.id === skate.captainId) : undefined;
-      if (skate && rink && guest) {
-        const view = `${(await appUrl())}/request/${request.viewToken}`;
-        const instructions = resolvePaymentInstructions(skate.paymentInstructions, captain?.paymentInstructions);
-        await notify(
-          await statusMessage({
-            template: "join_received",
-            subject: `Request received — ${skate.title}`,
-            detail: `The captain has your ${roleLabel(request.role).toLowerCase()} request. ${roleSpotLine(request.role, priceForRole(skate, request.role))} ${priceForRole(skate, request.role) > 0 ? invitePaymentLines(request.paymentMethod, instructions).join(" ") : ""}`.trim(),
+      const captainProfile = skate ? (await repo.listCaptains()).find((row) => row.id === skate.captainId) : undefined;
+      if (skate && rink && captainProfile) {
+        const reviewUrl = `${await appUrl()}/app/requests`;
+        const whenShort = formatWhenShort(skate.startsAt);
+        await notify({
+          template: "join_received_captain",
+          toEmail: captainProfile.email,
+          toPhone: captainProfile.phone,
+          emailOptOut: captainProfile.emailOptOut,
+          subject: captainRequestSubject(request.role, request.fullName, whenShort),
+          smsBody: captainRequestSms({
+            role: request.role,
             name: request.fullName,
-            email: request.email,
-            phone: request.phone,
-            emailOptOut: guest.emailOptOut,
-            unsubscribeToken: guest.unsubscribeToken,
-            skate,
-            rink,
-            actionLabel: "View your request",
-            actionUrl: view,
+            whenShort,
+            title: skate.title,
+            reviewUrl,
           }),
-        );
-        if (captain) {
-          const reviewUrl = `${await appUrl()}/app/requests`;
-          const whenShort = formatWhenShort(skate.startsAt);
-          await notify({
-            template: "join_received_captain",
-            toEmail: captain.email,
-            toPhone: captain.phone,
-            emailOptOut: captain.emailOptOut,
-            subject: captainRequestSubject(request.role, request.fullName, whenShort),
-            smsBody: captainRequestSms({
-              role: request.role,
-              name: request.fullName,
-              whenShort,
-              title: skate.title,
-              reviewUrl,
-            }),
-            text: `${request.fullName} (${request.phone ?? request.email ?? "no contact"}) wants a ${roleLabel(request.role).toLowerCase()} spot at ${skate.title}, ${formatSafe(skate.startsAt)} at ${rink.name}. ${roleSpotLine(request.role, priceForRole(skate, request.role))} Review: ${reviewUrl}`,
-            html: `<p>${request.fullName} wants a ${roleLabel(request.role).toLowerCase()} spot at ${skate.title}. ${roleSpotLine(request.role, priceForRole(skate, request.role))}</p><p><a href="${reviewUrl}">Review requests</a></p>`,
-            skateId: skate.id,
-            metadata: { unsubscribeUrl: `${await appUrl()}/unsubscribe/${captain.unsubscribeToken}` },
-          });
-        }
+          text: `${request.fullName} (${request.phone ?? request.email ?? "no contact"}) wants a ${roleLabel(request.role).toLowerCase()} spot at ${skate.title}, ${formatSafe(skate.startsAt)} at ${rink.name}. ${roleSpotLine(request.role, priceForRole(skate, request.role))} Review: ${reviewUrl}`,
+          html: `<p>${request.fullName} wants a ${roleLabel(request.role).toLowerCase()} spot at ${skate.title}. ${roleSpotLine(request.role, priceForRole(skate, request.role))}</p><p><a href="${reviewUrl}">Review requests</a></p>`,
+          skateId: skate.id,
+          metadata: { unsubscribeUrl: `${await appUrl()}/unsubscribe/${captainProfile.unsubscribeToken}` },
+        });
       }
     }
     redirect(`/request/${request.viewToken}`);
@@ -684,12 +634,6 @@ export async function requestJoin(_state: ActionState, formData: FormData): Prom
     unstable_rethrow(error);
     return { error: message(error) };
   }
-}
-
-function approvedDetail(role: PlayerRole, priceCents: number): string {
-  const who = role === "goalie" ? "as goalie" : "as a skater";
-  if (priceCents <= 0) return `The captain approved you ${who}. No charge. You're in.`;
-  return `The captain approved you ${who}. Pay ${formatUsd(priceCents)} to hold the spot, then you're in.`;
 }
 
 function formatSafe(iso: string): string {
@@ -724,51 +668,9 @@ export async function confirmChoice(formData: FormData) {
   redirect(`/confirm/${token}?notice=${encodeURIComponent(status === "in" ? "You're in." : "You're out.")}`);
 }
 
-export async function remindUnpaid(formData: FormData) {
-  const { repo, profile } = await captain();
-  const contactId = String(formData.get("contactId") ?? "");
-  const force = formData.get("force") === "1";
-  const all = formData.get("all") === "1";
-  const balances = await repo.listPlayerBalances(profile.id);
-  const targets = all ? balances : balances.filter((row) => row.contactId === contactId);
-  let sent = 0;
-  let skipped = 0;
-  for (const player of targets) {
-    if (!force && remindedWithin24h(player.lastRemindedAt)) {
-      skipped += 1;
-      continue;
-    }
-    try {
-      const contact = await repo.getContact(player.contactId);
-      const charges = await repo.listContactCharges(profile.id, player.contactId);
-      const text = paymentReminderText({
-        owedCents: player.owedCents,
-        skates: charges
-          .filter((charge) => charge.status === "unpaid")
-          .map((charge) => ({ label: `${formatWhenShort(charge.startsAt)} ${charge.rinkName}`.trim(), amountCents: charge.amountCents })),
-        instructions: venmoInstructions(profile.paymentInstructions),
-      });
-      const log = await notify({
-        template: "payment_reminder",
-        toEmail: player.email,
-        toPhone: player.phone,
-        emailOptOut: contact?.emailOptOut ?? false,
-        subject: `You owe ${formatUsd(player.owedCents)}`,
-        text,
-        html: `<p>${text}</p>`,
-        smsBody: text,
-        contactId: player.contactId,
-      });
-      if (log.status === "sent" || log.status === "mock_sent") {
-        await repo.recordPaymentReminder(profile.id, player.contactId, log.channel);
-        sent += 1;
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  }
-  const note = skipped ? `Reminded ${sent}. ${skipped} already reminded in the last day.` : `Reminded ${sent}.`;
-  redirect(`/app/balances?notice=${encodeURIComponent(note)}`);
+export async function remindUnpaid() {
+  await captain();
+  redirect(`/app/balances?notice=${encodeURIComponent("Payment reminders are off. Nothing was texted or emailed.")}`);
 }
 
 export async function setChargeStatusAction(formData: FormData) {
@@ -897,37 +799,8 @@ export async function completeMockPayment(formData: FormData) {
   const repo = await getRepo();
   const paymentId = String(formData.get("paymentId") ?? "");
   const token = String(formData.get("token") ?? "");
-  const payment = await repo.markPaymentPaid(paymentId);
-  if (payment) await sendReceipt(payment.skateId, payment.rosterId, payment.amountCents);
+  await repo.markPaymentPaid(paymentId);
   redirect(`/request/${token}?paid=1`);
-}
-
-async function sendReceipt(skateId: string, rosterId: string | null, amountCents: number) {
-  const repo = await getRepo();
-  const skate = await repo.getSkate(skateId);
-  const rink = skate ? await repo.getRink(skate.rinkId) : null;
-  if (!skate || !rink || !rosterId) return;
-  const roster = (await repo.listRoster(skateId)).find((row) => row.id === rosterId);
-  if (!roster) return;
-  const target = await rosterTarget(repo, roster);
-  await notify(
-    await statusMessage({
-      template: "payment_receipt",
-      subject: `Receipt — ${skate.title}`,
-      detail: receiptDetail(amountCents, skate.title),
-      name: target.name,
-      email: target.email,
-      phone: target.phone,
-      emailOptOut: target.emailOptOut,
-      unsubscribeToken: target.unsubscribeToken,
-      skate,
-      rink,
-      rosterId: roster.id,
-      contactId: target.contactId,
-      actionLabel: "View your spot",
-      actionUrl: `${(await appUrl())}/confirm/${roster.confirmToken}`,
-    }),
-  );
 }
 
 export async function startConnect() {

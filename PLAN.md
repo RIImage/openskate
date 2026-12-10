@@ -29,7 +29,7 @@ Roles live on `profiles.role`: `admin` or `captain`. A person with an Auth user 
 
 Captains create groups and skates (date and time, rink with address and lat/lng, price per spot, total spots, skill A/B/C/D/Mixed). They keep contacts (name, phone, email), mark each player In / Out / Pending per skate, and assign one team per player. A team is a name plus a jersey color that the captain configures for that skate (for example White and Dark). One team captain per team.
 
-A contact can be flagged as a **regular** in a group. Each group has its own **weekly reminder** on/off switch.
+A contact can be flagged as a **regular** in a group. Weekly reminder texts are off. The old on/off switch no longer sends.
 
 Opening a skate to the public lists the spots still left (total minus everyone who is not Out). The marketplace is public. Default search is a 40-mile radius from East Greenwich (41.6629, -71.4495), which covers Rhode Island, eastern Connecticut, and southern and eastern Massachusetts. Filters are skill and distance.
 
@@ -45,14 +45,14 @@ Texts go out through Twilio when the recipient has a phone and SMS is enabled. R
 
 `SMS_ENABLED` defaults on when `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER` are set. The Twilio client is server-only. Push is still a no-op hook for Expo later.
 
-Emails:
+Messages that still go out, by text or by email when there is no phone:
 
-- Skate invite: date and time (Eastern), rink name and address, team (name and jersey color), team captain when set, payment choice, and a personal `/confirm/[token]` link.
-- Marketplace request received (skater and captain).
-- Accepted / declined.
-- Team change.
-- Payment receipt.
-- Weekly reminder to a group’s regulars who have not opted out. Sent when the group’s weekly switch is on and the contact’s regular flag is on. Vercel Cron hits `GET /api/cron/weekly-reminders` Mondays at 13:00 UTC. Captains can also send the reminder immediately from the People screen. A Supabase scheduled function can call the same route; see the README.
+- First skate invite: date and time (Eastern), rink name and address, team (name and jersey color), team captain when set, payment choice, and a personal `/confirm/[token]` link. The same person is not invited again for that skate unless the captain presses Resend.
+- A blast the captain sends from the skate page.
+- Marketplace request, to the captain only.
+- Password reset codes, and STOP / HELP / START replies.
+
+Accepted, declined, team change, payment receipt, and weekly reminder messages do not send. `GET /api/cron/weekly-reminders` is a no-op and is not scheduled.
 
 Every email includes an unsubscribe link. `/unsubscribe/[token]` sets `email_opt_out`. Opted-out addresses are not mailed again. The attempt is logged as `opted_out`.
 

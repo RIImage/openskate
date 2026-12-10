@@ -188,6 +188,16 @@ export function inviteSms(input: {
   );
 }
 
+/** Captain-typed blast. Empty input sends nothing. Longer text is clipped to one message. */
+export const BLAST_MAX = 240;
+
+export function blastText(body: string): string | null {
+  const text = body.replace(/\s+/g, " ").trim();
+  if (!text) return null;
+  if (text.length <= BLAST_MAX) return text;
+  return `${text.slice(0, BLAST_MAX - 1).trimEnd()}…`;
+}
+
 export function noticeSms(input: { detail: string; whenShort: string; rinkName: string; link?: string | null }): string {
   const link = input.link ? ` ${input.link}` : "";
   return fitSms(`Open Skate: ${input.detail} ${input.whenShort} at ${input.rinkName}.${link}`);

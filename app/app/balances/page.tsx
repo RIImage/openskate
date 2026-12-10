@@ -1,11 +1,10 @@
 import { redirect } from "next/navigation";
-import { remindUnpaid, setChargeStatusAction } from "@/app/actions";
+import { setChargeStatusAction } from "@/app/actions";
 import { Notice } from "@/components/brand";
 import { SubmitButton } from "@/components/bits";
 import { Pill } from "@/components/ui/badge";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
-import { remindedAgo, remindedWithin24h } from "@/shared/charges";
 import { formatUsd } from "@/shared/format";
 import { formatPhone } from "@/shared/phone";
 import { formatWhenShort } from "@/shared/time";
@@ -26,27 +25,17 @@ export default async function BalancesPage({
   return (
     <>
       <h1 className="font-display text-4xl uppercase leading-none">Balances</h1>
-      <p className="text-sm text-slate-600">Money players still owe you, including earlier skates.</p>
+      <p className="text-sm text-slate-600">Money players still owe you, including earlier skates. Unpaid balances are not texted or emailed.</p>
       <Notice text={notice} />
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Outstanding</p>
         <p className="font-display text-5xl uppercase leading-none">{formatUsd(total)}</p>
         <p className="mt-1 text-sm text-slate-600">{players.length} player{players.length === 1 ? "" : "s"} with an unpaid skate</p>
-        {players.length > 0 ? (
-          <form action={remindUnpaid} className="mt-3">
-            <input type="hidden" name="all" value="1" />
-            <SubmitButton variant="puck" pendingLabel="Sending…">
-              Remind all unpaid
-            </SubmitButton>
-          </form>
-        ) : (
-          <p className="mt-3 text-sm text-slate-600">Nobody owes you right now.</p>
-        )}
+        {players.length === 0 ? <p className="mt-3 text-sm text-slate-600">Nobody owes you right now.</p> : null}
       </section>
       <ul className="grid gap-3">
         {players.map((player) => {
           const charges = (chargesByContact.get(player.contactId) ?? []).filter((charge) => charge.status === "unpaid");
-          const recent = remindedWithin24h(player.lastRemindedAt);
           return (
             <li key={player.contactId} className="rounded-3xl bg-white p-4 ring-1 ring-line">
               <div className="flex items-start justify-between gap-3">
@@ -60,27 +49,7 @@ export default async function BalancesPage({
                 {player.unpaidCount} unpaid skate{player.unpaidCount === 1 ? "" : "s"}
                 {player.oldestUnpaidAt ? ` · oldest ${formatWhenShort(player.oldestUnpaidAt)}` : ""}
               </p>
-              <p className="text-xs text-slate-500">
-                {remindedAgo(player.lastRemindedAt) ?? "Not reminded yet"}
-                {player.reminderCount > 1 ? ` · ${player.reminderCount} reminders` : ""}
-              </p>
-              {recent ? <p className="mt-2 text-sm text-amber-800">Reminded in the last day. Send again only if you mean to.</p> : null}
               <div className="mt-3 flex flex-wrap gap-2">
-                <form action={remindUnpaid}>
-                  <input type="hidden" name="contactId" value={player.contactId} />
-                  <SubmitButton size="sm" variant={recent ? "outline" : "ice"} pendingLabel="Sending…" disabled={recent}>
-                    Remind
-                  </SubmitButton>
-                </form>
-                {recent ? (
-                  <form action={remindUnpaid}>
-                    <input type="hidden" name="contactId" value={player.contactId} />
-                    <input type="hidden" name="force" value="1" />
-                    <SubmitButton size="sm" variant="outline" pendingLabel="Sending…">
-                      Send anyway
-                    </SubmitButton>
-                  </form>
-                ) : null}
                 <form action={setChargeStatusAction}>
                   <input type="hidden" name="contactId" value={player.contactId} />
                   <input type="hidden" name="settle" value="1" />

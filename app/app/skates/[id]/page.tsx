@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { addContactToRoster, addManualRoster, addSkateTeam, deleteSkateAction, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, setOpenGoalies, setRosterPayment, setRosterRole, setRosterStatus, setSkateGoalies, setSkatePublic, setSkateStatus } from "@/app/actions";
+import { addContactToRoster, addManualRoster, addSkateTeam, deleteSkateAction, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, sendSkateBlast, setOpenGoalies, setRosterPayment, setRosterRole, setRosterStatus, setSkateGoalies, setSkatePublic, setSkateStatus } from "@/app/actions";
 import { GoaliePriceChoice } from "@/components/goalie-price-choice";
 import { AssignmentForm } from "@/components/assignment-form";
 import { Notice } from "@/components/brand";
@@ -14,7 +14,7 @@ import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { formatUsd } from "@/shared/format";
 import { formatPhone } from "@/shared/phone";
-import { smsIndicator, smsIndicatorLabel } from "@/shared/sms";
+import { BLAST_MAX, smsIndicator, smsIndicatorLabel } from "@/shared/sms";
 import { paymentMethodLabel, paymentSummary } from "@/shared/payments";
 import { assignmentLabel, goaliesConfirmed, goaliesNeeded, needGoalieLabel, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { formatWhen } from "@/shared/time";
@@ -146,8 +146,19 @@ export default async function RosterPage({
         </SubmitButton>
       </form>
       <p className="text-xs text-slate-500">
-        Each player gets one text with their link and confirms on that page. Players already texted for this skate are skipped. Resend sends the link again. Anyone without a number gets email. Opted-out numbers are skipped. A failed text stays on the roster and does not stop this page.
+        Each player gets one text the first time you send confirm links for this skate. Sending again skips anyone already invited, including email when they have no number. Resend sends the link again. Team, jersey, roster, and status changes do not text anyone. Opted-out numbers are skipped. A failed text stays on the roster and does not stop this page.
       </p>
+      <form action={sendSkateBlast} className="grid gap-2">
+        <input type="hidden" name="skateId" value={skate.id} />
+        <Label htmlFor="blast">Text the roster</Label>
+        <TextArea id="blast" name="body" required maxLength={BLAST_MAX} placeholder="Thursday skate is cancelled." />
+        <p className="text-xs text-slate-500">
+          Sends only when you press the button. Canceling the skate does not text or email anyone. Opted-out numbers are skipped. A player with no mobile number gets email.
+        </p>
+        <SubmitButton variant="outline" className="w-full" pendingLabel="Sending…">
+          Send blast
+        </SubmitButton>
+      </form>
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <h2 className="font-semibold">Payments</h2>
         <p className="mt-1 text-sm">
@@ -388,6 +399,7 @@ export default async function RosterPage({
               Cancel this skate
             </SubmitButton>
           </form>
+          <p className="w-full text-xs text-slate-500">Canceling does not text or email the roster. Use the blast above if you want them told.</p>
           <form action={deleteSkateAction}>
             <input type="hidden" name="skateId" value={skate.id} />
             <SubmitButton variant="ghost" pendingLabel="Deleting…">

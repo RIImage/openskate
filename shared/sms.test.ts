@@ -1,7 +1,9 @@
 import twilio from "twilio";
 import { describe, expect, it } from "vitest";
 import {
+  BLAST_MAX,
   SMS_CAPTAIN_ADD_CONSENT,
+  blastText,
   SMS_HELP,
   SMS_MAX,
   SMS_SPOT_CONSENT,
@@ -178,6 +180,16 @@ describe("outbound texts", () => {
     expect(goalie).toContain("Open Skate");
     expect(goalie.length).toBeLessThanOrEqual(SMS_MAX);
     expect(fitSms("short")).toBe("short");
+  });
+
+  it("keeps a captain blast and drops an empty one", () => {
+    expect(blastText("  Thursday skate is cancelled.  ")).toBe("Thursday skate is cancelled.");
+    expect(blastText("   ")).toBeNull();
+    const long = "Cancelled. ".repeat(40);
+    const clipped = blastText(long);
+    expect(clipped).not.toBeNull();
+    expect(clipped!.length).toBeLessThanOrEqual(BLAST_MAX);
+    expect(clipped!.endsWith("…")).toBe(true);
   });
 });
 

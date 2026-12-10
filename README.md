@@ -144,7 +144,7 @@ stripe listen --forward-to localhost:43123/api/webhooks/stripe
 
 ## Texts (Twilio) and email (Resend)
 
-Players and captains are texted when they have a mobile number and SMS is on. Email through Resend is the fallback, and only when there is no phone. An SMS opt-out (reply STOP) is not emailed instead.
+Players are texted for the first invite on a skate, and when a captain sends a blast from that skate page. A second invite to the same person on the same skate does not text or email again unless the captain presses Resend. Team, jersey, roster, status, cancel, payment, and reminder changes do not text or email players. Captains are still texted when someone requests a spot, and when a player texts PAID. Email through Resend is the fallback for those same sends, and only when there is no phone. An SMS opt-out (reply STOP) is not emailed instead.
 
 SMS turns on automatically when `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER` are all set. `SMS_ENABLED=false` forces it off. `SMS_ENABLED=true` forces it on. The sender for this project is `+14015995221`.
 
@@ -175,13 +175,14 @@ EMAIL_FROM=Open Skate <onboarding@resend.dev>
 
 Restart `npm run dev` after saving `.env.local`.
 
-Messages:
+Messages that still go out:
 
-- Skate invite: date and time (Eastern), rink name and address, team (name and jersey color together), personal confirm link.
-- Marketplace request, approval, decline.
-- Team change.
-- Payment receipt.
-- Weekly reminder to a group's regulars. Each group has an on/off switch. Each contact has a Regular flag. Vercel Cron calls `GET /api/cron/weekly-reminders` Mondays at 13:00 UTC. Captains can also send it from People.
+- First skate invite: date and time (Eastern), rink name and address, team (name and jersey color together), personal confirm link. A later press of Text confirm links skips anyone already invited for that skate.
+- Captain blast from the skate page. Canceling a skate does not send one.
+- New spot request, to the captain only.
+- Password reset codes, and the STOP / HELP / START replies.
+
+Team changes, approvals, declines, receipts, and weekly reminders do not send. `GET /api/cron/weekly-reminders` stays as a no-op, and it is not on the Vercel schedule.
 
 Every email has an unsubscribe link. Opted-out addresses are skipped and logged.
 
@@ -189,11 +190,11 @@ Every email has an unsubscribe link. Opted-out addresses are skipped and logged.
 
 ### Weekly job without Vercel
 
+The route still answers, and it sends nothing:
+
 ```bash
 curl -H "Authorization: Bearer $CRON_SECRET" http://127.0.0.1:43123/api/cron/weekly-reminders
 ```
-
-Supabase `pg_cron` + `pg_net` can hit the same URL. Set `CRON_SECRET` in both places.
 
 US local numbers need A2P 10DLC (or a verified toll-free number) before carriers deliver reliably outside a Twilio trial. The trial prefix is added by Twilio, not by this app.
 
@@ -209,10 +210,10 @@ Set these in the Vercel project, along with the Supabase URL, anon key, and serv
 - `STRIPE_ENABLED=false`. Cash and app instructions stay on. Card checkout stays hidden until Stripe is ready.
 - `NEXT_PUBLIC_APP_URL` is `https://open-skate.vercel.app` on Production and Preview. Captain, confirm, email, and share links do not use that host: any `*.vercel.app` value is treated as an alias, and those links use `https://openskate.org`. A non-Vercel value (local dev is `http://127.0.0.1:43123`) is still used as the link origin. Twilio signature checks and status callbacks keep using `NEXT_PUBLIC_APP_URL`, so do not point it at `https://openskate.org` until the Twilio console webhook moves there too.
 - `SESSION_SECRET`: a long random string.
-- `CRON_SECRET`: Vercel Cron calls `GET /api/cron/weekly-reminders` from `vercel.json` on Mondays at 13:00 UTC (`0 13 * * 1`) and sends `Authorization: Bearer <CRON_SECRET>`.
+- `CRON_SECRET`: kept for the weekly-reminder route. That route does not send, and `vercel.json` has no cron schedule.
 - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER=+14015995221`. Leave `SMS_ENABLED` unset so texts turn on when those three are present. Set `SMS_ENABLED=false` to keep email as the only channel.
 
-Email is on. `RESEND_API_KEY` is set, so invites, status updates, and weekly reminders send through Resend instead of being logged as mock sends. `EMAIL_FROM` is `Open Skate <onboarding@resend.dev>`, which the app passes through in that `Name <address>` form. Resend's test sender only delivers to the Resend account owner's address until a domain is verified. To reach captains and skaters, verify a domain in Resend and set `EMAIL_FROM` to an address on that domain, still as `Name <address>`.
+Email is on. `RESEND_API_KEY` is set, so a first invite or a captain blast emails through Resend when the person has no mobile number, instead of being logged as a mock send. Status updates and weekly reminders do not email. `EMAIL_FROM` is `Open Skate <onboarding@resend.dev>`, which the app passes through in that `Name <address>` form. Resend's test sender only delivers to the Resend account owner's address until a domain is verified. To reach captains and skaters, verify a domain in Resend and set `EMAIL_FROM` to an address on that domain, still as `Name <address>`.
 
 ## Tests
 

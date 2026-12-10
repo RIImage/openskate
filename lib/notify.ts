@@ -4,7 +4,7 @@ import { Resend } from "resend";
 import { emailFrom } from "@/lib/env";
 import { getRepo } from "@/lib/repo";
 import { sendTwilioSms } from "@/lib/sms";
-import { shouldSendEmail } from "@/shared/notify-rules";
+import { maySendTemplate, shouldSendEmail } from "@/shared/notify-rules";
 import { chooseChannel, ensureSmsCompliance, smsEnabled } from "@/shared/sms";
 import { toE164 } from "@/shared/phone";
 import type { NotificationLog, NotifyChannel, SmsMessage } from "@/shared/types";
@@ -78,6 +78,18 @@ export async function notify(message: Outbound): Promise<NotificationLog> {
   };
 
   try {
+    if (!maySendTemplate(message.template)) {
+      const channel: NotifyChannel = message.toPhone ? "sms" : "email";
+      return log({
+        ...base(message, channel),
+        recipient: (channel === "sms" ? message.toPhone : message.toEmail) ?? "",
+        status: "skipped",
+        provider: channel === "sms" ? "twilio" : "resend",
+        providerId: null,
+        error: "Not sent. Only a first invite, a captain blast, or a notice to the captain goes out.",
+      });
+    }
+
     const phone = message.toPhone ? toE164(message.toPhone) : null;
     const smsOn = smsEnabled(process.env);
     let smsOptOut = false;
