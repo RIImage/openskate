@@ -69,7 +69,7 @@ export function sampleProfiles(): Profile[] {
       username: "admin",
       inviteToken: null,
       active: true,
-      phone: null,
+      phone: "+14015550199",
       emailOptOut: false,
       unsubscribeToken: "unsub_joseph_admin",
       paymentInstructions: null,

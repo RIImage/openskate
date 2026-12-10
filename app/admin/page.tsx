@@ -54,6 +54,9 @@ export default async function AdminPage({
             </div>
             <SubmitButton pendingLabel="Signing in…">Sign in</SubmitButton>
           </StateForm>
+          <Link href="/reset" className="mt-4 inline-flex min-h-11 items-center text-base font-semibold text-glacier">
+            Forgot password?
+          </Link>
           {isDemoMode() ? (
             <p className="mt-4 rounded-2xl bg-ice px-3 py-2 text-xs text-slate-700">
               Local demo: {DEMO_ADMIN.email} / {DEMO_ADMIN.password}

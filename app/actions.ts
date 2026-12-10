@@ -17,6 +17,7 @@ import { invitePaymentLines, parsePaymentMethod, resolvePaymentInstructions, ven
 import { captainRequestSubject, parseGoaliePriceMode, parsePlayerRole, priceForRole, roleLabel, roleSpotLine } from "@/shared/roster";
 import { dollarsToCents, formatUsd } from "@/shared/format";
 import { addMinutes, formatWhenShort, parseNyLocal } from "@/shared/time";
+import { adminSignInError } from "@/shared/password-reset";
 import { SKILL_LEVELS, type PlayerRole, type RosterStatus, type SkillLevel } from "@/shared/types";
 
 export type ActionState = { error?: string } | null;
@@ -57,9 +58,10 @@ export async function loginAdmin(_state: ActionState, formData: FormData): Promi
   const identifier = String(formData.get("email") ?? formData.get("identifier") ?? "");
   const password = String(formData.get("current-password") ?? formData.get("password") ?? "");
   const profile = await repo.signIn(identifier, password);
-  if (!profile || profile.role !== "admin") {
+  const signInError = adminSignInError(profile);
+  if (signInError) {
     if (profile) await repo.signOut();
-    return { error: "That is not an admin sign-in." };
+    return { error: signInError };
   }
   redirect("/admin");
 }

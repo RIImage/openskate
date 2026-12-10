@@ -38,7 +38,7 @@ import type {
   SkateTeam,
 } from "@/shared/types";
 
-export const SEED_VERSION = 8;
+export const SEED_VERSION = 9;
 
 export type SmsOptOutRow = {
   phone: string;
@@ -48,6 +48,14 @@ export type SmsOptOutRow = {
 };
 
 export type Credential = { userId: string; passwordHash: string };
+
+export type DemoPasswordReset = {
+  userId: string;
+  codeHash: string;
+  expiresAt: string;
+  attempts: number;
+  sentAt: string[];
+};
 
 export type DemoDb = {
   seedVersion: number;
@@ -69,6 +77,7 @@ export type DemoDb = {
   charges: Charge[];
   paymentReminders: PaymentReminder[];
   skateMessages: StoredChatMessage[];
+  passwordResets: DemoPasswordReset[];
 };
 
 function filePath(): string {
@@ -132,6 +141,7 @@ export function createSeed(now = new Date()): DemoDb {
     charges: seedCharges(roster, skates, now),
     paymentReminders: [],
     skateMessages: [],
+    passwordResets: [],
   };
 }
 
@@ -166,6 +176,7 @@ export function loadDb(): DemoDb {
       const parsed = JSON.parse(fs.readFileSync(target, "utf8")) as DemoDb;
       if (parsed.seedVersion !== SEED_VERSION || !Array.isArray(parsed.charges)) throw new Error("reseed");
       if (!Array.isArray(parsed.skateMessages)) parsed.skateMessages = [];
+      if (!Array.isArray(parsed.passwordResets)) parsed.passwordResets = [];
       memory = parsed;
       memoryMtimeMs = mtimeMs;
       return memory;
