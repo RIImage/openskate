@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inviteAlreadySent, maySendTemplate, shouldSendSkateInvite, summarizeDeliveries, weeklyReminderRecipients, shouldSendEmail } from "./notify-rules";
+import { maySendTemplate, summarizeDeliveries, weeklyReminderRecipients, shouldSendEmail } from "./notify-rules";
 import { renderSkateInvite, renderWeeklyReminder } from "./templates";
 import type { Contact } from "./types";
 
@@ -37,14 +37,8 @@ describe("email rules", () => {
     expect(weeklyReminderRecipients(contacts, false)).toEqual([]);
   });
 
-  it("skips a player already texted for that skate unless the captain resends", () => {
-    expect(shouldSendSkateInvite({ resend: false, alreadyTexted: true })).toBe(false);
-    expect(shouldSendSkateInvite({ resend: false, alreadyTexted: false })).toBe(true);
-    expect(shouldSendSkateInvite({ resend: true, alreadyTexted: true })).toBe(true);
-  });
-
-  it("sends only a first invite, a captain blast, and notices to the captain", () => {
-    for (const template of ["skate_invite", "skate_blast", "join_received_captain", "payment_claim"]) {
+  it("sends invites, cancellations, captain blasts, and notices to the captain", () => {
+    for (const template of ["skate_invite", "skate_cancelled", "skate_blast", "join_received_captain", "payment_claim"]) {
       expect(maySendTemplate(template)).toBe(true);
     }
     for (const template of [
@@ -58,22 +52,6 @@ describe("email rules", () => {
     ]) {
       expect(maySendTemplate(template)).toBe(false);
     }
-  });
-
-  it("treats a prior text or email invite for the same person as already sent", () => {
-    const logs = [
-      { rosterId: "roster-old", contactId: "c1", recipient: "+14015550101" },
-      { rosterId: "roster-email", contactId: null, recipient: "erin@example.com" },
-    ];
-    expect(
-      inviteAlreadySent(logs, { rosterId: "roster-new", contactId: "c1", phone: "(401) 555-0101", email: null }),
-    ).toBe(true);
-    expect(
-      inviteAlreadySent(logs, { rosterId: "roster-other", contactId: null, phone: null, email: "Erin@example.com" }),
-    ).toBe(true);
-    expect(
-      inviteAlreadySent(logs, { rosterId: "roster-fresh", contactId: "c9", phone: "+14015550999", email: "new@example.com" }),
-    ).toBe(false);
   });
 
   it("summarizes a send", () => {

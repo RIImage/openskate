@@ -254,10 +254,10 @@ export default async function AdminPage({
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <h2 className="font-semibold">Recent messages</h2>
         <p className="mt-1 text-sm text-slate-600">
-          Players are contacted only for a first invite, or when a captain sends a blast from the skate page. Team, jersey, roster, status, and cancel changes do not text or email anyone.{" "}
+          Players are texted when a captain presses Text confirm links, when a captain sends a blast, and when a skate is cancelled. Team, jersey, roster, and other status changes do not text or email anyone.{" "}
           {textsOn
             ? "Texts go out through Twilio when the person has a mobile number. Email is the fallback when they don't."
-            : "SMS is off, so a first invite or a blast emails when the person has an address."}{" "}
+            : "SMS is off, so those sends email when the person has an address."}{" "}
           {resendOn ? "Resend is configured." : "RESEND_API_KEY is not set, so email is logged as a mock send."} Trial
           Twilio accounts only deliver to verified numbers. A failed text is logged here and does not stop the page.
         </p>

@@ -144,7 +144,7 @@ stripe listen --forward-to localhost:43123/api/webhooks/stripe
 
 ## Texts (Twilio) and email (Resend)
 
-Players are texted for the first invite on a skate, and when a captain sends a blast from that skate page. A second invite to the same person on the same skate does not text or email again unless the captain presses Resend. Team, jersey, roster, status, cancel, payment, and reminder changes do not text or email players. Captains are still texted when someone requests a spot, and when a player texts PAID. Email through Resend is the fallback for those same sends, and only when there is no phone. An SMS opt-out (reply STOP) is not emailed instead.
+Players are texted when a captain presses Text confirm links, when a captain sends a blast from the skate page, and when a captain or admin cancels the skate. Pressing Text confirm links again texts the same players again. Team, jersey, roster, payment, and reminder changes do not text or email players. Captains are still texted when someone requests a spot, and when a player texts PAID. Email through Resend is the fallback for those same sends, and only when there is no phone. An SMS opt-out (reply STOP) is not emailed instead.
 
 SMS turns on automatically when `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER` are all set. `SMS_ENABLED=false` forces it off. `SMS_ENABLED=true` forces it on. The sender for this project is `+14015995221`.
 
@@ -177,8 +177,9 @@ Restart `npm run dev` after saving `.env.local`.
 
 Messages that still go out:
 
-- First skate invite: date and time (Eastern), rink name and address, team (name and jersey color together), personal confirm link. A later press of Text confirm links skips anyone already invited for that skate.
-- Captain blast from the skate page. Canceling a skate does not send one.
+- Skate invite, each time the captain presses Text confirm links: date and time (Eastern), rink name and address, team (name and jersey color together), personal confirm link. Players marked out are skipped. A later press sends again.
+- Cancellation, to everyone on the roster, when a captain or admin cancels the skate.
+- Captain blast from the skate page.
 - New spot request, to the captain only.
 - Password reset codes, and the STOP / HELP / START replies.
 
@@ -213,7 +214,7 @@ Set these in the Vercel project, along with the Supabase URL, anon key, and serv
 - `CRON_SECRET`: kept for the weekly-reminder route. That route does not send, and `vercel.json` has no cron schedule.
 - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_FROM_NUMBER=+14015995221`. Leave `SMS_ENABLED` unset so texts turn on when those three are present. Set `SMS_ENABLED=false` to keep email as the only channel.
 
-Email is on. `RESEND_API_KEY` is set, so a first invite or a captain blast emails through Resend when the person has no mobile number, instead of being logged as a mock send. Status updates and weekly reminders do not email. `EMAIL_FROM` is `Open Skate <onboarding@resend.dev>`, which the app passes through in that `Name <address>` form. Resend's test sender only delivers to the Resend account owner's address until a domain is verified. To reach captains and skaters, verify a domain in Resend and set `EMAIL_FROM` to an address on that domain, still as `Name <address>`.
+Email is on. `RESEND_API_KEY` is set, so an invite, a cancellation, or a captain blast emails through Resend when the person has no mobile number, instead of being logged as a mock send. Other status updates and weekly reminders do not email. `EMAIL_FROM` is `Open Skate <onboarding@resend.dev>`, which the app passes through in that `Name <address>` form. Resend's test sender only delivers to the Resend account owner's address until a domain is verified. To reach captains and skaters, verify a domain in Resend and set `EMAIL_FROM` to an address on that domain, still as `Name <address>`.
 
 ## Tests
 

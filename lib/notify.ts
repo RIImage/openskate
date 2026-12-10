@@ -86,7 +86,7 @@ export async function notify(message: Outbound): Promise<NotificationLog> {
         status: "skipped",
         provider: channel === "sms" ? "twilio" : "resend",
         providerId: null,
-        error: "Not sent. Only a first invite, a captain blast, or a notice to the captain goes out.",
+        error: "Not sent. Only an invite, a cancellation, a captain blast, or a notice to the captain goes out.",
       });
     }
 

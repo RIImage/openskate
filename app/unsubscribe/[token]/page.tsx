@@ -21,12 +21,12 @@ export default async function UnsubscribePage({
       </h1>
       <p className="text-slate-700">
         {done === "1"
-          ? "This address won't get invite or captain blast emails. A confirm link still opens if someone sends it to you."
+          ? "This address won't get invite, cancellation, or captain blast emails. A confirm link still opens if someone sends it to you."
           : done === "0"
             ? "You'll get skate emails again."
             : done === "missing"
               ? "This unsubscribe link doesn't match a contact."
-              : "Invites and captain blasts use this address when you have no mobile number. You can stop them here."}
+              : "Invites, cancellations, and captain blasts use this address when you have no mobile number. You can stop them here."}
       </p>
       {done === "missing" ? null : (
         <form action={setEmailOptOut}>

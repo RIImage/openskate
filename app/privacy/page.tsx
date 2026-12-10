@@ -31,7 +31,7 @@ export default function PrivacyPage() {
         </p>
         <h2 className="text-base font-semibold text-ink">How we use it</h2>
         <p>
-          Mobile numbers are used only to text you about skates: a first invite, and a message the captain sends on purpose. Team, jersey, roster, status, and cancel changes do not text you. We do not use them for marketing. We do not share or sell mobile numbers or text opt-in data with third parties for their marketing.
+          Mobile numbers are used only to text you about skates: an invite when the captain sends one, a cancellation if the skate is cancelled, and a message the captain sends on purpose. Team, jersey, and roster changes do not text you. We do not use them for marketing. We do not share or sell mobile numbers or text opt-in data with third parties for their marketing.
         </p>
         <h2 className="text-base font-semibold text-ink">Texts</h2>
         <p>

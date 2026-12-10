@@ -4,6 +4,7 @@ import {
   BLAST_MAX,
   SMS_CAPTAIN_ADD_CONSENT,
   blastText,
+  cancellationSms,
   SMS_HELP,
   SMS_MAX,
   SMS_SPOT_CONSENT,
@@ -180,6 +181,12 @@ describe("outbound texts", () => {
     expect(goalie).toContain("Open Skate");
     expect(goalie.length).toBeLessThanOrEqual(SMS_MAX);
     expect(fitSms("short")).toBe("short");
+  });
+
+  it("names the rink in a cancellation text", () => {
+    const text = cancellationSms({ whenShort: "Thu, Nov 5, 8:00 PM", rinkName: "Thayer Arena" });
+    expect(text).toBe("Open Skate: Thu, Nov 5, 8:00 PM at Thayer Arena is cancelled.");
+    expect(text.length).toBeLessThanOrEqual(SMS_MAX);
   });
 
   it("keeps a captain blast and drops an empty one", () => {

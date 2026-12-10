@@ -3,13 +3,13 @@
 import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { applicationFeeCents, appUrl, captainShareUrl } from "@/lib/env";
-import { blastMessage, inviteMessage, rinkLine, rosterTarget } from "@/lib/messages";
+import { blastMessage, cancelMessage, inviteMessage, rinkLine, rosterTarget } from "@/lib/messages";
 import { notify, notifyAll } from "@/lib/notify";
 import { getRepo, RepoError } from "@/lib/repo";
 import { setFlash } from "@/lib/session";
 import { clearFlash } from "@/lib/session";
 import { getStripe, stripeEnabled } from "@/lib/stripe";
-import { shouldSendSkateInvite, summarizeDeliveries } from "@/shared/notify-rules";
+import { summarizeDeliveries } from "@/shared/notify-rules";
 import { blastText, captainRequestSms } from "@/shared/sms";
 import { parsePaymentMethod } from "@/shared/payments";
 import { captainRequestSubject, parseGoaliePriceMode, parsePlayerRole, priceForRole, roleLabel, roleSpotLine } from "@/shared/roster";
@@ -353,10 +353,25 @@ export async function setSkateStatus(formData: FormData) {
   const id = String(formData.get("skateId") ?? "");
   const status = String(formData.get("status") ?? "");
   if (status !== "cancelled" && status !== "scheduled" && status !== "completed") return;
-  // Status changes, including cancel, do not text or email anyone. The captain sends a blast to tell the roster.
+  const before = await repo.getSkate(id);
+  if (!before || (profile.role !== "admin" && before.captainId !== profile.id)) redirect("/app");
   await repo.setSkateStatus(id, profile.id, status);
   revalidatePath(`/app/skates/${id}`);
   revalidatePath("/");
+  if (status !== "cancelled" || before.status === "cancelled") return;
+  const rink = await repo.getRink(before.rinkId);
+  const roster = await repo.listRoster(id);
+  if (!rink || roster.length === 0) {
+    const note = roster.length === 0 ? "Cancelled. Nobody is on this skate." : "Cancelled.";
+    redirect(`/app/skates/${id}?notice=${encodeURIComponent(note)}`);
+  }
+  const messages = [];
+  for (const row of roster) {
+    const target = await rosterTarget(repo, row);
+    messages.push(await cancelMessage({ ...target, roster: row, skate: before, rink }));
+  }
+  const logs = await notifyAll(messages);
+  redirect(`/app/skates/${id}?notice=${encodeURIComponent(`Cancelled. ${summarizeDeliveries(logs)}`)}`);
 }
 
 export async function addContactToRoster(formData: FormData) {
@@ -427,34 +442,14 @@ export async function sendInvites(formData: FormData) {
   if (!rink) redirect("/app");
   const roster = await repo.listRoster(skateId);
   const teams = await repo.listTeams(skateId);
-  const resend = formData.get("resend") === "1";
   const messages = [];
-  let alreadyTexted = 0;
   for (const row of roster) {
     if (row.status === "out") continue;
     const target = await rosterTarget(repo, row);
-    let sentInvite = false;
-    try {
-      sentInvite = await repo.hasSkateInvite({
-        rosterId: row.id,
-        skateId,
-        contactId: target.contactId ?? null,
-        phone: target.phone,
-        email: target.email,
-      });
-    } catch (error) {
-      console.error(error);
-    }
-    if (!shouldSendSkateInvite({ resend, alreadyTexted: sentInvite })) {
-      alreadyTexted += 1;
-      continue;
-    }
     messages.push(await inviteMessage({ ...target, roster: row, skate, rink, teams, profileInstructions: profile.paymentInstructions }));
   }
   const logs = await notifyAll(messages);
-  const summary = summarizeDeliveries(logs);
-  const note = alreadyTexted ? `${summary} · ${alreadyTexted} already invited` : summary;
-  redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(note)}`);
+  redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(summarizeDeliveries(logs))}`);
 }
 
 export async function sendSkateBlast(formData: FormData) {

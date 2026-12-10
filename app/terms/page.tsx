@@ -27,7 +27,7 @@ export default function TermsPage() {
         </p>
         <h2 className="text-base font-semibold text-ink">Text messages</h2>
         <p>
-          By entering your mobile number on a spot request, or by asking a captain to add you, you agree to receive texts from Open Skate about that skate. Those texts are a first invite, and a message the captain sends on purpose, such as a cancellation. Team, roster, schedule, and payment changes do not text you on their own.
+          By entering your mobile number on a spot request, or by asking a captain to add you, you agree to receive texts from Open Skate about that skate. Those texts are an invite when the captain sends one, a cancellation if the skate is cancelled, and a message the captain sends on purpose. Team, roster, schedule, and payment changes do not text you on their own.
         </p>
         <p>Message frequency varies. Message and data rates may apply.</p>
         <p>Reply STOP to opt out. Reply HELP for help. Reply START to opt back in.</p>

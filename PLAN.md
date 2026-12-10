@@ -47,7 +47,8 @@ Texts go out through Twilio when the recipient has a phone and SMS is enabled. R
 
 Messages that still go out, by text or by email when there is no phone:
 
-- First skate invite: date and time (Eastern), rink name and address, team (name and jersey color), team captain when set, payment choice, and a personal `/confirm/[token]` link. The same person is not invited again for that skate unless the captain presses Resend.
+- Skate invite, each time the captain presses Text confirm links: date and time (Eastern), rink name and address, team (name and jersey color), team captain when set, payment choice, and a personal `/confirm/[token]` link. Pressing the button again sends again.
+- A cancellation to everyone on the roster when a captain or admin cancels the skate.
 - A blast the captain sends from the skate page.
 - Marketplace request, to the captain only.
 - Password reset codes, and STOP / HELP / START replies.

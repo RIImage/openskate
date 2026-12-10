@@ -6,7 +6,6 @@ import { createSupabaseAdmin, createSupabaseServer } from "@/lib/supabase";
 import { inSouthernNewEngland, matchesSkill, SOUTHERN_NEW_ENGLAND_QUERY, SOUTHERN_NEW_ENGLAND_RADIUS_MILES } from "@/shared/geo";
 import { chargeDecision } from "@/shared/charges";
 import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone";
-import { inviteAlreadySent } from "@/shared/notify-rules";
 import { inviteReplyPatch } from "@/shared/sms";
 import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
 import { assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, parseGoaliePriceMode, parsePlayerRole, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
@@ -1962,26 +1961,6 @@ export async function createSupabaseRepo(): Promise<Repo> {
       const service = admin ?? supabase;
       const { error } = await service.from("payment_reminders").insert({ captain_id: captainId, contact_id: contactId, channel });
       if (error) console.error(error);
-    },
-
-    async hasSkateInvite(input) {
-      const service = adminOrThrow(admin);
-      const { data, error } = await service
-        .from("notification_log")
-        .select("roster_id, contact_id, recipient")
-        .eq("skate_id", input.skateId)
-        .eq("template", "skate_invite")
-        .in("status", ["sent", "mock_sent"])
-        .limit(500);
-      if (error) throw new RepoError(error.message);
-      return inviteAlreadySent(
-        ((data ?? []) as Row[]).map((row) => ({
-          rosterId: row.roster_id ? String(row.roster_id) : null,
-          contactId: row.contact_id ? String(row.contact_id) : null,
-          recipient: String(row.recipient ?? ""),
-        })),
-        input,
-      );
     },
 
     async hasOutboundSms(phone) {

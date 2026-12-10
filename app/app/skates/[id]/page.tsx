@@ -138,22 +138,15 @@ export default async function RosterPage({
           Text confirm links
         </SubmitButton>
       </form>
-      <form action={sendInvites}>
-        <input type="hidden" name="skateId" value={skate.id} />
-        <input type="hidden" name="resend" value="1" />
-        <SubmitButton variant="outline" className="w-full" pendingLabel="Sending…">
-          Resend confirm links
-        </SubmitButton>
-      </form>
       <p className="text-xs text-slate-500">
-        Each player gets one text the first time you send confirm links for this skate. Sending again skips anyone already invited, including email when they have no number. Resend sends the link again. Team, jersey, roster, and status changes do not text anyone. Opted-out numbers are skipped. A failed text stays on the roster and does not stop this page.
+        Texts everyone on this skate who is not marked out, every time you press it, including players who already got a link. Opted-out numbers are skipped. A player with no mobile number gets email. Team, jersey, and roster changes do not text anyone. A failed text stays on the roster and does not stop this page.
       </p>
       <form action={sendSkateBlast} className="grid gap-2">
         <input type="hidden" name="skateId" value={skate.id} />
         <Label htmlFor="blast">Text the roster</Label>
-        <TextArea id="blast" name="body" required maxLength={BLAST_MAX} placeholder="Thursday skate is cancelled." />
+        <TextArea id="blast" name="body" required maxLength={BLAST_MAX} placeholder="Ice time moved to 9:00 PM." />
         <p className="text-xs text-slate-500">
-          Sends only when you press the button. Canceling the skate does not text or email anyone. Opted-out numbers are skipped. A player with no mobile number gets email.
+          Sends only when you press the button. Use this for a message other than the automatic cancellation. Opted-out numbers are skipped. A player with no mobile number gets email.
         </p>
         <SubmitButton variant="outline" className="w-full" pendingLabel="Sending…">
           Send blast
@@ -399,7 +392,7 @@ export default async function RosterPage({
               Cancel this skate
             </SubmitButton>
           </form>
-          <p className="w-full text-xs text-slate-500">Canceling does not text or email the roster. Use the blast above if you want them told.</p>
+          <p className="w-full text-xs text-slate-500">Canceling texts everyone on the roster. A player with no mobile number gets email.</p>
           <form action={deleteSkateAction}>
             <input type="hidden" name="skateId" value={skate.id} />
             <SubmitButton variant="ghost" pendingLabel="Deleting…">

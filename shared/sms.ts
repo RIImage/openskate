@@ -188,6 +188,11 @@ export function inviteSms(input: {
   );
 }
 
+/** Automatic notice when a captain or admin cancels a skate. */
+export function cancellationSms(input: { whenShort: string; rinkName: string }): string {
+  return fitSms(`Open Skate: ${input.whenShort} at ${input.rinkName} is cancelled.`);
+}
+
 /** Captain-typed blast. Empty input sends nothing. Longer text is clipped to one message. */
 export const BLAST_MAX = 240;
 

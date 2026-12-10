@@ -8,7 +8,7 @@ import type { Repo } from "@/lib/repo-types";
 import { invitePaymentLines, resolvePaymentInstructions } from "@/shared/payments";
 import { assignmentLabel, priceForRole, roleSpotLine } from "@/shared/roster";
 import type { SkateTeam } from "@/shared/types";
-import { blastText, inviteSms } from "@/shared/sms";
+import { blastText, cancellationSms, inviteSms } from "@/shared/sms";
 import { renderSkateInvite, renderStatusEmail } from "@/shared/templates";
 import { formatWhen, formatWhenShort } from "@/shared/time";
 import type { Rink, RosterEntry, Skate } from "@/shared/types";
@@ -103,6 +103,50 @@ export async function inviteMessage(input: {
       paymentLine: [paymentLines[0], balanceLine].filter(Boolean).join(" ") || null,
       confirmUrl: confirmUrl ?? "",
     }),
+    skateId: input.skate.id,
+    rosterId: input.roster.id,
+    contactId: input.contactId ?? input.roster.contactId,
+    metadata: { unsubscribeUrl },
+  };
+}
+
+export async function cancelMessage(input: {
+  name: string;
+  email: string | null;
+  phone: string | null;
+  emailOptOut: boolean;
+  unsubscribeToken: string;
+  roster: RosterEntry;
+  skate: Skate;
+  rink: Rink;
+  contactId?: string | null;
+}): Promise<Outbound> {
+  const { confirmUrl, unsubscribeUrl } = await urls(input.roster.confirmToken, input.unsubscribeToken);
+  const whenShort = formatWhenShort(input.skate.startsAt);
+  const detail = `${whenShort} at ${input.rink.name} is cancelled.`;
+  const rendered = renderStatusEmail(
+    {
+      playerName: input.name,
+      skateTitle: input.skate.title,
+      whenLabel: formatWhen(input.skate.startsAt),
+      rinkName: input.rink.name,
+      rinkAddress: rinkLine(input.rink),
+      detail,
+      actionLabel: "Open your link",
+      actionUrl: confirmUrl,
+      unsubscribeUrl,
+    },
+    `Cancelled — ${input.rink.name}`,
+  );
+  return {
+    template: "skate_cancelled",
+    toEmail: input.email,
+    toPhone: input.phone,
+    emailOptOut: input.emailOptOut,
+    subject: rendered.subject,
+    text: rendered.text,
+    html: rendered.html,
+    smsBody: cancellationSms({ whenShort, rinkName: input.rink.name }),
     skateId: input.skate.id,
     rosterId: input.roster.id,
     contactId: input.contactId ?? input.roster.contactId,

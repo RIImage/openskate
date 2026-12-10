@@ -88,7 +88,7 @@ export default function SmsOptInPage() {
         </p>
         <section className="rounded-3xl bg-white p-5 text-ink ring-1 ring-line">
           <h3 className="font-display text-3xl uppercase">Request a spot</h3>
-          <p className="mt-1 text-sm text-slate-600">Name and mobile. The mobile number is optional. A captain texts you only for a first invite or a message they send on purpose. No account.</p>
+          <p className="mt-1 text-sm text-slate-600">Name and mobile. The mobile number is optional. A captain texts you for an invite, a cancellation, or a message they send on purpose. No account.</p>
           <div className="mt-4 grid gap-3">
             <div className="grid gap-1">
               <Label htmlFor="fullName">Name</Label>
