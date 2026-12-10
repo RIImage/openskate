@@ -9,7 +9,7 @@ import {
   remindedAgo,
   remindedWithin24h,
 } from "./charges";
-import { SMS_MAX } from "./sms";
+import { SMS_MAX, SMS_OPENER } from "./sms";
 
 const future = "2026-12-01T01:00:00.000Z";
 const past = "2026-10-01T01:00:00.000Z";
@@ -107,10 +107,12 @@ describe("reminders", () => {
       ],
       instructions: "Venmo @DanaRicciHockey",
     });
+    expect(text.startsWith(SMS_OPENER)).toBe(true);
     expect(text).toContain("$50.00");
     expect(text).toContain("Venmo @DanaRicciHockey");
     expect(text).toContain("cash");
     expect(text.length).toBeLessThanOrEqual(SMS_MAX);
+    expect(paidClaimReply("Dana Ricci", 5000).startsWith(SMS_OPENER)).toBe(true);
     expect(paidClaimReply("Dana Ricci", 5000)).toContain("$50.00");
   });
 });

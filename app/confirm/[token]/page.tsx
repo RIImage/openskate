@@ -104,6 +104,9 @@ export default async function ConfirmPage({
       {chat.status === "ok" ? (
         <SkateChat skateId={skate.id} token={token} canDelete={false} initialMessages={chat.messages} />
       ) : null}
+      <a href="/contact.vcf" className="text-sm font-semibold text-glacier">
+        Save Open Skate to contacts
+      </a>
       <Link href="/skates" className="text-sm font-semibold text-glacier">
         Browse other open spots
       </Link>

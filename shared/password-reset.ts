@@ -1,4 +1,5 @@
 import { createHmac, randomInt, timingSafeEqual } from "crypto";
+import { SMS_OPENER } from "./sms";
 
 export const RESET_CODE_TTL_MS = 10 * 60 * 1000;
 export const RESET_MAX_ATTEMPTS = 5;
@@ -24,7 +25,7 @@ export type ResetAccount = {
 };
 
 export function resetSmsBody(code: string): string {
-  return `Your Open Skate reset code is ${code}. It expires in 10 minutes.`;
+  return `${SMS_OPENER} Your reset code is ${code}. It expires in 10 minutes.`;
 }
 
 export function generateResetCode(): string {

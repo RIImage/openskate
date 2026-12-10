@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { deleteSkateMessage, postSkateMessage } from "@/app/chat-actions";
 import { SubmitButton } from "@/components/bits";
 import { Pill } from "@/components/ui/badge";
-import { TextArea } from "@/components/ui/input";
+import { Label, TextArea } from "@/components/ui/input";
 import { chatAuthorTag, formatChatTime, type ChatMessageView } from "@/shared/chat";
 
 const POLL_MS = 4000;
@@ -186,10 +186,8 @@ export function SkateChat({
             {postError}
           </p>
         ) : null}
-        <label className="sr-only" htmlFor={inputId}>
-          Message
-        </label>
-        <TextArea id={inputId} name="body" required maxLength={1000} placeholder="Message the skate" className="min-h-11" rows={2} />
+        <Label htmlFor={inputId}>Message</Label>
+        <TextArea id={inputId} name="body" required maxLength={1000} className="min-h-11" rows={2} />
         <SubmitButton className="w-full sm:w-auto" pendingLabel="Sending…">
           Send
         </SubmitButton>

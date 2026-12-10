@@ -64,7 +64,7 @@ describe("requestPasswordReset", () => {
       now,
       generateCode: () => "123456",
     });
-    expect(store.sent).toEqual(["Your Open Skate reset code is 123456. It expires in 10 minutes."]);
+    expect(store.sent).toEqual(["🏒 Open Skate: Your reset code is 123456. It expires in 10 minutes."]);
     expect(store.state()?.codeHash).toBe(hashResetCode("123456", pepper));
     expect(store.state()?.codeHash).not.toContain("123456");
     expect(resetSmsBody("123456")).not.toContain("password");

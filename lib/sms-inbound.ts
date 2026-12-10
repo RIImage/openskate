@@ -7,7 +7,7 @@ import { getRepo, type Repo } from "@/lib/repo";
 import { publicTwilioUrl, readTwilioForm, sendTwilioSms, twiml, validateTwilioRequest } from "@/lib/sms";
 import { toE164 } from "@/shared/phone";
 import { priceForRole } from "@/shared/roster";
-import { ensureSmsCompliance, parseInboundBody, planInbound } from "@/shared/sms";
+import { SMS_OPENER, ensureSmsCompliance, parseInboundBody, planInbound } from "@/shared/sms";
 import { formatWhenShort } from "@/shared/time";
 import type { SmsMessage } from "@/shared/types";
 
@@ -28,7 +28,7 @@ export async function handleInboundSms(request: Request): Promise<Response> {
     const to = toE164(params.To);
     const body = params.Body ?? "";
     const sid = params.MessageSid || null;
-    if (!from) return twiml("Open Skate couldn't read that number.");
+    if (!from) return twiml(`${SMS_OPENER} Couldn't read that number.`);
 
     const repo = await getRepo();
     const logged = await repo.logSms({
@@ -49,7 +49,7 @@ export async function handleInboundSms(request: Request): Promise<Response> {
     const intent = parseInboundBody(body);
     if (intent.kind === "paid") {
       const claim = await repo.paidClaimByPhone(from);
-      const reply = claim ? paidClaimReply(claim.captainName, claim.owedCents) : "Got it. Your captain still confirms when the payment shows up.";
+      const reply = claim ? paidClaimReply(claim.captainName, claim.owedCents) : paidClaimReply("", 0);
       if (claim && claim.owedCents > 0) {
         const reviewUrl = `${await appUrl()}/app/balances`;
         await notify({
@@ -87,7 +87,7 @@ export async function handleInboundSms(request: Request): Promise<Response> {
         await repo.applyInviteReply(pending.roster.id, plan.rosterStatus);
       } catch (error) {
         console.error(error);
-        const reply = "Open Skate couldn't update that invite. Use the link in your last text.";
+        const reply = `${SMS_OPENER} Couldn't update that invite. Use the link in your last text.`;
         await recordReply(repo, from, to, reply, pending);
         return twiml(reply);
       }
@@ -97,7 +97,7 @@ export async function handleInboundSms(request: Request): Promise<Response> {
     return deliveredByApi ? twiml(null) : twiml(plan.reply);
   } catch (error) {
     console.error(error);
-    return twiml("Open Skate hit a problem. Reply HELP, or use the link in your last text.");
+    return twiml(`${SMS_OPENER} Hit a problem. Reply HELP, or use the link in your last text.`);
   }
 }
 

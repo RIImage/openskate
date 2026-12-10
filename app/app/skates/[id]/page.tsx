@@ -144,7 +144,7 @@ export default async function RosterPage({
       <form action={sendSkateBlast} className="grid gap-2">
         <input type="hidden" name="skateId" value={skate.id} />
         <Label htmlFor="blast">Text the roster</Label>
-        <TextArea id="blast" name="body" required maxLength={BLAST_MAX} placeholder="Ice time moved to 9:00 PM." />
+        <TextArea id="blast" name="body" required maxLength={BLAST_MAX} />
         <p className="text-xs text-slate-500">
           Sends only when you press the button. Use this for a message other than the automatic cancellation. Opted-out numbers are skipped. A player with no mobile number gets email.
         </p>

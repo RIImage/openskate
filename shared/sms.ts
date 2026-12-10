@@ -16,6 +16,23 @@ export function fitSms(body: string, limit = SMS_MAX): string {
   return `${text.slice(0, Math.max(0, limit - 1)).trimEnd()}…`;
 }
 
+/**
+ * Shorten a text but keep the listed pieces (confirm link, save-contact line, STOP).
+ * Pieces are kept in the order given.
+ */
+export function fitSmsPreserving(body: string, preserve: string[], limit = SMS_MAX): string {
+  const text = body.replace(/\s+/g, " ").trim();
+  if (text.length <= limit) return text;
+  const kept = preserve.filter((part) => part && text.includes(part));
+  let head = text;
+  for (const part of kept) head = head.replace(part, " ");
+  head = head.replace(/\s+/g, " ").trim();
+  const tail = kept.join(" ");
+  const budget = Math.max(0, limit - (tail ? tail.length + 1 : 0));
+  if (head.length > budget) head = `${head.slice(0, Math.max(0, budget - 1)).trimEnd()}…`;
+  return [head, tail].filter(Boolean).join(" ");
+}
+
 export function smsEnabled(env: {
   SMS_ENABLED?: string;
   TWILIO_ACCOUNT_SID?: string;
@@ -102,23 +119,40 @@ export const SMS_CAPTAIN_ADD_CONSENT = "Only add numbers of players who agreed t
 
 export const SMS_STOP = "Reply STOP to opt out.";
 
-export const SMS_HELP =
-  "Open Skate: pickup hockey skate texts. Contact rhodeislandimage@gmail.com. Reply STOP to opt out.";
+/**
+ * Opener on every outbound text. Toll-free US SMS cannot set a sender name,
+ * so the body has to say who it is. Change this in one place.
+ */
+export const SMS_OPENER = "🏒 Open Skate:";
+
+/** Invite texts only. Players save the toll-free number as Open Skate. */
+export const SMS_SAVE_CONTACT = "Save us: openskate.org/contact.vcf";
+
+const BRAND_AT_START = /^(?:🏒\s*)?open skate\b/i;
+
+/** True when the text already begins with the brand, with or without the hockey emoji. */
+export function startsWithSmsBrand(body: string): boolean {
+  return BRAND_AT_START.test(body.replace(/\s+/g, " ").trim());
+}
+
+/** Prefix the opener unless the text already starts with the brand. */
+export function withSmsOpener(body: string): string {
+  const text = body.replace(/\s+/g, " ").trim();
+  if (!text) return SMS_OPENER;
+  if (startsWithSmsBrand(text)) return text;
+  return `${SMS_OPENER} ${text}`;
+}
+
+export const SMS_HELP = `${SMS_OPENER} Pickup hockey skate texts. Contact rhodeislandimage@gmail.com. Reply STOP to opt out.`;
 
 /** Brand every text, and put the opt-out line on the first text a number receives. */
 export function ensureSmsCompliance(body: string, options?: { includeStop?: boolean }): string {
-  let text = body.replace(/\s+/g, " ").trim();
-  if (!/open skate/i.test(text)) text = `Open Skate: ${text}`;
+  const text = withSmsOpener(body);
   const needStop = Boolean(options?.includeStop) && !/reply stop to opt out/i.test(text);
-  if (!needStop) return fitSms(text);
-  const withStop = `${text} ${SMS_STOP}`;
-  if (withStop.length <= SMS_MAX) return withStop;
-  const url = text.match(/https?:\/\/\S+/)?.[0];
-  const reserved = SMS_STOP.length + 1 + (url ? url.length + 1 : 0);
-  const budget = Math.max(0, SMS_MAX - reserved);
-  let head = (url ? text.replace(url, "") : text).replace(/\s+/g, " ").trim();
-  if (head.length > budget) head = `${head.slice(0, Math.max(0, budget - 1)).trimEnd()}…`;
-  return [head, url, SMS_STOP].filter(Boolean).join(" ");
+  const full = needStop ? `${text} ${SMS_STOP}` : text;
+  const url = full.match(/https?:\/\/\S+/)?.[0] ?? "";
+  const preserve = [url, full.includes(SMS_SAVE_CONTACT) ? SMS_SAVE_CONTACT : "", full.includes(SMS_STOP) ? SMS_STOP : ""].filter(Boolean);
+  return fitSmsPreserving(full, preserve);
 }
 
 export function planInbound(
@@ -130,11 +164,16 @@ export function planInbound(
       setOptOut: true,
       rosterStatus: null,
       claimPaid: false,
-      reply: "You're opted out of Open Skate texts. Reply START to opt back in.",
+      reply: `${SMS_OPENER} You're opted out of Open Skate texts. Reply START to opt back in.`,
     };
   }
   if (intent.kind === "opt_in") {
-    return { setOptOut: false, rosterStatus: null, claimPaid: false, reply: "You're opted back in to Open Skate texts." };
+    return {
+      setOptOut: false,
+      rosterStatus: null,
+      claimPaid: false,
+      reply: `${SMS_OPENER} You're opted back in to Open Skate texts.`,
+    };
   }
   if (intent.kind === "help") {
     return { setOptOut: null, rosterStatus: null, claimPaid: false, reply: SMS_HELP };
@@ -144,7 +183,7 @@ export function planInbound(
       setOptOut: null,
       rosterStatus: null,
       claimPaid: true,
-      reply: "Got it. Your captain still confirms when the payment shows up.",
+      reply: `${SMS_OPENER} Got it. Your captain still confirms when the payment shows up.`,
     };
   }
   if (intent.kind === "reply") {
@@ -153,14 +192,16 @@ export function planInbound(
         setOptOut: null,
         rosterStatus: null,
         claimPaid: false,
-        reply: "Open Skate couldn't find an open invite for this number. Use the link in your last text. Reply HELP for options.",
+        reply: fitSms(
+          `${SMS_OPENER} Couldn't find an open invite for this number. Use the link in your last text. Reply HELP for options.`,
+        ),
       };
     }
     return {
       setOptOut: null,
       rosterStatus: null,
       claimPaid: false,
-      reply: fitSms(`Confirm in or out on your link: ${invite.confirmUrl}`),
+      reply: fitSms(`${SMS_OPENER} Confirm in or out on your link: ${invite.confirmUrl}`),
     };
   }
   const link = invite ? ` ${invite.confirmUrl}` : "";
@@ -168,7 +209,7 @@ export function planInbound(
     setOptOut: null,
     rosterStatus: null,
     claimPaid: false,
-    reply: fitSms(`Open Skate couldn't match that. Use your link.${link} Reply HELP for options.`),
+    reply: fitSms(`${SMS_OPENER} Couldn't match that. Use your link.${link} Reply HELP for options.`),
   };
 }
 
@@ -183,14 +224,13 @@ export function inviteSms(input: {
   const team = input.teamLabel ? ` Team ${input.teamLabel}.` : "";
   const role = input.roleLine ? ` ${input.roleLine}` : "";
   const pay = input.paymentLine ? ` ${input.paymentLine}` : "";
-  return fitSms(
-    `Open Skate: you're on for ${input.whenShort} at ${input.rinkName}.${team}${role}${pay} Confirm: ${input.confirmUrl}`,
-  );
+  const text = `${SMS_OPENER} You're on the list for ${input.whenShort} at ${input.rinkName}.${team}${role}${pay} Confirm: ${input.confirmUrl} ${SMS_SAVE_CONTACT}`;
+  return fitSmsPreserving(text, [input.confirmUrl, SMS_SAVE_CONTACT]);
 }
 
 /** Automatic notice when a captain or admin cancels a skate. */
 export function cancellationSms(input: { whenShort: string; rinkName: string }): string {
-  return fitSms(`Open Skate: ${input.whenShort} at ${input.rinkName} is cancelled.`);
+  return fitSms(`${SMS_OPENER} ${input.whenShort} at ${input.rinkName} is cancelled.`);
 }
 
 /** Captain-typed blast. Empty input sends nothing. Longer text is clipped to one message. */
@@ -199,17 +239,18 @@ export const BLAST_MAX = 240;
 export function blastText(body: string): string | null {
   const text = body.replace(/\s+/g, " ").trim();
   if (!text) return null;
-  if (text.length <= BLAST_MAX) return text;
-  return `${text.slice(0, BLAST_MAX - 1).trimEnd()}…`;
+  const branded = withSmsOpener(text);
+  if (branded.length <= BLAST_MAX) return branded;
+  return `${branded.slice(0, BLAST_MAX - 1).trimEnd()}…`;
 }
 
 export function noticeSms(input: { detail: string; whenShort: string; rinkName: string; link?: string | null }): string {
   const link = input.link ? ` ${input.link}` : "";
-  return fitSms(`Open Skate: ${input.detail} ${input.whenShort} at ${input.rinkName}.${link}`);
+  return fitSms(`${SMS_OPENER} ${input.detail} ${input.whenShort} at ${input.rinkName}.${link}`);
 }
 
 export function weeklySms(input: { groupName: string; lines: string[] }): string {
-  return fitSms([`Open Skate: ${input.groupName} this week:`, ...input.lines, SMS_STOP].join(" "));
+  return fitSms([`${SMS_OPENER} ${input.groupName} this week:`, ...input.lines, SMS_STOP].join(" "));
 }
 
 export function captainRequestSms(input: {
@@ -220,7 +261,7 @@ export function captainRequestSms(input: {
   reviewUrl: string;
 }): string {
   const who = input.role === "goalie" ? "Goalie request" : "Skater request";
-  return fitSms(`Open Skate: ${who}: ${input.name} for ${input.whenShort} (${input.title}). Review: ${input.reviewUrl}`);
+  return fitSms(`${SMS_OPENER} ${who}: ${input.name} for ${input.whenShort} (${input.title}). Review: ${input.reviewUrl}`);
 }
 
 export type SmsIndicator = "sent" | "delivered" | "failed" | "opted_out";

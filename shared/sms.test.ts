@@ -7,6 +7,8 @@ import {
   cancellationSms,
   SMS_HELP,
   SMS_MAX,
+  SMS_OPENER,
+  SMS_SAVE_CONTACT,
   SMS_SPOT_CONSENT,
   captainRequestSms,
   chooseChannel,
@@ -102,6 +104,7 @@ describe("inbound replies", () => {
   it("points an IN or OUT text at the confirm link and does not change status", () => {
     const inn = planInbound({ kind: "reply", status: "in" }, invite);
     expect(inn.rosterStatus).toBeNull();
+    expect(inn.reply.startsWith(SMS_OPENER)).toBe(true);
     expect(inn.reply).toContain(invite.confirmUrl);
     expect(inn.reply.toLowerCase()).not.toContain("you're in");
     expect(inn.reply.length).toBeLessThanOrEqual(SMS_MAX);
@@ -118,7 +121,9 @@ describe("inbound replies", () => {
 
     const stopped = planInbound({ kind: "opt_out" }, invite);
     expect(stopped.setOptOut).toBe(true);
+    expect(stopped.reply.startsWith(SMS_OPENER)).toBe(true);
     expect(stopped.reply.toLowerCase()).toContain("opted out");
+    expect(stopped.reply).toContain("Reply START");
 
     const started = planInbound({ kind: "opt_in" }, null);
     expect(started.setOptOut).toBe(false);
@@ -147,7 +152,9 @@ describe("outbound texts", () => {
     });
     expect(body.length).toBeLessThanOrEqual(SMS_MAX);
     expect(body).toContain("https://open-skate.vercel.app/confirm/cfm_matt");
+    expect(body).toContain(SMS_SAVE_CONTACT);
     expect(body).toContain("Thayer Arena");
+    expect(body.startsWith(SMS_OPENER)).toBe(true);
     expect(body).not.toContain("Reply IN or OUT");
     expect(
       inviteSms({
@@ -158,7 +165,9 @@ describe("outbound texts", () => {
         paymentLine: null,
         confirmUrl: "https://openskate.org/confirm/example",
       }),
-    ).toBe("Open Skate: you're on for Thu, Nov 5, 8:00 PM at Levy Rink. Team White. Confirm: https://openskate.org/confirm/example");
+    ).toBe(
+      `${SMS_OPENER} You're on the list for Thu, Nov 5, 8:00 PM at Levy Rink. Team White. Confirm: https://openskate.org/confirm/example ${SMS_SAVE_CONTACT}`,
+    );
   });
 
   it("distinguishes a goalie request from a skater request", () => {
@@ -176,8 +185,8 @@ describe("outbound texts", () => {
       title: "Thursday B",
       reviewUrl: "https://open-skate.vercel.app/app/requests",
     });
-    expect(goalie.startsWith("Open Skate: Goalie request:")).toBe(true);
-    expect(skater.startsWith("Open Skate: Skater request:")).toBe(true);
+    expect(goalie.startsWith(`${SMS_OPENER} Goalie request:`)).toBe(true);
+    expect(skater.startsWith(`${SMS_OPENER} Skater request:`)).toBe(true);
     expect(goalie).toContain("Open Skate");
     expect(goalie.length).toBeLessThanOrEqual(SMS_MAX);
     expect(fitSms("short")).toBe("short");
@@ -185,12 +194,15 @@ describe("outbound texts", () => {
 
   it("names the rink in a cancellation text", () => {
     const text = cancellationSms({ whenShort: "Thu, Nov 5, 8:00 PM", rinkName: "Thayer Arena" });
-    expect(text).toBe("Open Skate: Thu, Nov 5, 8:00 PM at Thayer Arena is cancelled.");
+    expect(text).toBe(`${SMS_OPENER} Thu, Nov 5, 8:00 PM at Thayer Arena is cancelled.`);
     expect(text.length).toBeLessThanOrEqual(SMS_MAX);
   });
 
   it("keeps a captain blast and drops an empty one", () => {
-    expect(blastText("  Thursday skate is cancelled.  ")).toBe("Thursday skate is cancelled.");
+    expect(blastText("  Thursday skate is cancelled.  ")).toBe(`${SMS_OPENER} Thursday skate is cancelled.`);
+    expect(blastText(`${SMS_OPENER} Ice moved to 9.`)).toBe(`${SMS_OPENER} Ice moved to 9.`);
+    expect(blastText("Open Skate: Ice moved to 9.")).toBe("Open Skate: Ice moved to 9.");
+    expect(blastText("  open skate: already branded")).toBe("open skate: already branded");
     expect(blastText("   ")).toBeNull();
     const long = "Cancelled. ".repeat(40);
     const clipped = blastText(long);
@@ -211,22 +223,32 @@ describe("sms consent copy", () => {
 
 describe("sms compliance", () => {
   it("brands every text and adds STOP only on the first one", () => {
-    expect(ensureSmsCompliance("Goalie request: Alex.")).toBe("Open Skate: Goalie request: Alex.");
-    expect(ensureSmsCompliance("Open Skate: you're on.", { includeStop: true })).toBe(
-      "Open Skate: you're on. Reply STOP to opt out.",
+    expect(ensureSmsCompliance("Goalie request: Alex.")).toBe(`${SMS_OPENER} Goalie request: Alex.`);
+    expect(ensureSmsCompliance(`${SMS_OPENER} you're on.`, { includeStop: true })).toBe(
+      `${SMS_OPENER} you're on. Reply STOP to opt out.`,
     );
     expect(ensureSmsCompliance("Open Skate: you're on. Reply STOP to opt out.", { includeStop: true })).toBe(
       "Open Skate: you're on. Reply STOP to opt out.",
     );
+    expect(ensureSmsCompliance(`${SMS_OPENER} you're on. Reply STOP to opt out.`, { includeStop: true })).toBe(
+      `${SMS_OPENER} you're on. Reply STOP to opt out.`,
+    );
     const long = ensureSmsCompliance(`${"Payment details ".repeat(40)} https://open-skate.vercel.app/confirm/tok`, {
       includeStop: true,
     });
-    expect(long).toContain("Open Skate");
+    expect(long.startsWith(SMS_OPENER)).toBe(true);
     expect(long).toContain("https://open-skate.vercel.app/confirm/tok");
     expect(long).toContain("Reply STOP to opt out.");
     expect(long.length).toBeLessThanOrEqual(SMS_MAX);
+    const inviteWithStop = ensureSmsCompliance(
+      `You're on the list. Confirm: https://openskate.org/confirm/example ${SMS_SAVE_CONTACT}`,
+      { includeStop: true },
+    );
+    expect(inviteWithStop).toContain("https://openskate.org/confirm/example");
+    expect(inviteWithStop).toContain(SMS_SAVE_CONTACT);
+    expect(inviteWithStop.endsWith("Reply STOP to opt out.")).toBe(true);
     expect(SMS_HELP).toBe(
-      "Open Skate: pickup hockey skate texts. Contact rhodeislandimage@gmail.com. Reply STOP to opt out.",
+      `${SMS_OPENER} Pickup hockey skate texts. Contact rhodeislandimage@gmail.com. Reply STOP to opt out.`,
     );
   });
 });

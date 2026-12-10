@@ -1,5 +1,5 @@
 import { formatUsd } from "./format";
-import { fitSms } from "./sms";
+import { fitSms, SMS_OPENER } from "./sms";
 import type { PaymentMethod, RosterStatus } from "./types";
 
 export type ChargeStatus = "unpaid" | "paid" | "waived" | "void";
@@ -92,14 +92,14 @@ export function paymentReminderText(input: {
   const how = input.instructions?.trim()
     ? `Pay cash at the rink, or ${input.instructions.trim()}`
     : "Pay cash at the rink, or Venmo the captain.";
-  return fitSms(`Open Skate: you owe ${formatUsd(input.owedCents)}. ${lines.join(". ")}. ${how} Reply PAID after you send it.`);
+  return fitSms(`${SMS_OPENER} You owe ${formatUsd(input.owedCents)}. ${lines.join(". ")}. ${how} Reply PAID after you send it.`);
 }
 
 export function paidClaimText(input: { playerName: string; owedCents: number; reviewUrl: string }): string {
-  return fitSms(`Open Skate: ${input.playerName} says they paid ${formatUsd(input.owedCents)}. Confirm it: ${input.reviewUrl}`);
+  return fitSms(`${SMS_OPENER} ${input.playerName} says they paid ${formatUsd(input.owedCents)}. Confirm it: ${input.reviewUrl}`);
 }
 
 export function paidClaimReply(captainName: string, owedCents: number): string {
-  if (owedCents <= 0) return "Open Skate: got it. Your captain still confirms when the payment shows up.";
-  return fitSms(`Open Skate: got it. ${captainName} will confirm your ${formatUsd(owedCents)} payment.`);
+  if (owedCents <= 0) return `${SMS_OPENER} Got it. Your captain still confirms when the payment shows up.`;
+  return fitSms(`${SMS_OPENER} Got it. ${captainName} will confirm your ${formatUsd(owedCents)} payment.`);
 }
