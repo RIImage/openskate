@@ -12,7 +12,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "bootstrap:admin": "node scripts/bootstrap-admin.mjs",
-    "seed:sample": "node scripts/seed-sample.mjs"
+    "seed:sample": "node scripts/seed-sample.mjs",
+    "deploy": "bash scripts/deploy.sh production",
+    "deploy:preview": "bash scripts/deploy.sh preview"
   },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.0",
