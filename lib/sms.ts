@@ -2,7 +2,7 @@ import "server-only";
 
 import twilio from "twilio";
 import { configuredPublicOrigin, webhookOrigin } from "@/lib/env";
-import { twilioReady, twilioWebhookUrl } from "@/shared/sms";
+import { gsmSafe, twilioReady, twilioWebhookUrl } from "@/shared/sms";
 
 export function validateTwilioRequest(url: string, params: Record<string, string>, signature: string | null): boolean {
   const token = process.env.TWILIO_AUTH_TOKEN;
@@ -33,7 +33,7 @@ export async function readTwilioForm(request: Request): Promise<Record<string, s
 }
 
 export function twiml(message: string | null): Response {
-  const inner = message ? `<Message>${escapeXml(message)}</Message>` : "";
+  const inner = message ? `<Message>${escapeXml(gsmSafe(message))}</Message>` : "";
   const xml = `<?xml version="1.0" encoding="UTF-8"?><Response>${inner}</Response>`;
   return new Response(xml, { status: 200, headers: { "Content-Type": "text/xml" } });
 }
@@ -46,7 +46,8 @@ function escapeXml(value: string): string {
 }
 
 /** Send one SMS. Never throws. Missing credentials return a mock id so local dev can log the attempt. */
-export async function sendTwilioSms(to: string, body: string): Promise<{ sid: string | null; error: string | null; mock: boolean }> {
+export async function sendTwilioSms(to: string, rawBody: string): Promise<{ sid: string | null; error: string | null; mock: boolean }> {
+  const body = gsmSafe(rawBody);
   const sid = process.env.TWILIO_ACCOUNT_SID;
   const token = process.env.TWILIO_AUTH_TOKEN;
   const from = process.env.TWILIO_FROM_NUMBER;

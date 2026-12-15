@@ -70,13 +70,13 @@ export function BlastComposer({
         placeholder="Type a message, or tap Put who's in here to send the teams."
       />
       <p className={`text-xs ${over ? "text-amber-800" : "text-slate-500"}`}>
-        {preview.length}/{BLAST_MAX} characters · about {texts} text{texts === 1 ? "" : "s"} per player
+        {preview.length}/{BLAST_MAX} characters · about {texts} text{texts === 1 ? "" : "s"} per player · {texts * recipients} total
         {over ? " · long messages are cut at the limit" : ""}
       </p>
       {asking ? (
         <div className="grid gap-2 rounded-2xl bg-amber-50 p-3 ring-1 ring-amber-200" role="alertdialog" aria-label="Confirm blast">
           <p className="text-sm">
-            Text this to everyone on the skate ({recipients})? Opted-out numbers are skipped. Players with no mobile get email.
+            Text this to the {recipients} player{recipients === 1 ? "" : "s"} who {recipients === 1 ? "is" : "are"} In or Pending? Players marked Out and opted-out numbers are skipped. Players with no mobile get email.
           </p>
           <div className="flex flex-wrap gap-2">
             <SubmitButton size="sm" variant="puck" pendingLabel="Sending…">

@@ -1,6 +1,29 @@
 import type { NotifyStatus, PlayerRole } from "./types";
 
-export const SMS_MAX = 320;
+/** Three dots, not "…": the single character is outside the cheap SMS alphabet. */
+const ELLIPSIS = "...";
+
+/** Characters we write ourselves that are outside the GSM-7 SMS alphabet, and their plain stand-ins. */
+const GSM_SWAPS: Array<[RegExp, string]> = [
+  [/[\u00b7\u2022]/g, "-"],
+  [/\u2026/g, "..."],
+  [/[\u2018\u2019\u201b\u2032]/g, "'"],
+  [/[\u201c\u201d\u201f\u2033]/g, '"'],
+  [/[\u2013\u2014\u2212]/g, "-"],
+  [/\u00a0/g, " "],
+];
+
+/** Swap punctuation that would force a text into expensive Unicode. Leaves emoji people type alone. */
+export function gsmSafe(body: string): string {
+  return GSM_SWAPS.reduce((text, [pattern, plain]) => text.replace(pattern, plain), body);
+}
+
+// Basic GSM-7 alphabet plus the extension table (which counts double).
+const GSM_BASIC = "@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞÆæßÉ !\"#¤%&'()*+,-./0123456789:;<=>?¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§¿abcdefghijklmnopqrstuvwxyzäöñüà";
+const GSM_EXTENDED = "^{}\\[~]|€";
+
+/** Two billed texts of plain GSM text (153 characters each once split). */
+export const SMS_MAX = 306;
 
 /** Collapse whitespace and keep the text under one SMS segment pair, preserving a link when present. */
 export function fitSms(body: string, limit = SMS_MAX): string {
@@ -10,10 +33,10 @@ export function fitSms(body: string, limit = SMS_MAX): string {
   if (url && url.length < limit - 8) {
     const room = limit - url.length - 1;
     const head = text.replace(url, "").replace(/\s+/g, " ").trim();
-    const clipped = head.length > room ? `${head.slice(0, Math.max(0, room - 1)).trimEnd()}…` : head;
+    const clipped = head.length > room ? `${head.slice(0, Math.max(0, room - ELLIPSIS.length)).trimEnd()}${ELLIPSIS}` : head;
     return `${clipped} ${url}`.trim();
   }
-  return `${text.slice(0, Math.max(0, limit - 1)).trimEnd()}…`;
+  return `${text.slice(0, Math.max(0, limit - ELLIPSIS.length)).trimEnd()}${ELLIPSIS}`;
 }
 
 /**
@@ -29,7 +52,7 @@ export function fitSmsPreserving(body: string, preserve: string[], limit = SMS_M
   head = head.replace(/\s+/g, " ").trim();
   const tail = kept.join(" ");
   const budget = Math.max(0, limit - (tail ? tail.length + 1 : 0));
-  if (head.length > budget) head = `${head.slice(0, Math.max(0, budget - 1)).trimEnd()}…`;
+  if (head.length > budget) head = `${head.slice(0, Math.max(0, budget - ELLIPSIS.length)).trimEnd()}${ELLIPSIS}`;
   return [head, tail].filter(Boolean).join(" ");
 }
 
@@ -123,7 +146,11 @@ export const SMS_STOP = "Reply STOP to opt out.";
  * Opener on every outbound text. Toll-free US SMS cannot set a sender name,
  * so the body has to say who it is. Change this in one place.
  */
-export const SMS_OPENER = "🏒 Open Skate:";
+/**
+ * Plain-text brand. No emoji: one emoji switches a text to Unicode, which fits
+ * 70 characters per billed text instead of 160 and roughly doubles the cost.
+ */
+export const SMS_OPENER = "Open Skate:";
 
 /** Invite texts only. Players save the toll-free number as Open Skate. */
 export const SMS_SAVE_CONTACT = "Save us: openskate.org/contact.vcf";
@@ -146,7 +173,8 @@ export function withSmsOpener(body: string): string {
 export const SMS_HELP = `${SMS_OPENER} Pickup hockey skate texts. Contact rhodeislandimage@gmail.com. Reply STOP to opt out.`;
 
 /** Brand every text, and put the opt-out line on the first text a number receives. */
-export function ensureSmsCompliance(body: string, options?: { includeStop?: boolean; keepLines?: boolean; limit?: number }): string {
+export function ensureSmsCompliance(rawBody: string, options?: { includeStop?: boolean; keepLines?: boolean; limit?: number }): string {
+  const body = gsmSafe(rawBody);
   if (options?.keepLines) {
     const tidy = tidyLines(body);
     const text = !tidy ? SMS_OPENER : startsWithSmsBrand(tidy) ? tidy : `${SMS_OPENER} ${tidy}`;
@@ -154,7 +182,7 @@ export function ensureSmsCompliance(body: string, options?: { includeStop?: bool
     const tail = needStop ? `\n${SMS_STOP}` : "";
     const limit = options.limit ?? SMS_MAX;
     const room = limit - tail.length;
-    const head = text.length > room ? `${text.slice(0, Math.max(0, room - 1)).trimEnd()}…` : text;
+    const head = text.length > room ? `${text.slice(0, Math.max(0, room - ELLIPSIS.length)).trimEnd()}${ELLIPSIS}` : text;
     return `${head}${tail}`;
   }
   const text = withSmsOpener(body);
@@ -269,23 +297,35 @@ export function tidyLines(body: string): string {
 }
 
 export function blastText(body: string): string | null {
-  const text = tidyLines(body);
+  const text = tidyLines(gsmSafe(body));
   if (!text) return null;
   const branded = startsWithSmsBrand(text) ? text : `${SMS_OPENER} ${text}`;
   if (branded.length <= BLAST_MAX) return branded;
-  return `${branded.slice(0, BLAST_MAX - 1).trimEnd()}…`;
+  return `${branded.slice(0, BLAST_MAX - ELLIPSIS.length).trimEnd()}${ELLIPSIS}`;
 }
 
 /**
- * Rough count of the texts a message is billed as. Every Open Skate text starts
- * with an emoji, so carriers send it as Unicode: 70 characters fit in one text,
- * 67 per part once it is split.
+ * Rough count of the texts a message is billed as. Plain GSM text fits 160
+ * characters in one text and 153 per part; anything else (an emoji, say)
+ * makes it Unicode: 70 in one, 67 per part.
  */
 export function smsSegments(body: string): number {
-  const units = body.length;
-  if (units === 0) return 0;
-  if (units <= 70) return 1;
-  return Math.ceil(units / 67);
+  if (!body) return 0;
+  let gsmUnits = 0;
+  let unicode = false;
+  for (const char of body) {
+    if (GSM_BASIC.includes(char)) gsmUnits += 1;
+    else if (GSM_EXTENDED.includes(char)) gsmUnits += 2;
+    else {
+      unicode = true;
+      break;
+    }
+  }
+  if (unicode) {
+    const units = body.length;
+    return units <= 70 ? 1 : Math.ceil(units / 67);
+  }
+  return gsmUnits <= 160 ? 1 : Math.ceil(gsmUnits / 153);
 }
 
 export function noticeSms(input: { detail: string; whenShort: string; rinkName: string; link?: string | null }): string {

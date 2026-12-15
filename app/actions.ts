@@ -544,9 +544,10 @@ export async function sendSkateBlast(formData: FormData) {
   if (!skate || (profile.role !== "admin" && skate.captainId !== profile.id)) redirect("/app");
   const rink = await repo.getRink(skate.rinkId);
   if (!rink) redirect("/app");
-  const roster = await repo.listRoster(skateId);
+  // Players marked Out already said no; don't text them the teams.
+  const roster = (await repo.listRoster(skateId)).filter((row) => row.status !== "out");
   if (!roster.length) {
-    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent("Nobody is on this skate.")}`);
+    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent("Nobody on this skate is In or Pending.")}`);
   }
   const messages = [];
   for (const row of roster) {

@@ -13,6 +13,7 @@ import {
   captainRequestSms,
   chooseChannel,
   ensureSmsCompliance,
+  gsmSafe,
   fitSms,
   inviteReplySms,
   inviteSms,
@@ -24,6 +25,7 @@ import {
   smsIndicator,
   twilioWebhookUrl,
 } from "./sms";
+import { whosInPlainText } from "./roster";
 
 const invite = {
   whenShort: "Thu, Nov 5, 8:00 PM",
@@ -219,7 +221,7 @@ describe("outbound texts", () => {
     const clipped = blastText(long);
     expect(clipped).not.toBeNull();
     expect(clipped!.length).toBeLessThanOrEqual(BLAST_MAX);
-    expect(clipped!.endsWith("…")).toBe(true);
+    expect(clipped!.endsWith("...")).toBe(true);
   });
 });
 
@@ -247,12 +249,36 @@ describe("long blasts", () => {
     expect(ensureSmsCompliance("a\n\nb")).toBe(`${SMS_OPENER} a b`);
   });
 
-  it("estimates billed texts", () => {
+  it("estimates billed texts for plain and Unicode text", () => {
     expect(smsSegments("")).toBe(0);
-    expect(smsSegments("x".repeat(70))).toBe(1);
-    expect(smsSegments("x".repeat(71))).toBe(2);
-    expect(smsSegments("x".repeat(134))).toBe(2);
-    expect(smsSegments("x".repeat(135))).toBe(3);
+    expect(smsSegments("x".repeat(160))).toBe(1);
+    expect(smsSegments("x".repeat(161))).toBe(2);
+    expect(smsSegments("x".repeat(306))).toBe(2);
+    expect(smsSegments("x".repeat(307))).toBe(3);
+    expect(smsSegments("[".repeat(80))).toBe(1);
+    expect(smsSegments("[".repeat(81))).toBe(2);
+    expect(smsSegments(`🏒${"x".repeat(68)}`)).toBe(1);
+    expect(smsSegments(`🏒${"x".repeat(69)}`)).toBe(2);
+  });
+
+  it("keeps every text we write in the cheap alphabet", () => {
+    expect(SMS_OPENER).toBe("Open Skate:");
+    expect(gsmSafe("White · White … it’s “on” – go")).toBe(`White - White ... it's "on" - go`);
+    const roster = whosInPlainText({
+      title: "Thu Skate",
+      whenLabel: "Thursday, December 17 at 8:30 PM ET",
+      rinkName: "Thayer Arena",
+      teams: [{ id: "t1", label: "White · White" }],
+      players: [{ fullName: "Ana Ruiz", role: "skater", teamId: "t1" }],
+    });
+    const sent = ensureSmsCompliance(blastText(roster)!, { includeStop: true, keepLines: true, limit: BLAST_MAX + 40 });
+    expect(smsSegments(sent)).toBe(1);
+    expect(smsSegments(ensureSmsCompliance("x".repeat(400)))).toBe(2);
+    expect(ensureSmsCompliance("x".repeat(400)).endsWith("...")).toBe(true);
+  });
+
+  it("still recognizes texts branded with the old emoji opener", () => {
+    expect(blastText("🏒 Open Skate: Ice moved to 9.")).toBe("🏒 Open Skate: Ice moved to 9.");
   });
 });
 

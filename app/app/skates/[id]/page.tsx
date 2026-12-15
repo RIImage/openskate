@@ -190,7 +190,7 @@ export default async function RosterPage({
       <p className="text-xs text-slate-500">
         Texts everyone on this skate who is not marked out, every time you press it, including players who already got a link. Opted-out numbers are skipped. A player with no mobile number gets email. Team, jersey, and roster changes do not text anyone. A failed text stays on the roster and does not stop this page.
       </p>
-      <BlastComposer action={sendSkateBlast} skateId={skate.id} whosIn={whosIn} recipients={roster.length} />
+      <BlastComposer action={sendSkateBlast} skateId={skate.id} whosIn={whosIn} recipients={invitees} />
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <h2 className="font-semibold">Payments</h2>
         <p className="mt-1 text-sm">
