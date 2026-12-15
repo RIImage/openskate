@@ -1,0 +1,8 @@
+# Never upload local secrets, the demo database, or build leftovers.
+.env*
+!.env.example
+data/
+.vercel/
+.next/
+node_modules/
+coverage/

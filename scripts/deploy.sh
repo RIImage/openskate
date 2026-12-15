@@ -68,12 +68,20 @@ npm run lint
 npx tsc --noEmit
 npm test
 
-vercel() { npx --yes vercel@latest "$@" --token="$VERCEL_TOKEN"; }
-
 flag=""
 [ "$target" = "production" ] && flag="--prod"
 
-vercel pull --yes --environment="$target"
-vercel build $flag
-url=$(vercel deploy --prebuilt $flag)
+# Vercel builds it: sensitive env vars (Supabase) are only readable there.
+url=$(npx --yes vercel@latest deploy $flag --yes --token="$VERCEL_TOKEN")
 echo "Deployed ($target): $url"
+
+if [ "$target" = "production" ]; then
+  sleep 10
+  for path in / /skates /admin; do
+    if curl -s "https://openskate.org$path" | grep -qi "something went sideways"; then
+      echo "BROKEN: $path shows the error page. Roll back in Vercel -> Deployments -> Promote." >&2
+      exit 1
+    fi
+  done
+  echo "Live pages OK."
+fi

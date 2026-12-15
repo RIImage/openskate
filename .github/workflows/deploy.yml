@@ -60,7 +60,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Pick target
         if: steps.secrets.outputs.ready == 'true'
@@ -74,19 +73,14 @@ jobs:
             echo "flag=" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Pull Vercel settings and env vars
-        if: steps.secrets.outputs.ready == 'true'
-        run: npx --yes vercel@latest pull --yes --environment=${{ steps.target.outputs.env }} --token="$VERCEL_TOKEN"
-
-      - name: Build
-        if: steps.secrets.outputs.ready == 'true'
-        run: npx --yes vercel@latest build ${{ steps.target.outputs.flag }} --token="$VERCEL_TOKEN"
-
-      - name: Deploy
+      # Build on Vercel, not here. The Supabase keys are "sensitive" in Vercel,
+      # and Vercel never hands sensitive values to outside builds: a local
+      # `vercel build` silently gets blank values and the site breaks.
+      - name: Deploy (Vercel builds it)
         if: steps.secrets.outputs.ready == 'true'
         id: deploy
         run: |
-          url=$(npx --yes vercel@latest deploy --prebuilt ${{ steps.target.outputs.flag }} --token="$VERCEL_TOKEN")
+          url=$(npx --yes vercel@latest deploy ${{ steps.target.outputs.flag }} --yes --token="$VERCEL_TOKEN")
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "### Deployed (${{ steps.target.outputs.env }})" >> "$GITHUB_STEP_SUMMARY"
           echo "$url" >> "$GITHUB_STEP_SUMMARY"
@@ -95,8 +89,16 @@ jobs:
         if: steps.secrets.outputs.ready == 'true' && steps.target.outputs.env == 'production'
         run: |
           sleep 10
-          for path in / /skates /how-it-works; do
+          # The error page also answers 200, so look at the page itself.
+          fail=0
+          for path in / /skates /how-it-works /admin; do
+            body=$(curl -s "https://openskate.org$path")
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://openskate.org$path")
-            echo "$path -> $code"
-            [ "$code" = "200" ] || exit 1
+            if [ "$code" != "200" ] || echo "$body" | grep -qi "something went sideways"; then
+              echo "::error::$path is broken (HTTP $code)"
+              fail=1
+            else
+              echo "$path ok"
+            fi
           done
+          exit $fail
