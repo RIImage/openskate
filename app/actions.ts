@@ -13,9 +13,9 @@ import { summarizeDeliveries } from "@/shared/notify-rules";
 import { paidClaimReply, paidClaimText } from "@/shared/charges";
 import { blastText, captainRequestSms } from "@/shared/sms";
 import { parsePaymentMethod } from "@/shared/payments";
-import { captainRequestSubject, parseGoaliePriceMode, parsePlayerRole, priceForRole, roleLabel, roleSpotLine } from "@/shared/roster";
+import { captainRequestSubject, findSameSlot, parseGoaliePriceMode, parsePlayerRole, priceForRole, roleLabel, roleSpotLine } from "@/shared/roster";
 import { dollarsToCents } from "@/shared/format";
-import { addMinutes, formatWhenShort, parseNyLocal } from "@/shared/time";
+import { addEasternDays, addMinutes, formatWhenShort, parseNyLocal } from "@/shared/time";
 import { adminSignInError } from "@/shared/password-reset";
 import { SKILL_LEVELS, type RosterStatus, type SkillLevel } from "@/shared/types";
 
@@ -227,11 +227,23 @@ export async function updateSkateAction(formData: FormData) {
 export async function copySkateNextWeekAction(formData: FormData) {
   const { repo, profile } = await captain();
   const skateId = String(formData.get("skateId") ?? "");
+  if (formData.get("confirm") !== "yes") {
+    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent("Confirm before copying this skate to next week.")}`);
+  }
   try {
+    const source = await repo.getSkate(skateId);
+    if (!source || (profile.role !== "admin" && source.captainId !== profile.id)) redirect("/app");
+    const existing = findSameSlot(await repo.listCaptainSkates(source.captainId), {
+      rinkId: source.rinkId,
+      startsAt: addEasternDays(source.startsAt, 7),
+    });
+    if (existing) {
+      redirect(`/app/skates/${existing.id}?notice=${encodeURIComponent("Next week's skate already exists. Opened it instead of making another.")}`);
+    }
     const skate = await repo.copySkateNextWeek(skateId, profile.id);
     revalidatePath("/app");
     revalidatePath("/");
-    redirect(`/app/skates/${skate.id}`);
+    redirect(`/app/skates/${skate.id}?notice=${encodeURIComponent("Created next week's skate. Nobody was texted.")}`);
   } catch (error) {
     unstable_rethrow(error);
     redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(message(error))}`);
@@ -241,6 +253,9 @@ export async function copySkateNextWeekAction(formData: FormData) {
 export async function deleteSkateAction(formData: FormData) {
   const { repo, profile } = await captain();
   const skateId = String(formData.get("skateId") ?? "");
+  if (formData.get("confirm") !== "yes") {
+    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent("Confirm before deleting this skate.")}`);
+  }
   try {
     await repo.deleteSkate(skateId, profile.id);
   } catch (error) {
@@ -413,6 +428,9 @@ export async function setSkateStatus(formData: FormData) {
   const id = String(formData.get("skateId") ?? "");
   const status = String(formData.get("status") ?? "");
   if (status !== "cancelled" && status !== "scheduled" && status !== "completed") return;
+  if (status === "cancelled" && formData.get("confirm") !== "yes") {
+    redirect(`/app/skates/${id}?notice=${encodeURIComponent("Confirm before cancelling. Cancelling texts the whole roster.")}`);
+  }
   const before = await repo.getSkate(id);
   if (!before || (profile.role !== "admin" && before.captainId !== profile.id)) redirect("/app");
   await repo.setSkateStatus(id, profile.id, status);
@@ -516,6 +534,9 @@ export async function sendSkateBlast(formData: FormData) {
   const { repo, profile } = await captain();
   const skateId = String(formData.get("skateId") ?? "");
   const body = blastText(String(formData.get("body") ?? ""));
+  if (formData.get("confirm") !== "yes") {
+    redirect(`/app/skates/${skateId}?notice=${encodeURIComponent("Confirm before texting the roster.")}`);
+  }
   if (!body) {
     redirect(`/app/skates/${skateId}?notice=${encodeURIComponent("Write a message to text the roster.")}`);
   }
@@ -534,6 +555,25 @@ export async function sendSkateBlast(formData: FormData) {
   }
   const logs = await notifyAll(messages);
   redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(summarizeDeliveries(logs))}`);
+}
+
+/** Re-send one player's personal confirm link, for "I never got my link". */
+export async function sendRosterLinkAction(formData: FormData) {
+  const { repo, profile } = await captain();
+  const skateId = String(formData.get("skateId") ?? "");
+  const rosterId = String(formData.get("rosterId") ?? "");
+  const skate = await repo.getSkate(skateId);
+  if (!skate || (profile.role !== "admin" && skate.captainId !== profile.id)) redirect("/app");
+  const rink = await repo.getRink(skate.rinkId);
+  if (!rink) redirect("/app");
+  const [roster, teams] = await Promise.all([repo.listRoster(skateId), repo.listTeams(skateId)]);
+  const row = roster.find((entry) => entry.id === rosterId);
+  if (!row) redirect(`/app/skates/${skateId}?notice=${encodeURIComponent("That player is not on this skate.")}`);
+  const target = await rosterTarget(repo, row);
+  const logs = await notifyAll([
+    await inviteMessage({ ...target, roster: row, skate, rink, teams, profileInstructions: profile.paymentInstructions }),
+  ]);
+  redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(`${row.fullName}: ${summarizeDeliveries(logs)}`)}`);
 }
 
 export async function createGroupAction(formData: FormData) {

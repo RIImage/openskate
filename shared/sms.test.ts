@@ -19,6 +19,8 @@ import {
   parseInboundBody,
   planInbound,
   smsEnabled,
+  smsSegments,
+  SMS_STOP,
   smsIndicator,
   twilioWebhookUrl,
 } from "./sms";
@@ -213,11 +215,44 @@ describe("outbound texts", () => {
     expect(blastText("Open Skate: Ice moved to 9.")).toBe("Open Skate: Ice moved to 9.");
     expect(blastText("  open skate: already branded")).toBe("open skate: already branded");
     expect(blastText("   ")).toBeNull();
-    const long = "Cancelled. ".repeat(40);
+    const long = "Cancelled. ".repeat(120);
     const clipped = blastText(long);
     expect(clipped).not.toBeNull();
     expect(clipped!.length).toBeLessThanOrEqual(BLAST_MAX);
     expect(clipped!.endsWith("…")).toBe(true);
+  });
+});
+
+describe("long blasts", () => {
+  const roster = "Thu Skate\nThayer Arena\n\nWhite · White\n- Ana Ruiz\n- Ben Cole (goalie)\n\n\n\nDark\n- Cal Diaz";
+
+  it("fits a pasted roster and keeps its line breaks", () => {
+    const text = blastText(roster)!;
+    expect(text.startsWith(`${SMS_OPENER} Thu Skate\nThayer Arena\n\nWhite`)).toBe(true);
+    expect(text).toContain("- Ana Ruiz\n- Ben Cole (goalie)\n\nDark");
+    expect(text).not.toContain("\n\n\n");
+    expect(BLAST_MAX).toBeGreaterThanOrEqual(1000);
+  });
+
+  it("sends a long blast with lines intact and the opt-out line last", () => {
+    const body = blastText(roster)!;
+    const sent = ensureSmsCompliance(body, { includeStop: true, keepLines: true, limit: BLAST_MAX + 40 });
+    expect(sent).toBe(`${body}\n${SMS_STOP}`);
+    const huge = ensureSmsCompliance(`${SMS_OPENER} ${"x".repeat(2000)}`, { includeStop: true, keepLines: true, limit: 500 });
+    expect(huge.length).toBeLessThanOrEqual(500);
+    expect(huge.endsWith(SMS_STOP)).toBe(true);
+  });
+
+  it("still squeezes normal texts onto one line", () => {
+    expect(ensureSmsCompliance("a\n\nb")).toBe(`${SMS_OPENER} a b`);
+  });
+
+  it("estimates billed texts", () => {
+    expect(smsSegments("")).toBe(0);
+    expect(smsSegments("x".repeat(70))).toBe(1);
+    expect(smsSegments("x".repeat(71))).toBe(2);
+    expect(smsSegments("x".repeat(134))).toBe(2);
+    expect(smsSegments("x".repeat(135))).toBe(3);
   });
 });
 

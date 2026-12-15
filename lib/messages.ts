@@ -8,7 +8,7 @@ import type { Repo } from "@/lib/repo-types";
 import { invitePaymentLines, resolvePaymentInstructions } from "@/shared/payments";
 import { assignmentLabel, priceForRole, roleSpotLine } from "@/shared/roster";
 import type { SkateTeam } from "@/shared/types";
-import { blastText, cancellationSms, inviteSms } from "@/shared/sms";
+import { BLAST_MAX, blastText, cancellationSms, inviteSms } from "@/shared/sms";
 import { renderSkateInvite, renderStatusEmail } from "@/shared/templates";
 import { formatWhen, formatWhenShort } from "@/shared/time";
 import type { Rink, RosterEntry, Skate } from "@/shared/types";
@@ -192,6 +192,7 @@ export async function blastMessage(input: {
     text: rendered.text,
     html: rendered.html,
     smsBody: text,
+    smsLong: { limit: BLAST_MAX + 40 },
     skateId: input.skate.id,
     rosterId: input.roster.id,
     contactId: input.contactId ?? input.roster.contactId,

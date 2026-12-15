@@ -150,7 +150,7 @@ export function renderStatusEmail(data: StatusEmail, subject: string): RenderedE
   const html = shell(
     `
     <h1 style="margin:0 0 8px;font-size:26px;">Hi ${esc(data.playerName)},</h1>
-    <p style="margin:0 0 16px;font-size:16px;line-height:1.5;">${esc(data.detail)}</p>
+    <p style="margin:0 0 16px;font-size:16px;line-height:1.5;">${esc(data.detail).replace(/\n/g, "<br>")}</p>
     <p style="margin:0;font-size:18px;font-weight:700;">${esc(data.whenLabel)}</p>
     <p style="margin:4px 0 0;">${esc(data.rinkName)}</p>
     <p style="margin:2px 0 0;font-family:Arial,sans-serif;font-size:14px;color:#3d4d5c;">${esc(data.rinkAddress)}</p>

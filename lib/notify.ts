@@ -20,6 +20,8 @@ export type Outbound = {
   html: string;
   /** Short plain text used when this message goes out as SMS. */
   smsBody?: string | null;
+  /** Long captain blasts: keep line breaks and allow this many characters. */
+  smsLong?: { limit: number } | null;
   skateId?: string | null;
   rosterId?: string | null;
   contactId?: string | null;
@@ -159,7 +161,11 @@ async function sendSms(
   } catch (error) {
     console.error(error);
   }
-  const body = ensureSmsCompliance(message.smsBody || message.text || message.subject, { includeStop });
+  const body = ensureSmsCompliance(message.smsBody || message.text || message.subject, {
+    includeStop,
+    keepLines: Boolean(message.smsLong),
+    limit: message.smsLong?.limit,
+  });
   const result = await sendTwilioSms(phone, body);
   const status = result.error ? "failed" : result.mock ? "mock_sent" : "sent";
   const sms: Omit<SmsMessage, "id" | "createdAt"> = {

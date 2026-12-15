@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { addContactToRoster, addManualRoster, addSkateTeam, copySkateNextWeekAction, deleteSkateAction, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, sendSkateBlast, setOpenGoalies, setRosterPayment, setRosterRole, setRosterStatus, setSkateGoalies, setSkatePublic, setSkateStatus } from "@/app/actions";
+import { addContactToRoster, addManualRoster, addSkateTeam, copySkateNextWeekAction, deleteSkateAction, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, sendRosterLinkAction, sendSkateBlast, setOpenGoalies, setRosterPayment, setRosterRole, setRosterStatus, setSkateGoalies, setSkatePublic, setSkateStatus } from "@/app/actions";
 import { GoaliePriceChoice } from "@/components/goalie-price-choice";
 import { AssignmentForm } from "@/components/assignment-form";
-import { CopyWhosIn } from "@/components/copy-whos-in";
+import { BlastComposer } from "@/components/blast-composer";
+import { ConfirmAction } from "@/components/confirm-action";
+import { TeamsBoard } from "@/components/teams-board";
 import { Notice } from "@/components/brand";
-import { RosterLive, SubmitButton } from "@/components/bits";
+import { CopyButton, RosterLive, SubmitButton } from "@/components/bits";
 import { SkillBadge, Pill } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select, TextArea } from "@/components/ui/input";
@@ -15,10 +17,11 @@ import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
 import { formatUsd } from "@/shared/format";
 import { formatPhone } from "@/shared/phone";
-import { BLAST_MAX, smsIndicator, smsIndicatorLabel } from "@/shared/sms";
+import { smsIndicator, smsIndicatorLabel } from "@/shared/sms";
+import { appUrl } from "@/lib/env";
 import { paymentMethodLabel, paymentSummary } from "@/shared/payments";
 import { assignmentLabel, goaliePriceLabel, goaliesConfirmed, goaliesNeeded, needGoalieLabel, priceForRole, skatersConfirmed, spotsRemaining, whosInPlainText } from "@/shared/roster";
-import { formatWhen } from "@/shared/time";
+import { addEasternDays, formatWhen } from "@/shared/time";
 import type { RosterStatus } from "@/shared/types";
 
 const statuses: RosterStatus[] = ["in", "out", "pending"];
@@ -61,6 +64,18 @@ export default async function RosterPage({
   const goalieRows = roster.filter((row) => row.role === "goalie");
   const skaterRows = roster.filter((row) => row.role !== "goalie");
   const chat = await readSkateChat({ skateId: id, token: null });
+  const origin = await appUrl();
+  const nextWeekLabel = formatWhen(addEasternDays(skate.startsAt, 7));
+  const invitees = roster.filter((row) => row.status !== "out").length;
+  const whosIn = whosInPlainText({
+    title: skate.title,
+    whenLabel: formatWhen(skate.startsAt),
+    rinkName: rink.name,
+    teams: teams.map((team) => ({ id: team.id, label: assignmentLabel(team) ?? team.name })),
+    players: roster
+      .filter((row) => row.status === "in")
+      .map((row) => ({ fullName: row.fullName, role: row.role, teamId: row.teamId })),
+  });
   const money = paymentSummary(
     roster.map((row) => ({ ...row, amountCents: priceForRole(skate, row.role) })),
     skate.priceCents,
@@ -75,27 +90,29 @@ export default async function RosterPage({
             <Button asChild variant="outline" size="sm">
               <Link href={`/app/skates/${skate.id}/builder`}>Team builder</Link>
             </Button>
-            <CopyWhosIn
-              text={whosInPlainText({
-                title: skate.title,
-                whenLabel: formatWhen(skate.startsAt),
-                rinkName: rink.name,
-                teams: teams.map((team) => ({ id: team.id, label: assignmentLabel(team) ?? team.name })),
-                players: roster
-                  .filter((row) => row.status === "in")
-                  .map((row) => ({ fullName: row.fullName, role: row.role, teamId: row.teamId })),
-              })}
-            />
-            <form action={copySkateNextWeekAction}>
-              <input type="hidden" name="skateId" value={skate.id} />
-              <SubmitButton variant="outline" size="sm" pendingLabel="Copying…">
-                Same time next week
-              </SubmitButton>
-            </form>
+            <CopyButton value={whosIn} label="Copy who's in" />
             <Link href={`/app/skates/${skate.id}/edit`} className="text-sm font-semibold text-glacier">
               Edit skate
             </Link>
           </div>
+        </div>
+        <div className="mt-2">
+          <ConfirmAction
+            action={copySkateNextWeekAction}
+            fields={{ skateId: skate.id }}
+            label="Repeat next week…"
+            size="sm"
+            question={
+              <>
+                <p className="font-semibold">Create a new skate for {nextWeekLabel}?</p>
+                <p className="mt-1 text-slate-600">
+                  Same rink, price, spots, and teams. Everyone on this roster is copied as Pending. Nobody is texted. If that skate already exists, it opens instead.
+                </p>
+              </>
+            }
+            confirmLabel="Yes, create next week"
+            pendingLabel="Creating…"
+          />
         </div>
         <div className="mt-2 flex items-start justify-between gap-3">
           <h1 className="text-xl font-semibold">{skate.title}</h1>
@@ -117,6 +134,11 @@ export default async function RosterPage({
       </div>
       <Notice text={notice} />
       <RosterLive skateId={skate.id} />
+      <TeamsBoard
+        skateId={skate.id}
+        teams={teams}
+        players={roster.map((row) => ({ id: row.id, fullName: row.fullName, role: row.role, status: row.status, teamId: row.teamId, isTeamCaptain: row.isTeamCaptain }))}
+      />
       {chat.status === "ok" ? (
         <SkateChat skateId={skate.id} token={null} canDelete initialMessages={chat.messages} />
       ) : null}
@@ -155,26 +177,20 @@ export default async function RosterPage({
           <Link href={`/app/skates/${skate.id}/preview`}>Preview invite</Link>
         </Button>
       </div>
-      <form action={sendInvites}>
-        <input type="hidden" name="skateId" value={skate.id} />
-        <SubmitButton variant="puck" className="w-full" pendingLabel="Sending…">
-          Text confirm links
-        </SubmitButton>
-      </form>
+      <ConfirmAction
+        action={sendInvites}
+        fields={{ skateId: skate.id }}
+        label="Text confirm links"
+        variant="puck"
+        className="w-full"
+        question={<p>Text a confirm link to {invitees} player{invitees === 1 ? "" : "s"} who {invitees === 1 ? "is" : "are"} not marked Out? Players who already got one get it again.</p>}
+        confirmLabel="Yes, text links"
+        pendingLabel="Sending…"
+      />
       <p className="text-xs text-slate-500">
         Texts everyone on this skate who is not marked out, every time you press it, including players who already got a link. Opted-out numbers are skipped. A player with no mobile number gets email. Team, jersey, and roster changes do not text anyone. A failed text stays on the roster and does not stop this page.
       </p>
-      <form action={sendSkateBlast} className="grid gap-2">
-        <input type="hidden" name="skateId" value={skate.id} />
-        <Label htmlFor="blast">Text the roster</Label>
-        <TextArea id="blast" name="body" required maxLength={BLAST_MAX} />
-        <p className="text-xs text-slate-500">
-          Sends only when you press the button. Use this for a message other than the automatic cancellation. Opted-out numbers are skipped. A player with no mobile number gets email.
-        </p>
-        <SubmitButton variant="outline" className="w-full" pendingLabel="Sending…">
-          Send blast
-        </SubmitButton>
-      </form>
+      <BlastComposer action={sendSkateBlast} skateId={skate.id} whosIn={whosIn} recipients={roster.length} />
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <h2 className="font-semibold">Payments</h2>
         <p className="mt-1 text-sm">
@@ -342,6 +358,18 @@ export default async function RosterPage({
                 </SubmitButton>
               </form>
             </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <ConfirmAction
+                action={sendRosterLinkAction}
+                fields={{ skateId: skate.id, rosterId: row.id }}
+                label="Text their link"
+                size="sm"
+                question={<p>Text {row.fullName} their personal skate link{row.phone ? ` at ${formatPhone(row.phone)}` : row.email ? ` by email` : ""}?</p>}
+                confirmLabel="Yes, send it"
+                pendingLabel="Sending…"
+              />
+              <CopyButton value={`${origin}/confirm/${row.confirmToken}`} label="Copy their link" />
+            </div>
             <form action={setRosterRole} className="mt-3">
               <input type="hidden" name="skateId" value={skate.id} />
               <input type="hidden" name="rosterId" value={row.id} />
@@ -409,13 +437,15 @@ export default async function RosterPage({
       </section>
       {skate.status === "scheduled" ? (
         <div className="flex flex-wrap gap-2">
-          <form action={setSkateStatus}>
-            <input type="hidden" name="skateId" value={skate.id} />
-            <input type="hidden" name="status" value="cancelled" />
-            <SubmitButton variant="ghost" pendingLabel="Cancelling…">
-              Cancel this skate
-            </SubmitButton>
-          </form>
+          <ConfirmAction
+            action={setSkateStatus}
+            fields={{ skateId: skate.id, status: "cancelled" }}
+            label="Cancel this skate…"
+            variant="ghost"
+            question={<p className="font-semibold">Cancel {formatWhen(skate.startsAt)}? This texts all {roster.length} player{roster.length === 1 ? "" : "s"} on the roster right away.</p>}
+            confirmLabel="Yes, cancel and text everyone"
+            pendingLabel="Cancelling…"
+          />
           <form action={setSkateStatus}>
             <input type="hidden" name="skateId" value={skate.id} />
             <input type="hidden" name="status" value="completed" />
@@ -424,12 +454,15 @@ export default async function RosterPage({
             </SubmitButton>
           </form>
           <p className="w-full text-xs text-slate-500">Canceling texts everyone on the roster, once. A player with no mobile number gets email. Marking complete does not text anyone.</p>
-          <form action={deleteSkateAction}>
-            <input type="hidden" name="skateId" value={skate.id} />
-            <SubmitButton variant="ghost" pendingLabel="Deleting…">
-              Delete this skate
-            </SubmitButton>
-          </form>
+          <ConfirmAction
+            action={deleteSkateAction}
+            fields={{ skateId: skate.id }}
+            label="Delete this skate…"
+            variant="ghost"
+            question={<p className="font-semibold">Delete this skate and its roster for good? This can&apos;t be undone. Nobody is texted.</p>}
+            confirmLabel="Yes, delete it"
+            pendingLabel="Deleting…"
+          />
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
@@ -441,12 +474,15 @@ export default async function RosterPage({
               Put back on the schedule
             </SubmitButton>
           </form>
-          <form action={deleteSkateAction}>
-            <input type="hidden" name="skateId" value={skate.id} />
-            <SubmitButton variant="ghost" pendingLabel="Deleting…">
-              Delete this skate
-            </SubmitButton>
-          </form>
+          <ConfirmAction
+            action={deleteSkateAction}
+            fields={{ skateId: skate.id }}
+            label="Delete this skate…"
+            variant="ghost"
+            question={<p className="font-semibold">Delete this skate and its roster for good? This can&apos;t be undone. Nobody is texted.</p>}
+            confirmLabel="Yes, delete it"
+            pendingLabel="Deleting…"
+          />
           <p className="w-full text-xs text-slate-500">Putting it back does not text anyone.</p>
         </div>
       )}

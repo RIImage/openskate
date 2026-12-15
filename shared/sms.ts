@@ -146,13 +146,23 @@ export function withSmsOpener(body: string): string {
 export const SMS_HELP = `${SMS_OPENER} Pickup hockey skate texts. Contact rhodeislandimage@gmail.com. Reply STOP to opt out.`;
 
 /** Brand every text, and put the opt-out line on the first text a number receives. */
-export function ensureSmsCompliance(body: string, options?: { includeStop?: boolean }): string {
+export function ensureSmsCompliance(body: string, options?: { includeStop?: boolean; keepLines?: boolean; limit?: number }): string {
+  if (options?.keepLines) {
+    const tidy = tidyLines(body);
+    const text = !tidy ? SMS_OPENER : startsWithSmsBrand(tidy) ? tidy : `${SMS_OPENER} ${tidy}`;
+    const needStop = Boolean(options.includeStop) && !/reply stop to opt out/i.test(text);
+    const tail = needStop ? `\n${SMS_STOP}` : "";
+    const limit = options.limit ?? SMS_MAX;
+    const room = limit - tail.length;
+    const head = text.length > room ? `${text.slice(0, Math.max(0, room - 1)).trimEnd()}…` : text;
+    return `${head}${tail}`;
+  }
   const text = withSmsOpener(body);
   const needStop = Boolean(options?.includeStop) && !/reply stop to opt out/i.test(text);
   const full = needStop ? `${text} ${SMS_STOP}` : text;
   const url = full.match(/https?:\/\/\S+/)?.[0] ?? "";
   const preserve = [url, full.includes(SMS_SAVE_CONTACT) ? SMS_SAVE_CONTACT : "", full.includes(SMS_STOP) ? SMS_STOP : ""].filter(Boolean);
-  return fitSmsPreserving(full, preserve);
+  return fitSmsPreserving(full, preserve, options?.limit);
 }
 
 export function planInbound(
@@ -240,15 +250,42 @@ export function cancellationSms(input: { whenShort: string; rinkName: string }):
   return fitSms(`${SMS_OPENER} ${input.whenShort} at ${input.rinkName} is cancelled.`);
 }
 
-/** Captain-typed blast. Empty input sends nothing. Longer text is clipped to one message. */
-export const BLAST_MAX = 240;
+/**
+ * Captain-typed blast. Long enough for a pasted roster (Twilio joins long texts,
+ * up to 1600 characters). Line breaks are kept so team lists read as lists.
+ * Empty input sends nothing. Longer text is clipped.
+ */
+export const BLAST_MAX = 1000;
+
+/** Tidy each line, keep at most one blank line in a row. */
+export function tidyLines(body: string): string {
+  return body
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((line) => line.replace(/[ \t\f\v\u00a0]+/g, " ").trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
 
 export function blastText(body: string): string | null {
-  const text = body.replace(/\s+/g, " ").trim();
+  const text = tidyLines(body);
   if (!text) return null;
-  const branded = withSmsOpener(text);
+  const branded = startsWithSmsBrand(text) ? text : `${SMS_OPENER} ${text}`;
   if (branded.length <= BLAST_MAX) return branded;
   return `${branded.slice(0, BLAST_MAX - 1).trimEnd()}…`;
+}
+
+/**
+ * Rough count of the texts a message is billed as. Every Open Skate text starts
+ * with an emoji, so carriers send it as Unicode: 70 characters fit in one text,
+ * 67 per part once it is split.
+ */
+export function smsSegments(body: string): number {
+  const units = body.length;
+  if (units === 0) return 0;
+  if (units <= 70) return 1;
+  return Math.ceil(units / 67);
 }
 
 export function noticeSms(input: { detail: string; whenShort: string; rinkName: string; link?: string | null }): string {

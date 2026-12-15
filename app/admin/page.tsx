@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createCaptainAction, deleteSkateAction, dismissFlash, loginAdmin, logout, resetCaptainPassword, setCaptainActive, updateAccountNameEmail } from "@/app/actions";
 import { Notice } from "@/components/brand";
+import { ConfirmAction } from "@/components/confirm-action";
 import { CopyButton, StateForm, SubmitButton } from "@/components/bits";
 import { Mark } from "@/components/brand";
 import { Input, Label } from "@/components/ui/input";
@@ -155,12 +156,16 @@ export default async function AdminPage({
                 <Link href={`/app/skates/${skate.id}/edit`} className="text-sm font-semibold text-glacier">
                   Edit
                 </Link>
-                <form action={deleteSkateAction}>
-                  <input type="hidden" name="skateId" value={skate.id} />
-                  <SubmitButton size="sm" variant="ghost" pendingLabel="…">
-                    Delete
-                  </SubmitButton>
-                </form>
+                <ConfirmAction
+                  action={deleteSkateAction}
+                  fields={{ skateId: skate.id }}
+                  label="Delete…"
+                  size="sm"
+                  variant="ghost"
+                  question={<p className="font-semibold">Delete {skate.title} ({formatWhenCard(skate.startsAt)}) and its roster for good? Nobody is texted.</p>}
+                  confirmLabel="Yes, delete it"
+                  pendingLabel="Deleting…"
+                />
               </div>
             </li>
           ))}

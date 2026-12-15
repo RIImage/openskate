@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, assignmentLabel, canRequestSpot, captainRequestSubject, goaliePriceLabel, goaliesNeeded, joinReuse, needGoalieLabel, priceForRole, publicSpotLine, roleSpotLine, skateIsListed, spotsRemaining, spotsTaken, whosInPlainText } from "./roster";
+import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, assignmentLabel, canRequestSpot, captainRequestSubject, findSameSlot, goaliePriceLabel, goaliesNeeded, joinReuse, needGoalieLabel, priceForRole, publicSpotLine, roleSpotLine, skateIsListed, spotsRemaining, spotsTaken, whosInPlainText } from "./roster";
 
 describe("roster spots", () => {
   const entries = [
@@ -113,5 +113,22 @@ describe("roster spots", () => {
     const assigned = assignmentFromTeam(white, false);
     expect(assignmentChanged(assigned, assignmentFromTeam(white, true))).toBe(true);
     expect(assignmentChanged(assigned, assigned)).toBe(false);
+  });
+});
+
+describe("findSameSlot", () => {
+  const base = { rinkId: "r1", startsAt: "2026-12-17T01:00:00.000Z", status: "scheduled" };
+  it("finds a skate at the same rink and time, ignoring time-zone spelling", () => {
+    const skates = [{ id: "a", ...base, startsAt: "2026-12-16T20:00:00-05:00" }];
+    expect(findSameSlot(skates, base)?.id).toBe("a");
+  });
+  it("skips cancelled skates, other rinks, other times, and the ignored id", () => {
+    const skates = [
+      { id: "a", ...base, status: "cancelled" },
+      { id: "b", ...base, rinkId: "r2" },
+      { id: "c", ...base, startsAt: "2026-12-17T02:00:00.000Z" },
+      { id: "d", ...base },
+    ];
+    expect(findSameSlot(skates, base, "d")).toBeNull();
   });
 });

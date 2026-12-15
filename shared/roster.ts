@@ -238,3 +238,24 @@ export function teamLabel(team: TeamSide | null): string | null {
   if (team === "dark") return "Dark";
   return null;
 }
+
+/**
+ * A skate already on the schedule at the same rink and start time, if any.
+ * Used before "Same time next week" so a second tap opens the copy instead of making another.
+ */
+export function findSameSlot<T extends { id: string; rinkId: string; startsAt: string; status: string }>(
+  skates: T[],
+  slot: { rinkId: string; startsAt: string },
+  ignoreId?: string,
+): T | null {
+  const at = new Date(slot.startsAt).getTime();
+  return (
+    skates.find(
+      (skate) =>
+        skate.id !== ignoreId &&
+        skate.status !== "cancelled" &&
+        skate.rinkId === slot.rinkId &&
+        new Date(skate.startsAt).getTime() === at,
+    ) ?? null
+  );
+}
