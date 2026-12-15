@@ -318,7 +318,7 @@ describe("sms compliance", () => {
     expect(inviteWithStop).toContain(SMS_SAVE_CONTACT);
     expect(inviteWithStop.endsWith("Reply STOP to opt out.")).toBe(true);
     expect(SMS_HELP).toBe(
-      `${SMS_OPENER} Pickup hockey skate texts. Contact rhodeislandimage@gmail.com. Reply STOP to opt out.`,
+      `${SMS_OPENER} Pickup hockey skate texts. Contact support@openskate.org. Reply STOP to opt out.`,
     );
   });
 });

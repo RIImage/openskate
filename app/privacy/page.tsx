@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "@/shared/support";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
@@ -20,8 +21,8 @@ export default function PrivacyPage() {
         <h1 className="font-display text-5xl uppercase leading-none text-ink">Privacy</h1>
         <p>
           Open Skate is pickup hockey in Rhode Island, Connecticut, and Massachusetts. Joseph Morel is the sole proprietor. Questions:{" "}
-          <a className="font-semibold text-glacier" href="mailto:rhodeislandimage@gmail.com">
-            rhodeislandimage@gmail.com
+          <a className="font-semibold text-glacier" href={`mailto:${SUPPORT_EMAIL}`}>
+            {SUPPORT_EMAIL}
           </a>
           .
         </p>

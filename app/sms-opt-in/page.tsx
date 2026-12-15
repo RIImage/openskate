@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "@/shared/support";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
@@ -13,7 +14,7 @@ import {
   noticeSms,
 } from "@/shared/sms";
 
-const CONTACT = "rhodeislandimage@gmail.com";
+const CONTACT = SUPPORT_EMAIL;
 const CONFIRM = "https://openskate.org/confirm/example";
 
 export const metadata: Metadata = {

@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "@/shared/support";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Wordmark } from "@/components/brand";
@@ -20,8 +21,8 @@ export default function TermsPage() {
         <h1 className="font-display text-5xl uppercase leading-none text-ink">Terms</h1>
         <p>
           Open Skate helps captains run pickup hockey and fill leftover spots. Playing is arranged with the captain. Open Skate does not guarantee a spot, ice time, or a refund. Questions:{" "}
-          <a className="font-semibold text-glacier" href="mailto:rhodeislandimage@gmail.com">
-            rhodeislandimage@gmail.com
+          <a className="font-semibold text-glacier" href={`mailto:${SUPPORT_EMAIL}`}>
+            {SUPPORT_EMAIL}
           </a>
           .
         </p>

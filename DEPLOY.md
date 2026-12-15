@@ -49,3 +49,15 @@ Vercel → Deployments → pick the last good one → *Promote to Production*. T
 
 - Never commit the token or paste it into chat or issues.
 - Rotate it when it expires or if it may have leaked: create a new one, update the `VERCEL_TOKEN` secret, delete the old one.
+
+## Support email
+
+`support@openskate.org` forwards to the owner's Gmail through Forward Email (free, no account). The domain's DNS is on Vercel (Domains → openskate.org), with these records:
+
+| Type | Name | Value | Priority |
+|---|---|---|---|
+| MX | @ | `mx1.forwardemail.net` | 10 |
+| MX | @ | `mx2.forwardemail.net` | 10 |
+| TXT | @ | `forward-email=support:<owner inbox>` | — |
+
+The address is set once in `shared/support.ts` and used in texts and on the site.

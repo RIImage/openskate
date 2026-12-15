@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "@/shared/support";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -22,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { CANONICAL_APP_ORIGIN } from "@/lib/app-url";
 import type { SkillLevel } from "@/shared/types";
 
-const CONTACT = "rhodeislandimage@gmail.com";
+const CONTACT = SUPPORT_EMAIL;
 const DESCRIPTION =
   "Run your pickup skate without the group-text chaos. Fill empty spots with local skaters in Rhode Island, Connecticut, and Massachusetts. No account needed.";
 

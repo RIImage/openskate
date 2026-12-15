@@ -1,3 +1,4 @@
+import { SUPPORT_EMAIL } from "./support";
 import type { NotifyStatus, PlayerRole } from "./types";
 
 /** Three dots, not "…": the single character is outside the cheap SMS alphabet. */
@@ -170,7 +171,7 @@ export function withSmsOpener(body: string): string {
   return `${SMS_OPENER} ${text}`;
 }
 
-export const SMS_HELP = `${SMS_OPENER} Pickup hockey skate texts. Contact rhodeislandimage@gmail.com. Reply STOP to opt out.`;
+export const SMS_HELP = `${SMS_OPENER} Pickup hockey skate texts. Contact ${SUPPORT_EMAIL}. Reply STOP to opt out.`;
 
 /** Brand every text, and put the opt-out line on the first text a number receives. */
 export function ensureSmsCompliance(rawBody: string, options?: { includeStop?: boolean; keepLines?: boolean; limit?: number }): string {
