@@ -21,6 +21,15 @@ If a check fails, nothing deploys and the site stays as it was.
 
 Until the secrets exist, the workflow still runs the checks and skips the deploy with a warning.
 
+## Project IDs (not secret)
+
+- `VERCEL_ORG_ID` = `team_n9bASQfqTbj4SfKmPdaw7A33`
+- `VERCEL_PROJECT_ID` = `prj_AsyqV57ncI63LNz44ZaLT0sBTzRS`
+
+## Claude cloud sessions
+
+The Claude Code cloud environment named **openskate** holds the Vercel token as a network secret for `api.vercel.com`. The proxy adds it to requests, so no session ever sees the token. Any session on that environment can run `npm run deploy:preview` or `npm run deploy` with no setup.
+
 ## Manual deploy (fallback)
 
 From a checkout with the three values exported, or saved in `.env.deploy` (git ignores `.env*`):

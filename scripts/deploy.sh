@@ -5,8 +5,8 @@
 #   npm run deploy            # production (openskate.org), only from main as pushed to GitHub
 #   npm run deploy:preview    # preview URL from any branch
 #
-# Needs VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID in the environment
-# (export them, or put them in .env.deploy, which git ignores).
+# Needs VERCEL_TOKEN (export it, or put it in .env.deploy, which git ignores).
+# Claude cloud sessions on the "openskate" environment get it from the proxy.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -23,6 +23,17 @@ if [ -f .env.deploy ]; then
   . ./.env.deploy
   set +a
 fi
+
+# Not secret: which Vercel team and project to deploy to.
+: "${VERCEL_ORG_ID:=team_n9bASQfqTbj4SfKmPdaw7A33}"
+: "${VERCEL_PROJECT_ID:=prj_AsyqV57ncI63LNz44ZaLT0sBTzRS}"
+# In a Claude cloud session on the "openskate" environment the network proxy
+# injects the real token for api.vercel.com, so a placeholder is enough.
+# The CLI rejects tokens containing "-", hence no dash.
+if [ -z "${VERCEL_TOKEN:-}" ] && [ -n "${HTTPS_PROXY:-}" ]; then
+  VERCEL_TOKEN=proxyinjected
+fi
+export VERCEL_TELEMETRY_DISABLED=1
 
 missing=()
 for v in VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do
