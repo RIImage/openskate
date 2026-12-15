@@ -657,6 +657,16 @@ export async function setContactRegular(formData: FormData) {
   revalidatePath("/app/contacts");
 }
 
+export async function setContactSeasonPass(formData: FormData) {
+  const { repo, profile } = await captain();
+  await repo.setContactSeasonPass(
+    String(formData.get("contactId") ?? ""),
+    profile.id,
+    formData.get("seasonPass") === "true",
+  );
+  revalidatePath("/app/contacts");
+}
+
 export async function markRequestsSeen() {
   const { repo, profile } = await captain();
   await repo.markRequestsSeen(profile.id);

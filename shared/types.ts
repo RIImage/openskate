@@ -71,6 +71,8 @@ export type Contact = {
   phone: string | null;
   isRegular: boolean;
   isGoalie: boolean;
+  /** Paid for the season: auto-added to every new skate in their group. */
+  seasonPass: boolean;
   emailOptOut: boolean;
   unsubscribeToken: string;
   createdAt: string;

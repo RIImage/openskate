@@ -259,3 +259,50 @@ export function findSameSlot<T extends { id: string; rinkId: string; startsAt: s
     ) ?? null
   );
 }
+
+/**
+ * Season pass holders who belong on a new skate: same group as the skate (or both groupless),
+ * not already on its roster. They join as Pending with payment marked "season".
+ */
+export function seasonPassAdds<T extends { id: string; groupId: string | null; seasonPass?: boolean }>(
+  contacts: T[],
+  groupId: string | null,
+  alreadyOn: Iterable<string | null> = [],
+): T[] {
+  const taken = new Set(alreadyOn);
+  return contacts.filter(
+    (contact) => contact.seasonPass === true && (contact.groupId ?? null) === (groupId ?? null) && !taken.has(contact.id),
+  );
+}
+
+export type TeamBoardPlayer = {
+  id: string;
+  fullName: string;
+  role: PlayerRole;
+  status: RosterStatus;
+  teamId: string | null;
+  isTeamCaptain: boolean;
+};
+
+/** "Dana Ricci" -> "Dana R." so players can see teammates without the full roster leaking. */
+export function shortName(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length <= 1) return parts[0] ?? "Player";
+  return `${parts[0]} ${parts[parts.length - 1][0].toUpperCase()}.`;
+}
+
+/** What a player sees on their link: In and Pending only, short names, no contact info. */
+export function playerTeamBoard(
+  rows: Array<TeamBoardPlayer>,
+): TeamBoardPlayer[] {
+  return rows
+    .filter((row) => row.status !== "out")
+    .map((row) => ({
+      id: row.id,
+      fullName: shortName(row.fullName),
+      role: row.role,
+      status: row.status,
+      teamId: row.teamId,
+      isTeamCaptain: row.isTeamCaptain,
+    }));
+}

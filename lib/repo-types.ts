@@ -1,3 +1,4 @@
+import type { TeamBoardPlayer } from "@/shared/roster";
 import type { LatLng } from "@/shared/geo";
 import type {
   Charge,
@@ -100,6 +101,8 @@ export type ConfirmBundle = {
   paymentInstructions: string | null;
   team: SkateTeam | null;
   counts: { goaliesIn: number; goalieSpots: number; skatersIn: number; skaterSpots: number };
+  /** Teams so far, for the player's "See teams" view. Short names only. */
+  board: { teams: Array<{ id: string; name: string; jerseyColor: string }>; players: TeamBoardPlayer[] };
 };
 
 export type CreateCaptainInput = {
@@ -214,6 +217,7 @@ export type Repo = {
     isGoalie: boolean;
   }): Promise<Contact>;
   setContactRegular(id: string, captainId: string, isRegular: boolean): Promise<Contact>;
+  setContactSeasonPass(id: string, captainId: string, seasonPass: boolean): Promise<Contact>;
   setContactGoalie(id: string, captainId: string, isGoalie: boolean): Promise<Contact>;
   listOpenSkates(query: {
     origin: LatLng | null;

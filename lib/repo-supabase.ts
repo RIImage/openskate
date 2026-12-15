@@ -8,7 +8,7 @@ import { chargeDecision } from "@/shared/charges";
 import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone";
 import { inviteReplyPatch } from "@/shared/sms";
 import { parsePaymentMethod, paymentSettled, resolvePaymentInstructions } from "@/shared/payments";
-import { assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, joinReuse, parseGoaliePriceMode, parsePlayerRole, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
+import { assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, joinReuse, parseGoaliePriceMode, parsePlayerRole, playerTeamBoard, priceForRole, seasonPassAdds, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { addEasternDays, formatWhenShort, isWithinNextDays } from "@/shared/time";
 import type {
   ConnectAccount,
@@ -98,6 +98,7 @@ function contactFrom(row: Row): Contact {
     phone: (row.phone as string | null) ?? null,
     isRegular: Boolean(row.is_regular),
     isGoalie: Boolean(row.is_goalie),
+    seasonPass: row.season_pass === true,
     emailOptOut: Boolean(row.email_opt_out),
     unsubscribeToken: String(row.unsubscribe_token),
     createdAt: String(row.created_at),
@@ -193,6 +194,25 @@ async function rosterCounts(client: SupabaseClient, skate: Skate) {
     skatersIn: skatersConfirmed(rows),
     skaterSpots: skate.totalSpots,
   };
+}
+
+async function confirmBoard(client: SupabaseClient, skateId: string) {
+  const [teamResult, rosterResult] = await Promise.all([
+    client.from("skate_teams").select("*").eq("skate_id", skateId).order("sort_order"),
+    client.from("skate_roster").select("id, full_name, player_role, status, team_id, is_team_captain").eq("skate_id", skateId),
+  ]);
+  const teams = ((teamResult.data ?? []) as Row[]).map(teamFrom).map((team) => ({ id: team.id, name: team.name, jerseyColor: team.jerseyColor }));
+  const players = playerTeamBoard(
+    ((rosterResult.data ?? []) as Row[]).map((row) => ({
+      id: String(row.id),
+      fullName: String(row.full_name ?? ""),
+      role: parsePlayerRole(row.player_role),
+      status: row.status as RosterStatus,
+      teamId: (row.team_id as string | null) ?? null,
+      isTeamCaptain: Boolean(row.is_team_captain),
+    })),
+  );
+  return { teams, players };
 }
 
 async function loadTeam(client: SupabaseClient, skateId: string, teamId: string | null): Promise<SkateTeam | null> {
@@ -618,6 +638,17 @@ export async function createSupabaseRepo(): Promise<Repo> {
       return contactFrom(must(data, error) as Row);
     },
 
+    async setContactSeasonPass(id, captainId, seasonPass) {
+      const { data, error } = await supabase
+        .from("contacts")
+        .update({ season_pass: seasonPass })
+        .eq("id", id)
+        .eq("captain_id", captainId)
+        .select("*")
+        .single();
+      return contactFrom(must(data, error) as Row);
+    },
+
     async setContactGoalie(id, captainId, isGoalie) {
       const { data, error } = await supabase
         .from("contacts")
@@ -842,6 +873,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
         }));
         if (rows.length) await supabase.from("skate_roster").insert(rows);
       }
+      await addSeasonPassHolders(supabase, skate);
       return skate;
     },
 
@@ -913,6 +945,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
         );
         if (rosterInsert.error) throw new RepoError(rosterInsert.error.message);
       }
+      await addSeasonPassHolders(supabase, skate);
       return skate;
     },
 
@@ -1169,6 +1202,15 @@ export async function createSupabaseRepo(): Promise<Repo> {
         .single();
       const saved = rosterFrom(must(data, error) as Row);
       await syncRosterCharge(supabase, saved.id);
+      const wasSeason = current.paymentStatus === "season";
+      if (saved.contactId && (status === "season" || wasSeason)) {
+        // Season pass lives on the contact so every new skate picks them up.
+        await supabase
+          .from("contacts")
+          .update({ season_pass: status === "season" })
+          .eq("id", saved.contactId)
+          .eq("captain_id", captainId);
+      }
       return saved;
     },
 
@@ -1265,6 +1307,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
         paymentInstructions: resolvePaymentInstructions(skate.paymentInstructions, captain.paymentInstructions),
         team,
         counts: await rosterCounts(service, skate),
+        board: await confirmBoard(service, skate.id),
       } satisfies ConfirmBundle;
     },
 
@@ -2233,6 +2276,35 @@ async function ensureRosterContact(client: SupabaseClient, roster: RosterEntry, 
   }
   await client.from("skate_roster").update({ contact_id: contactId }).eq("id", roster.id);
   return contactId;
+}
+
+/** Season pass holders ride along on every new skate in their group, already settled. */
+async function addSeasonPassHolders(client: SupabaseClient, skate: Skate) {
+  let query = client.from("contacts").select("*").eq("captain_id", skate.captainId).eq("season_pass", true);
+  query = skate.groupId ? query.eq("group_id", skate.groupId) : query.is("group_id", null);
+  const { data: contactRows, error } = await query;
+  // Column missing (migration not run yet) or any read error: skip quietly, the skate still gets made.
+  if (error || !contactRows?.length) return;
+  const contacts = (contactRows as Row[]).map(contactFrom);
+  const { data: rosterRows } = await client.from("skate_roster").select("id, contact_id").eq("skate_id", skate.id);
+  const onRoster = ((rosterRows ?? []) as Row[]).map((row) => (row.contact_id as string | null) ?? null);
+  const seasonIds = new Set(contacts.map((contact) => contact.id));
+  const alreadyOn = ((rosterRows ?? []) as Row[]).filter((row) => seasonIds.has(String(row.contact_id))).map((row) => String(row.id));
+  if (alreadyOn.length) await client.from("skate_roster").update({ payment_status: "season" }).in("id", alreadyOn);
+  const rows = seasonPassAdds(contacts, skate.groupId, onRoster).map((contact) => ({
+    skate_id: skate.id,
+    contact_id: contact.id,
+    full_name: contact.fullName,
+    email: contact.email,
+    phone: contact.phone,
+    status: "pending",
+    player_role: contact.isGoalie ? "goalie" : "skater",
+    payment_status: "season",
+    confirm_token: newToken(),
+    unsubscribe_token: newToken(),
+    email_opt_out: contact.emailOptOut,
+  }));
+  if (rows.length) await client.from("skate_roster").insert(rows);
 }
 
 async function syncRosterCharge(client: SupabaseClient, rosterId: string) {

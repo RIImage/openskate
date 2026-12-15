@@ -21,7 +21,7 @@ function swatch(color: string): string {
   return SWATCHES.find(([pattern]) => pattern.test(color))?.[1] ?? "#cbd5e1";
 }
 
-function Column({ title, color, players }: { title: string; color: string | null; players: BoardPlayer[] }) {
+function Column({ title, color, players, highlightId }: { title: string; color: string | null; players: BoardPlayer[]; highlightId?: string }) {
   const sorted = [...players].sort((a, b) => Number(b.role === "goalie") - Number(a.role === "goalie") || a.fullName.localeCompare(b.fullName));
   const inCount = players.filter((player) => player.status === "in").length;
   return (
@@ -35,7 +35,10 @@ function Column({ title, color, players }: { title: string; color: string | null
       <ul className="mt-2 grid gap-1 text-sm">
         {sorted.map((player) => (
           <li key={player.id} className={`flex items-center gap-1 ${player.status === "pending" ? "text-slate-400" : ""}`}>
-            <span className="truncate">{player.fullName}</span>
+            <span className={`truncate ${player.id === highlightId ? "font-bold text-ink" : ""}`}>
+              {player.fullName}
+              {player.id === highlightId ? " (you)" : ""}
+            </span>
             {player.role === "goalie" ? <span className="rounded bg-white px-1 text-[10px] font-bold text-glacier">G</span> : null}
             {player.isTeamCaptain ? <span className="rounded bg-white px-1 text-[10px] font-bold text-good">C</span> : null}
           </li>
@@ -46,7 +49,19 @@ function Column({ title, color, players }: { title: string; color: string | null
 }
 
 /** Both teams side by side. Pending players are grey; Out players are hidden. */
-export function TeamsBoard({ skateId, teams, players }: { skateId: string; teams: BoardTeam[]; players: BoardPlayer[] }) {
+export function TeamsBoard({
+  skateId,
+  teams,
+  players,
+  editable = true,
+  highlightId,
+}: {
+  skateId: string;
+  teams: BoardTeam[];
+  players: BoardPlayer[];
+  editable?: boolean;
+  highlightId?: string;
+}) {
   const active = players.filter((player) => player.status !== "out");
   const teamIds = new Set(teams.map((team) => team.id));
   const loose = active.filter((player) => !player.teamId || !teamIds.has(player.teamId));
@@ -55,9 +70,11 @@ export function TeamsBoard({ skateId, teams, players }: { skateId: string; teams
     <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
       <div className="flex items-center justify-between gap-2">
         <h2 className="font-semibold">Teams</h2>
-        <Link href={`/app/skates/${skateId}/builder`} className="text-sm font-semibold text-glacier">
-          Edit in team builder
-        </Link>
+        {editable ? (
+          <Link href={`/app/skates/${skateId}/builder`} className="text-sm font-semibold text-glacier">
+            Edit in team builder
+          </Link>
+        ) : null}
       </div>
       <div className={`mt-3 grid gap-2 ${teams.length >= 2 ? "grid-cols-2" : "grid-cols-1"}`}>
         {teams.map((team) => (
@@ -66,12 +83,13 @@ export function TeamsBoard({ skateId, teams, players }: { skateId: string; teams
             title={team.name || team.jerseyColor}
             color={team.jerseyColor || team.name}
             players={active.filter((player) => player.teamId === team.id)}
+            highlightId={highlightId}
           />
         ))}
       </div>
       {loose.length > 0 ? (
         <div className="mt-2">
-          <Column title={teams.length ? "No team yet" : "Everyone (no teams yet)"} color={null} players={loose} />
+          <Column title={teams.length ? "No team yet" : "Everyone (no teams yet)"} color={null} players={loose} highlightId={highlightId} />
         </div>
       ) : null}
       <p className="mt-2 text-xs text-slate-500">G goalie · C team captain · grey = pending</p>

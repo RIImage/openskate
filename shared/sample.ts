@@ -152,6 +152,7 @@ export function sampleContacts(): Contact[] {
     phone: person.phone,
     isRegular: person.regular,
     isGoalie: person.goalie,
+    seasonPass: false,
     emailOptOut: false,
     unsubscribeToken: `unsub_${person.id.slice(0, 8)}`,
     createdAt: created,

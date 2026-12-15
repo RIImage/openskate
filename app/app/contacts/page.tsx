@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { createContactAction, createGroupAction, setContactGoalie, setContactRegular, updateContactAction } from "@/app/actions";
+import { createContactAction, createGroupAction, setContactGoalie, setContactRegular, setContactSeasonPass, updateContactAction } from "@/app/actions";
 import { Notice } from "@/components/brand";
 import { SubmitButton } from "@/components/bits";
 import { Input, Label, Select } from "@/components/ui/input";
@@ -28,12 +28,15 @@ export default async function ContactsPage({
         {groups.length === 0 ? <p className="text-sm text-slate-600">No groups yet. Tuesday regulars is a good first one.</p> : null}
         {groups.map((group) => {
           const regulars = contacts.filter((contact) => contact.groupId === group.id && contact.isRegular).length;
+          const seasonPasses = contacts.filter((contact) => contact.groupId === group.id && contact.seasonPass).length;
           return (
             <article key={group.id} className="rounded-3xl bg-white p-4 ring-1 ring-line">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="font-semibold">{group.name}</h3>
-                  <p className="text-sm text-slate-600">{regulars} regulars</p>
+                  <p className="text-sm text-slate-600">
+                    {regulars} regulars{seasonPasses ? ` · ${seasonPasses} season pass` : ""}
+                  </p>
                 </div>
               </div>
               <p className="mt-3 text-sm text-slate-600">Weekly reminder texts are off. Nothing sends on a schedule.</p>
@@ -49,6 +52,9 @@ export default async function ContactsPage({
       </section>
       <section className="grid gap-3">
         <h2 className="font-semibold">Contacts</h2>
+        <p className="text-sm text-slate-600">
+          Season pass players are added to every new skate in their group, already marked paid. Tap &quot;Paid for season&quot; on a roster card or use the button here.
+        </p>
         <ul className="grid gap-2">
           {contacts.map((contact) => (
             <li key={contact.id} className="grid gap-3 rounded-2xl bg-white px-3 py-3 ring-1 ring-line">
@@ -75,6 +81,13 @@ export default async function ContactsPage({
                   <input type="hidden" name="isRegular" value={contact.isRegular ? "false" : "true"} />
                   <SubmitButton size="sm" variant={contact.isRegular ? "good" : "outline"} pendingLabel="…">
                     {contact.isRegular ? "Regular" : "Make regular"}
+                  </SubmitButton>
+                </form>
+                <form action={setContactSeasonPass}>
+                  <input type="hidden" name="contactId" value={contact.id} />
+                  <input type="hidden" name="seasonPass" value={contact.seasonPass ? "false" : "true"} />
+                  <SubmitButton size="sm" variant={contact.seasonPass ? "good" : "outline"} pendingLabel="…">
+                    {contact.seasonPass ? "Season pass" : "Give season pass"}
                   </SubmitButton>
                 </form>
               </div>

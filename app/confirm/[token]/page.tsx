@@ -7,6 +7,7 @@ import { PaymentChoice } from "@/components/payment-choice";
 import { SubmitButton } from "@/components/bits";
 import { Pill } from "@/components/ui/badge";
 import { SkateChat } from "@/components/skate-chat";
+import { TeamsBoard } from "@/components/teams-board";
 import { readSkateChat } from "@/lib/chat";
 import { getRepo } from "@/lib/repo";
 import { one } from "@/lib/query";
@@ -27,7 +28,7 @@ export default async function ConfirmPage({
   const repo = await getRepo();
   const bundle = await repo.getConfirmBundle(token);
   if (!bundle) notFound();
-  const { entry, skate, rink, captainName, paymentInstructions, team, counts } = bundle;
+  const { entry, skate, rink, captainName, paymentInstructions, team, counts, board } = bundle;
   const season = entry.paymentStatus === "season";
   const price = season ? 0 : priceForRole(skate, entry.role);
   const due = await repo.dueForRoster(entry.id);
@@ -54,6 +55,16 @@ export default async function ConfirmPage({
       <p className="text-sm font-semibold">
         Goalies {counts.goaliesIn}/{counts.goalieSpots} · Skaters {counts.skatersIn}/{counts.skaterSpots}
       </p>
+      <details className="group rounded-3xl bg-white ring-1 ring-line [&_section]:ring-0">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-semibold text-glacier">
+          See teams so far
+          <span className="text-xs text-slate-500 group-open:hidden">Tap to open</span>
+          <span className="hidden text-xs text-slate-500 group-open:inline">Tap to close</span>
+        </summary>
+        <div className="-mt-2">
+          <TeamsBoard skateId={skate.id} teams={board.teams} players={board.players} editable={false} highlightId={entry.id} />
+        </div>
+      </details>
       <Notice text={notice} />
       {due.totalCents > 0 ? (
         <section className="rounded-3xl bg-white p-4 ring-1 ring-line">

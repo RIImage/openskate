@@ -11,6 +11,7 @@ const contact = (overrides: Partial<Contact>): Contact => ({
   email: "matt.pelletier@example.com",
   phone: "+14015550101",
   isRegular: true,
+  seasonPass: false,
   isGoalie: false,
   emailOptOut: false,
   unsubscribeToken: "tok",

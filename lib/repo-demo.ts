@@ -9,7 +9,7 @@ import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone
 import { chargeDecision } from "@/shared/charges";
 import { inviteReplyPatch } from "@/shared/sms";
 import { parsePaymentMethod, paymentSettled, resolvePaymentInstructions } from "@/shared/payments";
-import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, joinReuse, parsePlayerRole, priceForRole, skateIsListed, skatersConfirmed, spotsRemaining } from "@/shared/roster";
+import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, joinReuse, parsePlayerRole, playerTeamBoard, seasonPassAdds, priceForRole, skateIsListed, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { addEasternDays, formatWhenShort, isWithinNextDays } from "@/shared/time";
 import type {
   ConnectAccount,
@@ -136,6 +136,19 @@ function confirmCounts(db: DemoDb, skate: Skate) {
   };
 }
 
+/** Season pass holders ride along on every new skate in their group, already settled. */
+function addSeasonPassHolders(db: DemoDb, skate: Skate) {
+  const mine = db.contacts.filter((row) => row.captainId === skate.captainId);
+  const onRoster = db.roster.filter((row) => row.skateId === skate.id).map((row) => row.contactId);
+  for (const contact of seasonPassAdds(mine, skate.groupId, onRoster)) {
+    db.roster.push({ ...rosterFromContact(skate.id, contact), paymentStatus: "season" });
+  }
+  for (const row of db.roster) {
+    if (row.skateId !== skate.id || !row.contactId) continue;
+    if (mine.some((contact) => contact.id === row.contactId && contact.seasonPass === true)) row.paymentStatus = "season";
+  }
+}
+
 function rosterFromContact(skateId: string, contact: Contact): RosterEntry {
   const stamp = nowIso();
   return {
@@ -183,6 +196,7 @@ function linkRosterContact(db: DemoDb, roster: RosterEntry, captainId: string) {
       phone,
       isRegular: false,
       isGoalie: roster.role === "goalie",
+      seasonPass: false,
       emailOptOut: roster.emailOptOut,
       unsubscribeToken: newToken(),
       createdAt: nowIso(),
@@ -496,6 +510,7 @@ export const demoRepo: Repo = {
         phone,
         isRegular: input.isRegular,
         isGoalie: input.isGoalie,
+        seasonPass: false,
         emailOptOut: false,
         unsubscribeToken: newToken(),
         createdAt: nowIso(),
@@ -534,6 +549,15 @@ export const demoRepo: Repo = {
       const contact = db.contacts.find((row) => row.id === id && row.captainId === captainId);
       if (!contact) throw new RepoError("That contact is not yours.");
       contact.isRegular = isRegular;
+      return contact;
+    });
+  },
+
+  async setContactSeasonPass(id, captainId, seasonPass) {
+    return updateDb((db) => {
+      const contact = db.contacts.find((row) => row.id === id && row.captainId === captainId);
+      if (!contact) throw new RepoError("That contact is not yours.");
+      contact.seasonPass = seasonPass;
       return contact;
     });
   },
@@ -725,6 +749,7 @@ export const demoRepo: Repo = {
         );
         for (const contact of regulars) db.roster.push(rosterFromContact(skate.id, contact));
       }
+      addSeasonPassHolders(db, skate);
       return skate;
     });
   },
@@ -792,6 +817,7 @@ export const demoRepo: Repo = {
           updatedAt: stamp,
         });
       }
+      addSeasonPassHolders(db, skate);
       return skate;
     });
   },
@@ -1012,9 +1038,13 @@ export const demoRepo: Repo = {
       const row = db.roster.find((entry) => entry.id === id);
       if (!row) throw new RepoError("That player is not on the roster.");
       requireOwnSkate(db, row.skateId, captainId);
+      const wasSeason = row.paymentStatus === "season";
       row.paymentStatus = status;
       row.updatedAt = nowIso();
       syncRosterCharge(db, row);
+      const contact = row.contactId ? db.contacts.find((entry) => entry.id === row.contactId && entry.captainId === captainId) : null;
+      if (contact && status === "season") contact.seasonPass = true;
+      if (contact && wasSeason && status !== "season") contact.seasonPass = false;
       return row;
     });
   },
@@ -1087,6 +1117,17 @@ export const demoRepo: Repo = {
       paymentInstructions: resolvePaymentInstructions(skate.paymentInstructions, captain.paymentInstructions),
       team,
       counts: confirmCounts(db, skate),
+      board: {
+        teams: db.teams
+          .filter((row) => row.skateId === skate.id)
+          .sort((a, b) => a.sortOrder - b.sortOrder)
+          .map((row) => ({ id: row.id, name: row.name, jerseyColor: row.jerseyColor })),
+        players: playerTeamBoard(
+          db.roster
+            .filter((row) => row.skateId === skate.id)
+            .map((row) => ({ id: row.id, fullName: row.fullName, role: row.role, status: row.status, teamId: row.teamId, isTeamCaptain: row.isTeamCaptain })),
+        ),
+      },
     };
   },
 
