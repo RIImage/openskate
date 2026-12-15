@@ -19,7 +19,7 @@ import { formatUsd } from "@/shared/format";
 import { formatPhone } from "@/shared/phone";
 import { smsIndicator, smsIndicatorLabel } from "@/shared/sms";
 import { appUrl } from "@/lib/env";
-import { paymentMethodLabel, paymentSummary } from "@/shared/payments";
+import { paymentMethodLabel, paymentStatusLabel, paymentSummary } from "@/shared/payments";
 import { assignmentLabel, goaliePriceLabel, goaliesConfirmed, goaliesNeeded, needGoalieLabel, priceForRole, skatersConfirmed, spotsRemaining, whosInPlainText } from "@/shared/roster";
 import { addEasternDays, formatWhen } from "@/shared/time";
 import type { RosterStatus } from "@/shared/types";
@@ -194,9 +194,9 @@ export default async function RosterPage({
       <section className="rounded-3xl bg-white p-4 ring-1 ring-line">
         <h2 className="font-semibold">Payments</h2>
         <p className="mt-1 text-sm">
-          {money.paidCount} paid · {money.cashDue} cash due · {money.appDue} Venmo due · {formatUsd(money.collectedCents)} collected
+          {money.paidCount} paid{money.seasonCount ? ` · ${money.seasonCount} season` : ""} · {money.cashDue} cash due · {money.appDue} Venmo due · {formatUsd(money.collectedCents)} collected
         </p>
-        <p className="mt-1 text-xs text-slate-500">Mark paid when you get the cash or the app transfer. Stripe checkout stays off until you turn it on.</p>
+        <p className="mt-1 text-xs text-slate-500">Mark paid when you get the cash or the app transfer. Paid for season means no charge for this skate, and it carries over when you repeat the skate next week. Stripe checkout stays off until you turn it on.</p>
         <form action={saveSkatePaymentInstructions} className="mt-3 grid gap-2">
           <input type="hidden" name="skateId" value={skate.id} />
           <TextArea name="instructions" defaultValue={skate.paymentInstructions ?? ""} placeholder="Venmo @handle for this skate. Leave blank to use your account handle." />
@@ -316,8 +316,8 @@ export default async function RosterPage({
                 ) : (
                   <>
                     <Pill>{paymentMethodLabel(row.paymentMethod)}</Pill>
-                    <Pill tone={row.paymentStatus === "paid" ? "good" : row.paymentStatus === "unpaid" ? "warn" : "ice"}>
-                      {row.paymentStatus}
+                    <Pill tone={row.paymentStatus === "paid" || row.paymentStatus === "season" ? "good" : row.paymentStatus === "unpaid" ? "warn" : "ice"}>
+                      {paymentStatusLabel(row.paymentStatus)}
                     </Pill>
                   </>
                 )}
@@ -355,6 +355,14 @@ export default async function RosterPage({
                 <input type="hidden" name="paymentStatus" value="unpaid" />
                 <SubmitButton size="sm" variant={row.paymentStatus === "unpaid" ? "ice" : "outline"} pendingLabel="…">
                   Unpaid
+                </SubmitButton>
+              </form>
+              <form action={setRosterPayment}>
+                <input type="hidden" name="skateId" value={skate.id} />
+                <input type="hidden" name="rosterId" value={row.id} />
+                <input type="hidden" name="paymentStatus" value="season" />
+                <SubmitButton size="sm" variant={row.paymentStatus === "season" ? "good" : "outline"} pendingLabel="…">
+                  Paid for season
                 </SubmitButton>
               </form>
             </div>

@@ -386,7 +386,7 @@ export function twilioWebhookUrl(input: {
 }
 
 export function inviteReplyPatch(
-  entry: { paymentStatus: "unpaid" | "pending" | "paid" | "refunded" | "waived"; paymentMethod: "cash" | "app" | null },
+  entry: { paymentStatus: "unpaid" | "pending" | "paid" | "refunded" | "waived" | "season"; paymentMethod: "cash" | "app" | null },
   priceCents: number,
   status: "in" | "out",
 ): { status: "in" | "out"; paymentStatus: typeof entry.paymentStatus; paymentMethod: "cash" | "app" | null } {
@@ -396,7 +396,7 @@ export function inviteReplyPatch(
   if (priceCents <= 0) return { status: "in", paymentStatus: "waived", paymentMethod: null };
   return {
     status: "in",
-    paymentStatus: entry.paymentStatus === "paid" ? "paid" : "unpaid",
+    paymentStatus: entry.paymentStatus === "paid" || entry.paymentStatus === "season" ? entry.paymentStatus : "unpaid",
     paymentMethod: entry.paymentMethod,
   };
 }

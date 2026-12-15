@@ -778,7 +778,7 @@ export async function confirmChoice(formData: FormData) {
   const repo = await getRepo();
   const preview = await repo.getConfirmBundle(token);
   if (!preview) redirect(`/confirm/${token}?notice=${encodeURIComponent("This confirm link is not valid.")}`);
-  const owed = priceForRole(preview.skate, preview.entry.role);
+  const owed = preview.entry.paymentStatus === "season" ? 0 : priceForRole(preview.skate, preview.entry.role);
   const paymentMethod = status === "in" && owed > 0 ? parsePaymentMethod(formData.get("paymentMethod")) : null;
   if (status === "in" && owed > 0 && !paymentMethod) {
     redirect(`/confirm/${token}?notice=${encodeURIComponent("Choose cash or Venmo before you confirm in.")}`);
@@ -817,7 +817,7 @@ export async function setRosterPayment(formData: FormData) {
   const { repo, profile } = await captain();
   const skateId = String(formData.get("skateId") ?? "");
   const status = String(formData.get("paymentStatus") ?? "");
-  if (status !== "paid" && status !== "unpaid") return;
+  if (status !== "paid" && status !== "unpaid" && status !== "season") return;
   await repo.setRosterPayment(String(formData.get("rosterId") ?? ""), profile.id, status);
   revalidatePath(`/app/skates/${skateId}`);
 }

@@ -54,9 +54,11 @@ export async function inviteMessage(input: {
   const { confirmUrl, unsubscribeUrl } = await urls(input.roster.confirmToken, input.unsubscribeToken);
   const instructions = resolvePaymentInstructions(input.skate.paymentInstructions, input.profileInstructions);
   const paymentLines =
-    input.roster.role === "goalie" && priceForRole(input.skate, "goalie") === 0
-      ? []
-      : invitePaymentLines(input.roster.paymentMethod, instructions);
+    input.roster.paymentStatus === "season"
+      ? ["You're paid for the season."]
+      : input.roster.role === "goalie" && priceForRole(input.skate, "goalie") === 0
+        ? []
+        : invitePaymentLines(input.roster.paymentMethod, instructions);
   let balanceLine: string | null = null;
   try {
     const due = await (await getRepo()).dueForRoster(input.roster.id);

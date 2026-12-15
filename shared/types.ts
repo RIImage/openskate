@@ -12,7 +12,8 @@ export type GoaliePriceMode = "free" | "same" | "custom";
 
 export type TeamSide = "light" | "dark";
 
-export type PaymentStatus = "unpaid" | "pending" | "paid" | "refunded" | "waived";
+/** "season": paid up front for the season. No charge per skate, nothing owed. */
+export type PaymentStatus = "unpaid" | "pending" | "paid" | "refunded" | "waived" | "season";
 
 export type ChargeStatus = "unpaid" | "paid" | "waived" | "void";
 

@@ -8,7 +8,7 @@ import { haversineMiles, inSouthernNewEngland, matchesSkill, type LatLng } from 
 import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone";
 import { chargeDecision } from "@/shared/charges";
 import { inviteReplyPatch } from "@/shared/sms";
-import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
+import { parsePaymentMethod, paymentSettled, resolvePaymentInstructions } from "@/shared/payments";
 import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, joinReuse, parsePlayerRole, priceForRole, skateIsListed, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { addEasternDays, formatWhenShort, isWithinNextDays } from "@/shared/time";
 import type {
@@ -784,7 +784,7 @@ export const demoRepo: Repo = {
           jerseyColor: null,
           isTeamCaptain: false,
           paymentMethod: null,
-          paymentStatus: price <= 0 ? "waived" : "unpaid",
+          paymentStatus: row.paymentStatus === "season" ? "season" : price <= 0 ? "waived" : "unpaid",
           confirmToken: newToken(),
           emailOptOut: row.emailOptOut,
           unsubscribeToken: newToken(),
@@ -990,7 +990,7 @@ export const demoRepo: Repo = {
       const skate = db.skates.find((entry) => entry.id === row.skateId);
       if (!skate || skate.status === "cancelled") throw new RepoError("This skate was cancelled.");
       const price = priceForRole(skate, parsePlayerRole(row.role));
-      if (status === "in" && price > 0 && paymentMethod !== "cash" && paymentMethod !== "app") {
+      if (status === "in" && price > 0 && row.paymentStatus !== "season" && paymentMethod !== "cash" && paymentMethod !== "app") {
         throw new RepoError("Choose cash or Venmo before you confirm in.");
       }
       row.status = status;
@@ -1639,7 +1639,7 @@ export const demoRepo: Repo = {
     const captain = db.profiles.find((row) => row.id === skate.captainId);
     const instructions = resolvePaymentInstructions(skate.paymentInstructions, captain?.paymentInstructions);
     const price = priceForRole(skate, roster.role);
-    const settled = roster.paymentStatus === "paid" || roster.paymentStatus === "waived" || roster.paymentStatus === "refunded" || price <= 0;
+    const settled = paymentSettled(roster.paymentStatus) || price <= 0;
     const mine = db.charges.filter(
       (charge) => charge.captainId === skate.captainId && charge.contactId && charge.contactId === roster.contactId && charge.status === "unpaid" && charge.amountCents > 0,
     );

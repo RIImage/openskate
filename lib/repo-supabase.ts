@@ -7,7 +7,7 @@ import { inSouthernNewEngland, matchesSkill, SOUTHERN_NEW_ENGLAND_QUERY, SOUTHER
 import { chargeDecision } from "@/shared/charges";
 import { isEmail, isValidSlug, parsePlayerContact, toE164 } from "@/shared/phone";
 import { inviteReplyPatch } from "@/shared/sms";
-import { parsePaymentMethod, resolvePaymentInstructions } from "@/shared/payments";
+import { parsePaymentMethod, paymentSettled, resolvePaymentInstructions } from "@/shared/payments";
 import { assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, joinReuse, parseGoaliePriceMode, parsePlayerRole, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { addEasternDays, formatWhenShort, isWithinNextDays } from "@/shared/time";
 import type {
@@ -904,7 +904,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
               jersey_color: null,
               is_team_captain: false,
               payment_method: null,
-              payment_status: price <= 0 ? "waived" : "unpaid",
+              payment_status: row.paymentStatus === "season" ? "season" : price <= 0 ? "waived" : "unpaid",
               confirm_token: newToken(),
               unsubscribe_token: newToken(),
               email_opt_out: row.emailOptOut,
@@ -1136,7 +1136,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
       const skate = await loadSkate(service, entry.skateId);
       if (!skate || skate.status === "cancelled") throw new RepoError("This skate was cancelled.");
       const price = priceForRole(skate, entry.role);
-      if (status === "in" && price > 0 && paymentMethod !== "cash" && paymentMethod !== "app") {
+      if (status === "in" && price > 0 && entry.paymentStatus !== "season" && paymentMethod !== "cash" && paymentMethod !== "app") {
         throw new RepoError("Choose cash or Venmo before you confirm in.");
       }
       const patch: Record<string, string | null> = { status, updated_at: new Date().toISOString() };
@@ -2065,7 +2065,7 @@ export async function createSupabaseRepo(): Promise<Repo> {
       const captain = await loadProfile(service, skate.captainId).catch(() => null);
       const instructions = resolvePaymentInstructions(skate.paymentInstructions, captain?.paymentInstructions);
       const price = priceForRole(skate, roster.role);
-      const settled = roster.paymentStatus === "paid" || roster.paymentStatus === "waived" || roster.paymentStatus === "refunded" || price <= 0 || roster.status === "out";
+      const settled = paymentSettled(roster.paymentStatus) || price <= 0 || roster.status === "out";
       if (!roster.contactId) {
         const thisCents = settled ? 0 : price;
         return {

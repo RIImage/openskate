@@ -42,7 +42,7 @@ describe("payment choice", () => {
       ],
       2000,
     );
-    expect(summary).toEqual({ paidCount: 1, cashDue: 1, appDue: 1, collectedCents: 1000 });
+    expect(summary).toEqual({ paidCount: 1, seasonCount: 0, cashDue: 1, appDue: 1, collectedCents: 1000 });
   });
 
   it("tells app payers the instructions and cash payers to bring cash", () => {

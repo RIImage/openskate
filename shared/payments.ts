@@ -58,13 +58,23 @@ export function displayVenmoNote(instructions: string): string {
   return rest || instructions.trim();
 }
 
+/** Nothing more to collect for this skate. */
+export function paymentSettled(status: string): boolean {
+  return status === "paid" || status === "waived" || status === "refunded" || status === "season";
+}
+
+export function paymentStatusLabel(status: string): string {
+  if (status === "season") return "paid for season";
+  return status;
+}
+
 export function paymentSummary(entries: Payable[], priceCents: number) {
   const active = entries.filter((entry) => entry.status !== "out");
-  const settled = (entry: Payable) =>
-    entry.paymentStatus === "paid" || entry.paymentStatus === "waived" || entry.paymentStatus === "refunded";
+  const settled = (entry: Payable) => paymentSettled(entry.paymentStatus);
   const paid = active.filter((entry) => entry.paymentStatus === "paid");
   return {
     paidCount: paid.length,
+    seasonCount: active.filter((entry) => entry.paymentStatus === "season").length,
     cashDue: active.filter((entry) => entry.paymentMethod === "cash" && !settled(entry)).length,
     appDue: active.filter((entry) => entry.paymentMethod === "app" && !settled(entry)).length,
     collectedCents: paid.reduce((sum, entry) => sum + Math.max(0, entry.amountCents ?? priceCents), 0),

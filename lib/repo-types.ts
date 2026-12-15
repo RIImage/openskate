@@ -251,7 +251,7 @@ export type Repo = {
   setRosterStatus(id: string, captainId: string, status: RosterStatus): Promise<RosterEntry>;
   setRosterRole(id: string, captainId: string, role: PlayerRole): Promise<RosterEntry>;
   setRosterStatusByToken(token: string, status: RosterStatus, paymentMethod: PaymentMethod | null): Promise<RosterEntry>;
-  setRosterPayment(id: string, captainId: string, status: "paid" | "unpaid"): Promise<RosterEntry>;
+  setRosterPayment(id: string, captainId: string, status: "paid" | "unpaid" | "season"): Promise<RosterEntry>;
   setPaymentInstructions(captainId: string, text: string): Promise<Profile>;
   setCaptainPhone(captainId: string, phone: string): Promise<Profile>;
   setSkatePaymentInstructions(skateId: string, captainId: string, text: string): Promise<Skate>;

@@ -28,7 +28,8 @@ export default async function ConfirmPage({
   const bundle = await repo.getConfirmBundle(token);
   if (!bundle) notFound();
   const { entry, skate, rink, captainName, paymentInstructions, team, counts } = bundle;
-  const price = priceForRole(skate, entry.role);
+  const season = entry.paymentStatus === "season";
+  const price = season ? 0 : priceForRole(skate, entry.role);
   const due = await repo.dueForRoster(entry.id);
   const chat = await readSkateChat({ skateId: skate.id, token });
   const inNet = entry.role === "goalie";
@@ -48,7 +49,7 @@ export default async function ConfirmPage({
         <Pill tone={entry.role === "goalie" ? "ice" : undefined}>{roleLabel(entry.role)}</Pill>
         <Pill>{assignmentLabel(team) ?? "Team not set"}</Pill>
         {entry.isTeamCaptain ? <Pill tone="good">Team captain</Pill> : null}
-        <Pill>{inNet && price <= 0 ? "Goalies skate free" : price <= 0 ? "No charge" : paymentMethodLabel(entry.paymentMethod)}</Pill>
+        <Pill>{season ? "Paid for season" : inNet && price <= 0 ? "Goalies skate free" : price <= 0 ? "No charge" : paymentMethodLabel(entry.paymentMethod)}</Pill>
       </div>
       <p className="text-sm font-semibold">
         Goalies {counts.goaliesIn}/{counts.goalieSpots} · Skaters {counts.skatersIn}/{counts.skaterSpots}
@@ -75,7 +76,7 @@ export default async function ConfirmPage({
       <p className="text-sm">
         {inNet ? (
           <>
-            <strong>You&apos;re in net.</strong> {price <= 0 ? "Goalies skate free." : null} You&apos;re currently {rosterStatusLabel(entry.status).toLowerCase()}.
+            <strong>You&apos;re in net.</strong> {priceForRole(skate, entry.role) <= 0 ? "Goalies skate free." : null} You&apos;re currently {rosterStatusLabel(entry.status).toLowerCase()}.
           </>
         ) : (
           <>
@@ -93,7 +94,7 @@ export default async function ConfirmPage({
             {price > 0 ? (
               <PaymentChoice defaultValue={entry.paymentMethod} instructions={paymentInstructions} />
             ) : (
-              <p className="rounded-2xl bg-ice px-3 py-3 text-sm">{inNet ? "Goalies skate free. Tap in and you're in net." : "No charge. Tap in and you're on the ice."}</p>
+              <p className="rounded-2xl bg-ice px-3 py-3 text-sm">{season ? "You're paid for the season. Tap in and you're on the ice." : inNet ? "Goalies skate free. Tap in and you're in net." : "No charge. Tap in and you're on the ice."}</p>
             )}
             <SubmitButton className="h-14 w-full" variant="good" pendingLabel="Saving…">
               I&apos;m in

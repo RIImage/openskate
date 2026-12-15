@@ -29,7 +29,7 @@ export function chargeDecision(input: {
   if (input.rosterStatus !== "in") {
     return started ? { action: "leave" } : { action: "void" };
   }
-  if (price <= 0 || input.paymentStatus === "waived" || input.paymentStatus === "refunded") {
+  if (price <= 0 || input.paymentStatus === "waived" || input.paymentStatus === "refunded" || input.paymentStatus === "season") {
     return { action: "upsert", status: "waived", amountCents: 0, method: null };
   }
   if (input.paymentStatus === "paid") {
