@@ -56,7 +56,7 @@ function PulseCard({ item, now }: { item: PulseItem; now: Date }) {
   );
   if (item.href) {
     return (
-      <li data-pulse-item={item.type}>
+      <li data-pulse-item={item.type} data-starts={item.startsAt}>
         <Link href={item.href} className={`block rounded-2xl border-l-4 bg-white p-4 ring-1 ring-line hover:ring-glacier ${style.bar}`}>
           {body}
           <p className="mt-2 text-sm font-semibold text-glacier">{item.type === "sub" ? "Offer to sub →" : "Request a spot →"}</p>
@@ -67,7 +67,7 @@ function PulseCard({ item, now }: { item: PulseItem; now: Date }) {
   const source = item.source;
   const checked = source && !source.manual ? checkedAgo(source.checkedAt, now) : null;
   return (
-    <li data-pulse-item={item.type} className={`rounded-2xl border-l-4 bg-white p-4 ring-1 ring-line ${style.bar}`}>
+    <li data-pulse-item={item.type} data-starts={item.startsAt} className={`rounded-2xl border-l-4 bg-white p-4 ring-1 ring-line ${style.bar}`}>
       {body}
       <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
         <span>
