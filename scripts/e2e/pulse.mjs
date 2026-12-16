@@ -206,6 +206,11 @@ async function main() {
   check((await page.locator("body").textContent())?.includes("Open") ?? false, "/skates still renders");
 
   // 7. Ice for rent: a rink posts, it waits for review, the admin approves, then marks it booked.
+  for (const u of ["/", "/ice"]) {
+    await page.goto(`${base}${u}`, { waitUntil: "networkidle" });
+    const w = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    check(w[0] <= w[1], `${u} fits a phone screen (no sideways scroll)`, `${w[0]} vs ${w[1]}`);
+  }
   await page.goto(`${base}/ice`, { waitUntil: "networkidle" });
   const demoSlots = await page.locator("[data-ice-slot]").count();
   check(demoSlots === 2, "ice for rent lists open slots only (pending one hidden)", `${demoSlots} slots`);

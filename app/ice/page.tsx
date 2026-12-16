@@ -48,7 +48,7 @@ export default async function IcePage({ searchParams }: { searchParams: Promise<
           </p>
         </div>
       </header>
-      <main id="ice" className="mx-auto grid max-w-3xl gap-4 px-4 py-5">
+      <main id="ice" className="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-4 px-4 py-5">
         <Notice text={notice} />
         <form method="get" action="/ice" className="flex flex-wrap items-center gap-2">
           <label htmlFor="rink" className="text-sm font-semibold">

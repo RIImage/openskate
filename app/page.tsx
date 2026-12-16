@@ -136,7 +136,7 @@ export default async function HomePage({
           </p>
         </div>
       </header>
-      <main id="pulse" className="mx-auto grid max-w-3xl gap-4 px-4 py-5">
+      <main id="pulse" className="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-4 px-4 py-5">
         <nav aria-label="Filter by type" className="-mx-4 overflow-x-auto px-4">
           <ul className="flex gap-2 pb-1">
             {PULSE_FILTERS.map((filter) => {
