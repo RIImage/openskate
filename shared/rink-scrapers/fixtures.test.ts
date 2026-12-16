@@ -1,7 +1,8 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { sessionsFromBondSports, sessionsFromIcal, sessionsFromPlayByPoint } from "./index";
+import { classifySession } from "./classify";
+import { playByPointProgramLinks, sessionsFromBondSports, sessionsFromIcal, sessionsFromPlayByPoint } from "./index";
 import { resolveYear } from "./playbypoint";
 import { RINK_SOURCES } from "./sources";
 
@@ -60,6 +61,21 @@ describe("Westerly (PlayByPoint program page)", () => {
     });
     // January dates land in 2027.
     expect(sessions.some((s) => s.startsAt.startsWith("2027-01"))).toBe(true);
+  });
+
+  it("discovers this season's program pages from the index (absolute links)", () => {
+    const links = playByPointProgramLinks(fixture("westerly-index.html"), "https://townofwesterly.playbypoint.com/programs?facility_id=1486");
+    expect(links).toEqual(
+      expect.arrayContaining([
+        "https://townofwesterly.playbypoint.com/programs/public-skatewesterly26-27",
+        "https://townofwesterly.playbypoint.com/programs/stick-time26-27",
+        "https://townofwesterly.playbypoint.com/programs/pond-hockey26-27",
+        "https://townofwesterly.playbypoint.com/programs/learn-to-skate-26-27",
+      ]),
+    );
+    // Lessons and curling are discovered too, but their titles classify as not public ice.
+    expect(classifySession("Learn to skate")).toBeNull();
+    expect(classifySession("Learn to curl")).toBeNull();
   });
 
   it("rolls the year over from December to January", () => {

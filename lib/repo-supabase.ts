@@ -10,6 +10,8 @@ import { inviteReplyPatch } from "@/shared/sms";
 import { parsePaymentMethod, paymentSettled, resolvePaymentInstructions } from "@/shared/payments";
 import { assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, joinReuse, parseGoaliePriceMode, parsePlayerRole, priceForRole, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { addEasternDays, formatWhenShort, isWithinNextDays } from "@/shared/time";
+import type { PulseSessionInput } from "@/shared/pulse";
+import { manualSessionRows, parseSessionKind, planScrapeMerge } from "@/shared/rink-sessions";
 import type {
   ConnectAccount,
   Contact,
@@ -22,6 +24,8 @@ import type {
   SmsMessage,
   SmsRosterStatus,
   Rink,
+  RinkSession,
+  RinkSource,
   RosterEntry,
   RosterStatus,
   Skate,
@@ -316,6 +320,52 @@ function cardFrom(row: Row): SkateCard {
     kind: row.kind === "sub" ? "sub" : "pickup",
   };
 }
+
+function rinkSessionFrom(row: Row): RinkSession {
+  return {
+    id: String(row.id),
+    rinkId: String(row.rink_id),
+    kind: parseSessionKind(row.kind) ?? "other",
+    title: String(row.title ?? ""),
+    startsAt: String(row.starts_at),
+    endsAt: (row.ends_at as string | null) ?? null,
+    priceText: (row.price_text as string | null) ?? null,
+    source: row.source === "manual" ? "manual" : "scrape",
+    sourceUrl: (row.source_url as string | null) ?? null,
+    externalKey: String(row.external_key),
+    hidden: Boolean(row.hidden),
+    lastSeenAt: String(row.last_seen_at ?? row.created_at),
+    createdAt: String(row.created_at),
+  };
+}
+
+function rinkSourceFrom(row: Row): RinkSource {
+  const status = row.last_status;
+  return {
+    rinkId: String(row.rink_id),
+    enabled: row.enabled !== false,
+    lastRunAt: (row.last_run_at as string | null) ?? null,
+    lastStatus: status === "ok" || status === "error" || status === "blocked" || status === "skipped" ? status : null,
+    lastError: (row.last_error as string | null) ?? null,
+    lastCount: row.last_count == null ? null : Number(row.last_count),
+  };
+}
+
+function sessionWithRink(row: Row): PulseSessionInput | null {
+  const rink = row.rinks as Row | null;
+  if (!rink) return null;
+  return { ...rinkSessionFrom(row), rink: rinkFrom(rink) };
+}
+
+function manualRowsOrThrow(input: Parameters<typeof manualSessionRows>[0]) {
+  try {
+    return manualSessionRows(input);
+  } catch (error) {
+    throw new RepoError(error instanceof Error ? error.message : "Check the session details.");
+  }
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 function adminOrThrow(admin: SupabaseClient | null): SupabaseClient {
   if (!admin) throw new RepoError("SUPABASE_SERVICE_ROLE_KEY is required for this action.");
@@ -2150,6 +2200,185 @@ export async function createSupabaseRepo(): Promise<Repo> {
         contactName: String(contact.full_name),
         owedCents,
       };
+    },
+
+    async listPulse({ region, from, days }) {
+      const until = new Date(from.getTime() + (days + 1) * DAY_MS);
+      const { data, error } = await supabase.rpc("list_open_skates", {
+        origin_lat: SOUTHERN_NEW_ENGLAND_QUERY.lat,
+        origin_lng: SOUTHERN_NEW_ENGLAND_QUERY.lng,
+        radius_miles: SOUTHERN_NEW_ENGLAND_RADIUS_MILES,
+        skill: null,
+      });
+      const skates = (must(data, error) as Row[])
+        .map(cardFrom)
+        .filter((card) => inSouthernNewEngland(card.rinkRegion, region) && new Date(card.startsAt) < until);
+      // Rink sessions are optional: before the Rink Pulse migration runs the
+      // tables don't exist, and the feed shows captain posts only.
+      const sessionsRead = await supabase
+        .from("rink_sessions")
+        .select("*, rinks(*)")
+        .eq("hidden", false)
+        .gt("starts_at", from.toISOString())
+        .lt("starts_at", until.toISOString())
+        .order("starts_at")
+        .limit(1000);
+      if (sessionsRead.error) {
+        console.warn(`Rink Pulse: rink sessions unavailable (${sessionsRead.error.message})`);
+        return { skates, sessions: [], sources: [], sessionsAvailable: false };
+      }
+      const sessions = ((sessionsRead.data ?? []) as Row[])
+        .map(sessionWithRink)
+        .filter((row): row is PulseSessionInput => Boolean(row) && (!region || row!.rink.region.toUpperCase() === region.toUpperCase()));
+      const sourcesRead = await supabase.from("rink_sources").select("*");
+      const sources = sourcesRead.error ? [] : ((sourcesRead.data ?? []) as Row[]).map(rinkSourceFrom);
+      return { skates, sessions, sources, sessionsAvailable: true };
+    },
+
+    async createSubPost(captainId, fields) {
+      const { data, error } = await supabase
+        .from("skates")
+        .insert({
+          captain_id: captainId,
+          group_id: null,
+          rink_id: fields.rinkId,
+          title: fields.title,
+          starts_at: fields.startsAt,
+          ends_at: fields.endsAt,
+          price_cents: fields.priceCents,
+          total_spots: fields.totalSpots,
+          goalie_spots: fields.goalieSpots,
+          goalie_price_cents: fields.goaliePriceCents,
+          goalie_price_mode: fields.goaliePriceMode,
+          skill_level: fields.skillLevel,
+          notes: fields.notes,
+          open_to_public: fields.openToPublic,
+          open_goalies_to_public: fields.openGoaliesToPublic,
+          kind: "sub",
+        })
+        .select("*")
+        .single();
+      if (error) {
+        if (/kind|total_spots/i.test(error.message)) {
+          throw new RepoError("League subs need a database update first. Ask the Open Skate admin to run the Rink Pulse migration.");
+        }
+        throw new RepoError(error.message);
+      }
+      return skateFrom(data as Row);
+    },
+
+    async listRinkSources() {
+      const { data, error } = await supabase.from("rink_sources").select("*");
+      if (error) return [];
+      return ((data ?? []) as Row[]).map(rinkSourceFrom);
+    },
+
+    async listRinkSessionsAdmin({ from, days }) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service
+        .from("rink_sessions")
+        .select("*, rinks(*)")
+        .gt("starts_at", from.toISOString())
+        .lt("starts_at", new Date(from.getTime() + days * DAY_MS).toISOString())
+        .order("starts_at")
+        .limit(2000);
+      if (error) throw new RepoError(`Rink sessions are not set up yet (${error.message}). Run the Rink Pulse migration.`);
+      return ((data ?? []) as Row[]).map(sessionWithRink).filter((row): row is PulseSessionInput => Boolean(row));
+    },
+
+    async saveScrapeRun(input) {
+      const service = adminOrThrow(admin);
+      const sourcePatch: Row = {
+        rink_id: input.rinkId,
+        last_run_at: input.ranAt,
+        last_status: input.status,
+        last_error: input.error?.slice(0, 500) ?? null,
+        updated_at: input.ranAt,
+      };
+      if (input.status === "ok" && input.sessions) sourcePatch.last_count = input.sessions.length;
+      const sourceWrite = await service.from("rink_sources").upsert(sourcePatch, { onConflict: "rink_id" });
+      if (sourceWrite.error) throw new RepoError(sourceWrite.error.message);
+      if (input.status !== "ok" || !input.sessions) return { upserted: 0, removed: 0 };
+      const { data: existingRows, error: existingError } = await service
+        .from("rink_sessions")
+        .select("*")
+        .eq("rink_id", input.rinkId)
+        .eq("source", "scrape")
+        .gte("starts_at", input.window.from)
+        .lte("starts_at", input.window.to);
+      if (existingError) throw new RepoError(existingError.message);
+      const plan = planScrapeMerge(((existingRows ?? []) as Row[]).map(rinkSessionFrom), input);
+      for (let i = 0; i < plan.upserts.length; i += 200) {
+        // hidden and created_at are left out, so an admin's hide survives reruns.
+        const chunk = plan.upserts.slice(i, i + 200).map((row) => ({
+          rink_id: row.rinkId,
+          kind: row.kind,
+          title: row.title,
+          starts_at: row.startsAt,
+          ends_at: row.endsAt,
+          price_text: row.priceText,
+          source: row.source,
+          source_url: row.sourceUrl,
+          external_key: row.externalKey,
+          last_seen_at: row.lastSeenAt,
+        }));
+        const write = await service.from("rink_sessions").upsert(chunk, { onConflict: "rink_id,external_key" });
+        if (write.error) throw new RepoError(write.error.message);
+      }
+      if (plan.removeIds.length) {
+        const removed = await service.from("rink_sessions").delete().in("id", plan.removeIds);
+        if (removed.error) throw new RepoError(removed.error.message);
+      }
+      return { upserted: plan.upserts.length, removed: plan.removeIds.length };
+    },
+
+    async setRinkSourceEnabled(rinkId, enabled) {
+      const service = adminOrThrow(admin);
+      const { error } = await service
+        .from("rink_sources")
+        .upsert({ rink_id: rinkId, enabled, updated_at: new Date().toISOString() }, { onConflict: "rink_id" });
+      if (error) throw new RepoError(error.message);
+    },
+
+    async createManualSessions(input) {
+      const service = adminOrThrow(admin);
+      const rows = manualRowsOrThrow(input);
+      const { data, error } = await service
+        .from("rink_sessions")
+        .insert(
+          rows.map((row) => ({
+            rink_id: row.rinkId,
+            kind: row.kind,
+            title: row.title,
+            starts_at: row.startsAt,
+            ends_at: row.endsAt,
+            price_text: row.priceText,
+            source: "manual",
+            source_url: row.sourceUrl,
+            external_key: row.externalKey,
+            hidden: false,
+            last_seen_at: row.lastSeenAt,
+          })),
+        )
+        .select("*");
+      if (error) throw new RepoError(error.message);
+      return ((data ?? []) as Row[]).map(rinkSessionFrom);
+    },
+
+    async setRinkSessionHidden(id, hidden) {
+      const service = adminOrThrow(admin);
+      const { error } = await service.from("rink_sessions").update({ hidden }).eq("id", id);
+      if (error) throw new RepoError(error.message);
+    },
+
+    async deleteManualSession(id) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service.from("rink_sessions").select("source").eq("id", id).maybeSingle();
+      if (error) throw new RepoError(error.message);
+      if (!data) return;
+      if ((data as Row).source !== "manual") throw new RepoError("Hide scraped sessions instead. The next run would add them back.");
+      const removed = await service.from("rink_sessions").delete().eq("id", id);
+      if (removed.error) throw new RepoError(removed.error.message);
     },
   };
 

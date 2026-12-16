@@ -22,7 +22,13 @@ import type {
   GoaliePriceMode,
   PaymentMethod,
   PlayerRole,
+  RinkSession,
+  RinkSessionKind,
+  RinkSource,
 } from "@/shared/types";
+import type { PulseSessionInput } from "@/shared/pulse";
+import type { ClassifiedSession } from "@/shared/rink-scrapers";
+import type { SubPostFields } from "@/shared/subs";
 
 export class RepoError extends Error {
   constructor(message: string) {
@@ -184,6 +190,39 @@ export type JoinInput = {
   role: PlayerRole;
 };
 
+/** Everything the Rink Pulse needs, before it is merged and grouped (shared/pulse.ts). */
+export type PulseData = {
+  skates: SkateCard[];
+  sessions: PulseSessionInput[];
+  sources: RinkSource[];
+  /** False when the rink session tables don't exist yet (migration not run): the feed shows captain posts only. */
+  sessionsAvailable: boolean;
+};
+
+export type ScrapeRunInput = {
+  rinkId: string;
+  status: "ok" | "error" | "blocked" | "skipped";
+  error: string | null;
+  /** Null unless status is ok. */
+  sessions: ClassifiedSession[] | null;
+  /** The schedule page skaters should check. */
+  sourceUrl: string;
+  window: { from: string; to: string };
+  ranAt: string;
+};
+
+export type ManualSessionInput = {
+  rinkId: string;
+  kind: RinkSessionKind;
+  title: string;
+  startsAt: string;
+  endsAt: string | null;
+  priceText: string | null;
+  sourceUrl: string | null;
+  /** 1 = this date only. Up to 12 = the same time every week. */
+  weeks: number;
+};
+
 export type Repo = {
   signIn(identifier: string, password: string): Promise<Profile | null>;
   signOut(): Promise<void>;
@@ -319,4 +358,15 @@ export type Repo = {
   recordPaymentReminder(captainId: string, contactId: string, channel: string): Promise<void>;
   paidClaimByPhone(phone: string): Promise<PaidClaim | null>;
   hasOutboundSms(phone: string): Promise<boolean>;
+  // Rink Pulse
+  listPulse(query: { region: string | null; from: Date; days: number }): Promise<PulseData>;
+  createSubPost(captainId: string, fields: SubPostFields): Promise<Skate>;
+  listRinkSources(): Promise<RinkSource[]>;
+  /** Admin view: upcoming sessions, hidden ones included. */
+  listRinkSessionsAdmin(query: { from: Date; days: number }): Promise<PulseSessionInput[]>;
+  saveScrapeRun(input: ScrapeRunInput): Promise<{ upserted: number; removed: number }>;
+  setRinkSourceEnabled(rinkId: string, enabled: boolean): Promise<void>;
+  createManualSessions(input: ManualSessionInput): Promise<RinkSession[]>;
+  setRinkSessionHidden(id: string, hidden: boolean): Promise<void>;
+  deleteManualSession(id: string): Promise<void>;
 };

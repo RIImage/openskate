@@ -1,5 +1,6 @@
 import { SOUTHERN_NEW_ENGLAND_RINKS } from "./southern-new-england-rinks";
-import { addMinutes, nextWeekdayAt } from "./time";
+import { RINK_SOURCES } from "./rink-scrapers/sources";
+import { addMinutes, nextWeekdayAt, zonedParts, zonedToUtc } from "./time";
 import type {
   Contact,
   Group,
@@ -7,6 +8,9 @@ import type {
   JoinRequest,
   Profile,
   Rink,
+  RinkSession,
+  RinkSessionKind,
+  RinkSource,
   RosterEntry,
   Skate,
   SkateTeam,
@@ -47,6 +51,11 @@ export const IDS = {
   skateTuesday: "b1000004-0000-4000-8000-000000000004",
   skateCanton: "b1000005-0000-4000-8000-000000000005",
   skateMarlborough: "b1000006-0000-4000-8000-000000000006",
+  subGoalie: "b1000007-0000-4000-8000-000000000007",
+  subSkaters: "b1000008-0000-4000-8000-000000000008",
+  rinkAdelard: "6750728a-43df-46f4-8bc5-51a8874387c2",
+  rinkWesterly: "d02a814c-65c5-4d47-8fc4-fadfcfc88c2f",
+  rinkSmithfield: "a16a53ab-90df-4f1c-85b9-eb145738e6c3",
   guestTaylor: "f1000001-0000-4000-8000-000000000001",
   guestJamie: "f1000002-0000-4000-8000-000000000002",
   joinTaylor: "e1000001-0000-4000-8000-000000000001",
@@ -202,7 +211,84 @@ export function sampleSkates(now = new Date()): Skate[] {
     skate(IDS.skateTuesday, "Tuesday regulars", tuesday, IDS.rinkCranston, IDS.groupTuesday, 1500, 10, "B", false, "Private. Regulars first.", null, 2, 0),
     skate(IDS.skateCanton, "Wednesday C in Canton", wednesday, IDS.rinkCanton, null, 1800, 16, "C", true, "Just over the MA line. Easy pace.", null, 2, 0),
     skate(IDS.skateMarlborough, "Friday A in Marlborough", friday, IDS.rinkMarlborough, null, 3000, 18, "A", true, "About 50 miles from East Greenwich. Use your location to limit the miles.", null, 2, 0),
+    {
+      ...skate(IDS.subGoalie, "Tuesday Men's C - Red: sub needed", dayAt(now, 1, 21, 0), IDS.rinkThayer, null, 0, 1, "C", false, "League game. Our goalie is out. Dark jerseys.", null, 1, 2000),
+      kind: "sub",
+      totalSpots: 0,
+      goaliePriceMode: "custom",
+      openToPublic: false,
+      openGoaliesToPublic: true,
+      endsAt: addMinutes(dayAt(now, 1, 21, 0), 60),
+    },
+    {
+      ...skate(IDS.subSkaters, "Coed B - Ice Wolves: sub needed", dayAt(now, 3, 20, 30), IDS.rinkLynch, null, 0, 2, "B", true, "Need two forwards. Free to play.", null, 0, 0),
+      kind: "sub",
+      openGoaliesToPublic: false,
+      endsAt: addMinutes(dayAt(now, 3, 20, 30), 60),
+    },
   ];
+}
+
+/** Eastern wall-clock time `offset` calendar days from today. */
+function dayAt(now: Date, offset: number, hour: number, minute: number): string {
+  const parts = zonedParts(now);
+  const shifted = new Date(Date.UTC(parts.year, parts.month - 1, parts.day + offset));
+  return zonedToUtc(shifted.getUTCFullYear(), shifted.getUTCMonth() + 1, shifted.getUTCDate(), hour, minute).toISOString();
+}
+
+/** Demo only: rink sessions over the next week so the Rink Pulse has something in every lane. */
+export function sampleRinkSessions(now = new Date()): RinkSession[] {
+  const out: RinkSession[] = [];
+  const scheduleUrl = (rinkId: string) => RINK_SOURCES.find((source) => source.rinkId === rinkId)?.scheduleUrl ?? null;
+  const add = (
+    rinkId: string,
+    kind: RinkSessionKind,
+    title: string,
+    offset: number,
+    hour: number,
+    minute: number,
+    minutes: number,
+    priceText: string | null,
+    source: RinkSession["source"] = "scrape",
+  ) => {
+    const startsAt = dayAt(now, offset, hour, minute);
+    const key = `sample:${rinkId}:${kind}:${offset}:${hour}`;
+    out.push({
+      id: `c${String(out.length + 1).padStart(7, "0")}-0000-4000-8000-000000000000`,
+      rinkId,
+      kind,
+      title,
+      startsAt,
+      endsAt: addMinutes(startsAt, minutes),
+      priceText,
+      source,
+      sourceUrl: scheduleUrl(rinkId),
+      externalKey: source === "manual" ? `manual:${key}` : key,
+      hidden: false,
+      lastSeenAt: new Date(now.getTime() - 3 * 60 * 60 * 1000).toISOString(),
+      createdAt: created,
+    });
+  };
+  for (let offset = 0; offset < 7; offset += 1) {
+    add(IDS.rinkCranston, "stick_puck", "Stick & Puck", offset, 10, 0, 120, "$10");
+    add(IDS.rinkCranston, "public_skate", "Public Skating", offset, 12, 0, 120, "$10");
+  }
+  for (const offset of [1, 3, 5]) add(IDS.rinkWesterly, "open_hockey", "Pond Hockey", offset, 19, 0, 90, null);
+  for (const offset of [2, 4]) add(IDS.rinkAdelard, "public_skate", "Public Skating", offset, 12, 0, 150, null);
+  add(IDS.rinkSmithfield, "open_hockey", "Public Hockey", 2, 12, 0, 80, "$10", "manual");
+  return out;
+}
+
+/** Demo only: last scrape results for the rinks with a feed. */
+export function sampleRinkSources(now = new Date()): RinkSource[] {
+  return RINK_SOURCES.filter((source) => source.feeds.length > 0).map((source) => ({
+    rinkId: source.rinkId,
+    enabled: true,
+    lastRunAt: new Date(now.getTime() - 3 * 60 * 60 * 1000).toISOString(),
+    lastStatus: "ok",
+    lastError: null,
+    lastCount: 0,
+  }));
 }
 
 function skate(

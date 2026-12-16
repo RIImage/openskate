@@ -11,6 +11,7 @@ import { inviteReplyPatch } from "@/shared/sms";
 import { parsePaymentMethod, paymentSettled, resolvePaymentInstructions } from "@/shared/payments";
 import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, joinReuse, parsePlayerRole, priceForRole, skateIsListed, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { addEasternDays, formatWhenShort, isWithinNextDays } from "@/shared/time";
+import { manualSessionRows, planScrapeMerge } from "@/shared/rink-sessions";
 import type {
   ConnectAccount,
   Contact,
@@ -23,6 +24,7 @@ import type {
   Profile,
   SmsMessage,
   Rink,
+  RinkSession,
   RosterEntry,
   Skate,
   SkateCard,
@@ -1701,7 +1703,141 @@ export const demoRepo: Repo = {
       owedCents,
     };
   },
+
+  async listPulse({ region, from, days }) {
+    const db = loadDb();
+    const until = from.getTime() + (days + 1) * 24 * 60 * 60 * 1000;
+    const skates = (await demoRepo.listOpenSkates({ origin: null, miles: null, skill: null, region })).filter(
+      (card) => new Date(card.startsAt).getTime() < until,
+    );
+    const sessions = db.rinkSessions
+      .filter((row) => !row.hidden)
+      .map((row) => ({ ...row, rink: db.rinks.find((rink) => rink.id === row.rinkId) }))
+      .filter((row): row is RinkSession & { rink: Rink } => {
+        if (!row.rink) return false;
+        if (region && row.rink.region.toUpperCase() !== region.toUpperCase()) return false;
+        const at = new Date(row.startsAt).getTime();
+        return at > from.getTime() && at < until;
+      })
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+    return { skates, sessions, sources: db.rinkSources, sessionsAvailable: true };
+  },
+
+  async createSubPost(captainId, fields) {
+    return updateDb((db) => {
+      const captain = requireProfile(db, captainId);
+      if (captain.role !== "captain" && captain.role !== "admin") throw new RepoError("Only captains can post subs.");
+      if (!db.rinks.some((row) => row.id === fields.rinkId)) throw new RepoError("Pick a rink.");
+      const skate: Skate = {
+        id: newId(),
+        captainId,
+        groupId: null,
+        rinkId: fields.rinkId,
+        title: fields.title,
+        startsAt: fields.startsAt,
+        endsAt: fields.endsAt,
+        priceCents: fields.priceCents,
+        totalSpots: fields.totalSpots,
+        goalieSpots: fields.goalieSpots,
+        goaliePriceCents: fields.goaliePriceCents,
+        goaliePriceMode: fields.goaliePriceMode,
+        skillLevel: fields.skillLevel,
+        notes: fields.notes,
+        paymentInstructions: null,
+        openToPublic: fields.openToPublic,
+        openGoaliesToPublic: fields.openGoaliesToPublic,
+        status: "scheduled",
+        kind: "sub",
+        createdAt: nowIso(),
+      };
+      db.skates.push(skate);
+      return skate;
+    });
+  },
+
+  async listRinkSources() {
+    return loadDb().rinkSources;
+  },
+
+  async listRinkSessionsAdmin({ from, days }) {
+    const db = loadDb();
+    const until = from.getTime() + days * 24 * 60 * 60 * 1000;
+    return db.rinkSessions
+      .map((row) => ({ ...row, rink: db.rinks.find((rink) => rink.id === row.rinkId) }))
+      .filter((row): row is RinkSession & { rink: Rink } => {
+        const at = new Date(row.startsAt).getTime();
+        return Boolean(row.rink) && at > from.getTime() && at < until;
+      })
+      .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+  },
+
+  async saveScrapeRun(input) {
+    return updateDb((db) => {
+      let source = db.rinkSources.find((row) => row.rinkId === input.rinkId);
+      if (!source) {
+        source = { rinkId: input.rinkId, enabled: true, lastRunAt: null, lastStatus: null, lastError: null, lastCount: null };
+        db.rinkSources.push(source);
+      }
+      source.lastRunAt = input.ranAt;
+      source.lastStatus = input.status;
+      source.lastError = input.error;
+      if (input.status !== "ok" || !input.sessions) return { upserted: 0, removed: 0 };
+      source.lastCount = input.sessions.length;
+      const plan = planScrapeMerge(db.rinkSessions.filter((row) => row.rinkId === input.rinkId), input);
+      for (const row of plan.upserts) {
+        const existing = db.rinkSessions.find((item) => item.rinkId === input.rinkId && item.externalKey === row.externalKey);
+        if (existing) Object.assign(existing, { ...row, id: existing.id, hidden: existing.hidden, createdAt: existing.createdAt });
+        else db.rinkSessions.push({ ...row, id: newId(), hidden: false, createdAt: input.ranAt });
+      }
+      const removeIds = new Set(plan.removeIds);
+      db.rinkSessions = db.rinkSessions.filter((row) => !removeIds.has(row.id));
+      return { upserted: plan.upserts.length, removed: plan.removeIds.length };
+    });
+  },
+
+  async setRinkSourceEnabled(rinkId, enabled) {
+    updateDb((db) => {
+      const source = db.rinkSources.find((row) => row.rinkId === rinkId);
+      if (source) source.enabled = enabled;
+      else db.rinkSources.push({ rinkId, enabled, lastRunAt: null, lastStatus: null, lastError: null, lastCount: null });
+    });
+  },
+
+  async createManualSessions(input) {
+    const rows = manualRowsOrThrow(input);
+    return updateDb((db) => {
+      if (!db.rinks.some((row) => row.id === input.rinkId)) throw new RepoError("Pick a rink.");
+      const created = rows.map((row) => ({ ...row, id: newId(), createdAt: nowIso() }));
+      db.rinkSessions.push(...created);
+      return created;
+    });
+  },
+
+  async setRinkSessionHidden(id, hidden) {
+    updateDb((db) => {
+      const row = db.rinkSessions.find((item) => item.id === id);
+      if (!row) throw new RepoError("That session is gone.");
+      row.hidden = hidden;
+    });
+  },
+
+  async deleteManualSession(id) {
+    updateDb((db) => {
+      const row = db.rinkSessions.find((item) => item.id === id);
+      if (!row) return;
+      if (row.source !== "manual") throw new RepoError("Hide scraped sessions instead. The next run would add them back.");
+      db.rinkSessions = db.rinkSessions.filter((item) => item.id !== id);
+    });
+  },
 };
+
+function manualRowsOrThrow(input: Parameters<typeof manualSessionRows>[0]) {
+  try {
+    return manualSessionRows(input);
+  } catch (error) {
+    throw new RepoError(error instanceof Error ? error.message : "Check the session details.");
+  }
+}
 
 function applyChargeStatus(db: DemoDb, charge: Charge, status: "paid" | "waived" | "unpaid") {
   const stamp = nowIso();

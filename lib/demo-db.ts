@@ -16,6 +16,8 @@ import {
   sampleJoins,
   sampleProfiles,
   sampleRinks,
+  sampleRinkSessions,
+  sampleRinkSources,
   sampleRoster,
   sampleSkates,
   sampleTeams,
@@ -33,6 +35,8 @@ import type {
   Profile,
   SmsMessage,
   Rink,
+  RinkSession,
+  RinkSource,
   RosterEntry,
   Skate,
   SkateTeam,
@@ -78,6 +82,8 @@ export type DemoDb = {
   paymentReminders: PaymentReminder[];
   skateMessages: StoredChatMessage[];
   passwordResets: DemoPasswordReset[];
+  rinkSessions: RinkSession[];
+  rinkSources: RinkSource[];
 };
 
 function filePath(): string {
@@ -142,6 +148,8 @@ export function createSeed(now = new Date()): DemoDb {
     paymentReminders: [],
     skateMessages: [],
     passwordResets: [],
+    rinkSessions: sampleRinkSessions(now),
+    rinkSources: sampleRinkSources(now),
   };
 }
 
@@ -177,6 +185,8 @@ export function loadDb(): DemoDb {
       if (parsed.seedVersion !== SEED_VERSION || !Array.isArray(parsed.charges)) throw new Error("reseed");
       if (!Array.isArray(parsed.skateMessages)) parsed.skateMessages = [];
       if (!Array.isArray(parsed.passwordResets)) parsed.passwordResets = [];
+      if (!Array.isArray(parsed.rinkSessions)) parsed.rinkSessions = [];
+      if (!Array.isArray(parsed.rinkSources)) parsed.rinkSources = [];
       memory = parsed;
       memoryMtimeMs = mtimeMs;
       return memory;
