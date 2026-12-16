@@ -15,6 +15,8 @@ import { formatWhenShort } from "@/shared/time";
 import type { RinkSource } from "@/shared/types";
 import type { PulseSessionInput } from "@/shared/pulse";
 
+export const maxDuration = 60;
+
 export const metadata: Metadata = { title: "Rink schedules" };
 
 const STATUS_TONE: Record<string, "good" | "warn" | "out" | "ice"> = { ok: "good", error: "out", blocked: "warn", skipped: "ice" };

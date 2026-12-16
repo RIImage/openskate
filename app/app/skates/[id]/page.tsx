@@ -60,6 +60,8 @@ export default async function RosterPage({
   const remaining = spotsRemaining(skate.totalSpots, roster, "skater");
   const goaliesLeft = spotsRemaining(skate.goalieSpots, roster, "goalie");
   const subOpen = (skate.openToPublic && remaining > 0) || (skate.openGoaliesToPublic && goaliesLeft > 0);
+  // Filled by approvals while still posted: reopening would change nothing, so point at the roster instead.
+  const subFilledByRoster = !subOpen && (skate.openToPublic || skate.openGoaliesToPublic);
   const goaliesIn = goaliesConfirmed(roster);
   const skatersIn = skatersConfirmed(roster);
   const needed = goaliesNeeded(skate.goalieSpots, goaliesIn);
@@ -143,15 +145,19 @@ export default async function RosterPage({
           <p className="mt-1 text-sm">
             {subOpen
               ? "Showing on the Rink Pulse. Approve a request below to fill it. It comes down by itself when the game starts."
-              : "Off the Rink Pulse. Reopen it if a sub drops out."}
+              : subFilledByRoster
+                ? "Every spot is taken, so it's off the Rink Pulse. If a sub drops out, remove them below and it goes back up."
+                : "Off the Rink Pulse. Reopen it if a sub drops out."}
           </p>
-          <form action={setSubFilled} className="mt-2">
-            <input type="hidden" name="skateId" value={skate.id} />
-            <input type="hidden" name="filled" value={subOpen ? "true" : "false"} />
-            <SubmitButton size="sm" variant={subOpen ? "puck" : "outline"} pendingLabel="Saving…">
-              {subOpen ? "Mark filled" : "Reopen"}
-            </SubmitButton>
-          </form>
+          {subFilledByRoster ? null : (
+            <form action={setSubFilled} className="mt-2">
+              <input type="hidden" name="skateId" value={skate.id} />
+              <input type="hidden" name="filled" value={subOpen ? "true" : "false"} />
+              <SubmitButton size="sm" variant={subOpen ? "puck" : "outline"} pendingLabel="Saving…">
+                {subOpen ? "Mark filled" : "Reopen"}
+              </SubmitButton>
+            </form>
+          )}
         </div>
       ) : null}
       <RosterLive skateId={skate.id} />

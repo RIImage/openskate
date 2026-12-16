@@ -88,6 +88,23 @@ describe("parseIcal", () => {
     expect(out[1].externalKey).toBe("rec@test@2026-11-03T23:00:00.000Z");
   });
 
+  it("limits a DAILY rule to its BYDAY days", () => {
+    const out = parseIcal(
+      cal(
+        "BEGIN:VEVENT",
+        "UID:weekdays@test",
+        "DTSTART;TZID=America/New_York:20261026T100000",
+        "DTEND;TZID=America/New_York:20261026T120000",
+        "RRULE:FREQ=DAILY;BYDAY=MO,TU,WE,TH,FR;COUNT=6",
+        "SUMMARY:Stick & Puck",
+        "END:VEVENT",
+      ),
+      window,
+    );
+    // Mon Oct 26 through Fri Oct 30, skip the weekend, then Mon Nov 2.
+    expect(out.map((s) => s.startsAt.slice(0, 10))).toEqual(["2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-11-02"]);
+  });
+
   it("honors COUNT and INTERVAL", () => {
     const out = parseIcal(
       cal(

@@ -164,7 +164,7 @@ export function buildPulse(input: PulseInput): { days: PulseDay[]; total: number
     (item) => (type === "all" || item.type === type) && (!input.rinkId || item.rinkId === input.rinkId),
   );
   filtered.sort(
-    (a, b) => a.startsAt.localeCompare(b.startsAt) || a.rinkName.localeCompare(b.rinkName) || a.id.localeCompare(b.id),
+    (a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt) || a.rinkName.localeCompare(b.rinkName) || a.id.localeCompare(b.id),
   );
   const days: PulseDay[] = [];
   for (const item of filtered) {

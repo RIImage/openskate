@@ -17,7 +17,8 @@ const NOT_PUBLIC = [
   /\bprivate\b/,
   /\brental\b/,
   /\blessons?\b/,
-  /\blearn to (skate|play)\b/,
+  /\blearn to\b/,
+  /\bcurl(ing)?\b/,
   /\bclinic\b/,
   /\bcamp\b/,
   /\btryouts?\b/,
@@ -35,6 +36,12 @@ const NOT_PUBLIC = [
  * With `publicOnly` (a feed that lists nothing but public sessions), a label
  * we can't place becomes "other" instead of being dropped.
  */
+/** True when a label is clearly not public ice (lessons, curling, rentals…). Unknown labels are not "not public". */
+export function isNotPublicLabel(title: string): boolean {
+  const text = normalize(title);
+  return NOT_PUBLIC.some((pattern) => pattern.test(text));
+}
+
 export function classifySession(title: string, options: { publicOnly?: boolean } = {}): RinkSessionKind | null {
   const text = normalize(title);
   if (!text) return null;

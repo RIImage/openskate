@@ -1,6 +1,6 @@
 import type { RinkSessionKind } from "../types";
 import { parseBondSports } from "./bondsports";
-import { classifySession } from "./classify";
+import { classifySession, isNotPublicLabel } from "./classify";
 import { parseIcal } from "./ical";
 import { parsePlayByPoint } from "./playbypoint";
 import type { ScrapedSession, ScrapeWindow } from "./types";
@@ -65,6 +65,8 @@ export function playByPointProgramLinks(html: string, indexUrl: string): string[
     }
     if (url.host !== base.host) continue;
     if (!/^\/programs\/[^/?#]+\/?$/.test(url.pathname)) continue;
+    // Skip programs that are plainly not public ice (learn-to-skate, curling) without fetching them.
+    if (isNotPublicLabel(decodeURIComponent(url.pathname.split("/").filter(Boolean).pop() ?? "").replace(/[-_]+/g, " "))) continue;
     out.add(`${url.origin}${url.pathname.replace(/\/$/, "")}`);
   }
   return [...out];
@@ -102,7 +104,7 @@ export function robotsAllows(robotsTxt: string, userAgent: string, path: string)
     }
   }
   const token = userAgent.split("/")[0].toLowerCase();
-  const mine = groups.filter((group) => group.agents.some((agent) => agent !== "*" && token.includes(agent)));
+  const mine = groups.filter((group) => group.agents.some((agent) => agent !== "*" && agent !== "" && token.includes(agent)));
   const chosen = mine.length ? mine : groups.filter((group) => group.agents.includes("*"));
   const rules = chosen.flatMap((group) => group.rules);
   let best: { allow: boolean; length: number } | null = null;

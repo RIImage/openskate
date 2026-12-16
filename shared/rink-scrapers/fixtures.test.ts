@@ -70,10 +70,10 @@ describe("Westerly (PlayByPoint program page)", () => {
         "https://townofwesterly.playbypoint.com/programs/public-skatewesterly26-27",
         "https://townofwesterly.playbypoint.com/programs/stick-time26-27",
         "https://townofwesterly.playbypoint.com/programs/pond-hockey26-27",
-        "https://townofwesterly.playbypoint.com/programs/learn-to-skate-26-27",
       ]),
     );
-    // Lessons and curling are discovered too, but their titles classify as not public ice.
+    // Lessons and curling are skipped before fetching; their titles also classify as not public ice.
+    expect(links.some((link) => /learn-to-(skate|curl)/.test(link))).toBe(false);
     expect(classifySession("Learn to skate")).toBeNull();
     expect(classifySession("Learn to curl")).toBeNull();
   });

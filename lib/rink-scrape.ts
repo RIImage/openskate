@@ -18,6 +18,7 @@ export const SCRAPE_DAYS = 21;
 const FETCH_TIMEOUT_MS = 15000;
 const MAX_PROGRAM_PAGES = 8;
 const MAX_BODY_BYTES = 5 * 1024 * 1024;
+const MAX_REDIRECTS = 4;
 
 export type RinkRunResult = {
   rinkId: string;
@@ -51,7 +52,7 @@ function createReader(fetcher: Fetcher) {
     try {
       return await fetcher(url, {
         headers: { "User-Agent": SCRAPER_USER_AGENT, Accept: "text/html,text/calendar,application/xhtml+xml,*/*;q=0.8" },
-        redirect: "follow",
+        redirect: "manual",
         signal: controller.signal,
         cache: "no-store",
       });
@@ -78,15 +79,27 @@ function createReader(fetcher: Fetcher) {
     return robots.get(origin)!;
   }
 
-  return async function read(rawUrl: string): Promise<string> {
-    const url = new URL(rawUrl);
-    if (!robotsExempt(url)) {
-      const txt = await robotsFor(url.origin);
-      if (txt !== null && !robotsAllows(txt, SCRAPER_USER_AGENT, `${url.pathname}${url.search}`)) {
-        throw new BlockedError(`robots.txt at ${url.hostname} asks bots not to read ${url.pathname}`);
-      }
+  async function checkRobots(url: URL): Promise<void> {
+    if (robotsExempt(url)) return;
+    const txt = await robotsFor(url.origin);
+    if (txt !== null && !robotsAllows(txt, SCRAPER_USER_AGENT, `${url.pathname}${url.search}`)) {
+      throw new BlockedError(`robots.txt at ${url.hostname} asks bots not to read ${url.pathname}`);
     }
-    const response = await get(rawUrl);
+  }
+
+  return async function read(rawUrl: string): Promise<string> {
+    let url = new URL(rawUrl);
+    let response: Response;
+    // Follow redirects by hand so every hop gets its own robots.txt check.
+    for (let hop = 0; ; hop++) {
+      if (url.protocol !== "https:" && url.protocol !== "http:") throw new Error(`Refusing to read ${url.protocol} URL`);
+      await checkRobots(url);
+      response = await get(url.toString());
+      const location = response.status >= 300 && response.status < 400 ? response.headers.get("location") : null;
+      if (!location) break;
+      if (hop >= MAX_REDIRECTS) throw new Error(`${url.hostname} redirected too many times`);
+      url = new URL(location, url);
+    }
     if (!response.ok) throw new Error(`${url.hostname} answered ${response.status}`);
     const text = await response.text();
     if (text.length > MAX_BODY_BYTES) throw new Error(`${url.hostname} sent more than 5 MB`);
@@ -121,7 +134,13 @@ async function readFeed(
   return out;
 }
 
-async function runOne(source: RinkSourceConfig, repo: Repo, read: (url: string) => Promise<string>, now: Date): Promise<RinkRunResult> {
+async function runOne(
+  source: RinkSourceConfig,
+  repo: Repo,
+  read: (url: string) => Promise<string>,
+  now: Date,
+  lastCount: number | null,
+): Promise<RinkRunResult> {
   const window = { from: now, to: new Date(now.getTime() + SCRAPE_DAYS * 24 * 60 * 60 * 1000) };
   const base = { rinkId: source.rinkId, slug: source.slug, count: 0, upserted: 0, removed: 0 };
   let status: RinkRunResult["status"] = "ok";
@@ -132,6 +151,12 @@ async function runOne(source: RinkSourceConfig, repo: Repo, read: (url: string) 
   } catch (caught) {
     status = caught instanceof BlockedError ? "blocked" : "error";
     error = caught instanceof Error ? caught.message : String(caught);
+  }
+  // A feed that suddenly returns nothing is far more likely a markup change than a rink with
+  // no ice at all. Keep the last good sessions and flag it for a look instead of wiping them.
+  if (status === "ok" && sessions.length === 0 && (lastCount ?? 0) > 0) {
+    status = "error";
+    error = `Schedule came back empty (last good read had ${lastCount}). Kept the previous sessions; check the rink's page.`;
   }
   const saved = await repo.saveScrapeRun({
     rinkId: source.rinkId,
@@ -153,28 +178,28 @@ export async function runRinkScrape(
 ): Promise<RinkRunResult[]> {
   const now = options.now ?? new Date();
   const read = createReader(options.fetcher ?? fetch);
-  const enabled = new Map((await repo.listRinkSources()).map((row) => [row.rinkId, row.enabled]));
-  const results: RinkRunResult[] = [];
-  for (const source of RINK_SOURCES) {
-    if (source.feeds.length === 0) continue;
-    if (options.rinkIds && !options.rinkIds.includes(source.rinkId)) continue;
-    if (enabled.get(source.rinkId) === false) {
-      results.push({ rinkId: source.rinkId, slug: source.slug, status: "skipped", count: 0, upserted: 0, removed: 0, error: "Turned off in admin" });
-      continue;
-    }
-    try {
-      results.push(await runOne(source, repo, read, now));
-    } catch (caught) {
-      results.push({
-        rinkId: source.rinkId,
-        slug: source.slug,
-        status: "error",
-        count: 0,
-        upserted: 0,
-        removed: 0,
-        error: caught instanceof Error ? caught.message : String(caught),
-      });
-    }
-  }
-  return results;
+  const known = new Map((await repo.listRinkSources()).map((row) => [row.rinkId, row]));
+  const chosen = RINK_SOURCES.filter((source) => source.feeds.length > 0 && (!options.rinkIds || options.rinkIds.includes(source.rinkId)));
+  // Rinks run in parallel (each rink's own pages stay sequential) so a slow host can't eat the whole time budget.
+  return Promise.all(
+    chosen.map(async (source): Promise<RinkRunResult> => {
+      const row = known.get(source.rinkId);
+      if (row?.enabled === false) {
+        return { rinkId: source.rinkId, slug: source.slug, status: "skipped", count: 0, upserted: 0, removed: 0, error: "Turned off in admin" };
+      }
+      try {
+        return await runOne(source, repo, read, now, row?.lastCount ?? null);
+      } catch (caught) {
+        return {
+          rinkId: source.rinkId,
+          slug: source.slug,
+          status: "error",
+          count: 0,
+          upserted: 0,
+          removed: 0,
+          error: caught instanceof Error ? caught.message : String(caught),
+        };
+      }
+    }),
+  );
 }

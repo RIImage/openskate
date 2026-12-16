@@ -51,4 +51,14 @@ describe("PlayByPoint discovery", () => {
     expect(playByPointTitle("<title> Public skate - Public Skate </title>")).toBe("Public skate");
     expect(playByPointTitle("<title>Beginner&#39;s Pond Hockey - Hockey Drop-Ins</title>")).toBe("Beginner's Pond Hockey");
   });
+
+  it("ignores an empty User-agent line instead of treating it as ours", () => {
+    const txt = "User-agent:\nDisallow: /\n\nUser-agent: *\nAllow: /";
+    expect(robotsAllows(txt, SCRAPER_USER_AGENT, "/schedule")).toBe(true);
+  });
+
+  it("skips program links that are plainly not public ice", () => {
+    const html = '<a href="/programs/learn-to-curl-26-27">x</a><a href="/programs/stick-time26-27">y</a><a href="/programs/learn-to-skate-26-27">z</a>';
+    expect(playByPointProgramLinks(html, "https://rink.playbypoint.com/programs?facility_id=1")).toEqual(["https://rink.playbypoint.com/programs/stick-time26-27"]);
+  });
 });

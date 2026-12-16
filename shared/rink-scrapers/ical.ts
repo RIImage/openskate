@@ -238,7 +238,9 @@ function expand(event: RawEvent, fromMs: number, untilMs: number): number[] {
     let pastLimit = false;
     for (const dayIndex of candidates) {
       if (dayIndex < startDay) continue;
-      const { year, month, day } = civil(dayIndex);
+      const { year, month, day, weekday } = civil(dayIndex);
+      // In a DAILY rule BYDAY limits which days occur (e.g. weekdays only).
+      if (freq === "DAILY" && byDay.length && !byDay.includes(weekday)) continue;
       const at = atWall(event.start, year, month, day).getTime();
       if (at > limit || emitted >= count) {
         pastLimit = true;

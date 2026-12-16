@@ -49,7 +49,7 @@ export function parsePlayByPoint(html: string, options: { title: string; now: Da
     const time = /(\d{1,2}):(\d{2})\s*(AM|PM)\s*[-–]\s*(\d{1,2}):(\d{2})\s*(AM|PM)/i.exec(text);
     if (!date || !time) continue;
     const status = text.slice(time.index + time[0].length).trim().toLowerCase();
-    if (/cancel|closed/.test(status)) continue;
+    if (/cancel|closed|\bfull\b|sold out/.test(status)) continue;
     const month = MONTHS.indexOf(date[2].toLowerCase()) + 1;
     const day = Number(date[3]);
     const weekday = WEEKDAYS.indexOf(date[1].toLowerCase());

@@ -22,7 +22,7 @@ function fakeRepo(sources: RinkSource[] = []) {
   return { repo, runs };
 }
 
-type Route = { status: number; body: string } | Error;
+type Route = { status: number; body: string; location?: string } | Error;
 
 function fakeFetch(routes: Record<string, Route>) {
   const seen: Array<{ url: string; agent: string | null }> = [];
@@ -30,6 +30,7 @@ function fakeFetch(routes: Record<string, Route>) {
     seen.push({ url, agent: new Headers(init.headers).get("user-agent") });
     const route = routes[url] ?? { status: 404, body: "" };
     if (route instanceof Error) throw route;
+    if (route.location) return new Response(null, { status: route.status, headers: { location: route.location } });
     return new Response(route.body, { status: route.status });
   };
   return { fetcher, seen };
@@ -79,6 +80,8 @@ describe("runRinkScrape", () => {
       seen.findIndex((s) => s.url.includes("/programs?facility_id")),
     );
     expect(seen.every((s) => s.agent?.startsWith("OpenSkateBot"))).toBe(true);
+    // Programs that are plainly not public ice are never fetched.
+    expect(seen.some((s) => /learn-to-(skate|curl)/.test(s.url))).toBe(false);
     // Sessions are stored with the schedule page skaters should check.
     expect(runs.find((r) => r.rinkId === "33333333-3333-4333-8333-333333333333")?.sourceUrl).toBe("https://www.cvmrink.com/public");
   });
@@ -107,5 +110,34 @@ describe("runRinkScrape", () => {
     expect(result.status).toBe("ok");
     expect(result.count).toBeGreaterThan(10);
     expect(seen.some((s) => s.url.endsWith("stick-time26-27"))).toBe(true);
+  });
+
+  it("keeps the old rows when a feed that had sessions suddenly comes back empty", async () => {
+    const westerly = "d02a814c-65c5-4d47-8fc4-fadfcfc88c2f";
+    const { repo, runs } = fakeRepo([{ rinkId: westerly, enabled: true, lastRunAt: null, lastStatus: "ok", lastError: null, lastCount: 30 }]);
+    const empty = ok("<title>Public skate - Westerly</title><p>Markup changed</p>");
+    const { fetcher } = fakeFetch({
+      "https://townofwesterly.playbypoint.com/programs?facility_id=1486": { status: 500, body: "" },
+      "https://townofwesterly.playbypoint.com/programs/public-skatewesterly26-27": empty,
+      "https://townofwesterly.playbypoint.com/programs/stick-time26-27": empty,
+      "https://townofwesterly.playbypoint.com/programs/pond-hockey26-27": empty,
+      "https://townofwesterly.playbypoint.com/programs/beginner-s-pond-hockey-26-27": empty,
+    });
+    const [result] = await runRinkScrape(repo, { now, fetcher, rinkIds: [westerly] });
+    expect(result.status).toBe("error");
+    expect(result.error).toMatch(/came back empty/);
+    expect(runs[0]).toMatchObject({ status: "error", sessions: null });
+  });
+
+  it("checks robots.txt again when a page redirects to another host", async () => {
+    const { repo, runs } = fakeRepo();
+    const { fetcher, seen } = fakeFetch({
+      "https://schedule.bondsports.co/schedule/Adelard-Arena-Master-Calendar": { status: 302, body: "", location: "https://elsewhere.example/schedule" },
+      "https://elsewhere.example/robots.txt": ok("User-agent: *\nDisallow: /schedule"),
+    });
+    const [result] = await runRinkScrape(repo, { now, fetcher, rinkIds: ["6750728a-43df-46f4-8bc5-51a8874387c2"] });
+    expect(result.status).toBe("blocked");
+    expect(runs[0].sessions).toBeNull();
+    expect(seen.some((s) => s.url === "https://elsewhere.example/schedule")).toBe(false);
   });
 });
