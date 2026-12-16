@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { addContactToRoster, addManualRoster, addSkateTeam, copySkateNextWeekAction, deleteSkateAction, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, sendRosterLinkAction, sendSkateBlast, setOpenGoalies, setRosterPayment, setRosterRole, setRosterStatus, setSkateGoalies, setSkatePublic, setSkateStatus } from "@/app/actions";
+import { addContactToRoster, addManualRoster, addSkateTeam, copySkateNextWeekAction, deleteSkateAction, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, sendRosterLinkAction, sendSkateBlast, setOpenGoalies, setRosterPayment, setRosterRole, setRosterStatus, setSkateGoalies, setSkatePublic, setSkateStatus, setSubFilled } from "@/app/actions";
 import { GoaliePriceChoice } from "@/components/goalie-price-choice";
 import { AssignmentForm } from "@/components/assignment-form";
 import { BlastComposer } from "@/components/blast-composer";
@@ -23,6 +23,7 @@ import { paymentMethodLabel, paymentStatusLabel, paymentSummary } from "@/shared
 import { assignmentLabel, goaliePriceLabel, goaliesConfirmed, goaliesNeeded, needGoalieLabel, priceForRole, skatersConfirmed, spotsRemaining, whosInPlainText } from "@/shared/roster";
 import { addEasternDays, formatWhen } from "@/shared/time";
 import type { RosterStatus } from "@/shared/types";
+import { subNeedLine } from "@/shared/subs";
 
 const statuses: RosterStatus[] = ["in", "out", "pending"];
 
@@ -58,6 +59,7 @@ export default async function RosterPage({
   const available = contacts.filter((contact) => !taken.has(contact.id));
   const remaining = spotsRemaining(skate.totalSpots, roster, "skater");
   const goaliesLeft = spotsRemaining(skate.goalieSpots, roster, "goalie");
+  const subOpen = (skate.openToPublic && remaining > 0) || (skate.openGoaliesToPublic && goaliesLeft > 0);
   const goaliesIn = goaliesConfirmed(roster);
   const skatersIn = skatersConfirmed(roster);
   const needed = goaliesNeeded(skate.goalieSpots, goaliesIn);
@@ -133,6 +135,25 @@ export default async function RosterPage({
         </div>
       </div>
       <Notice text={notice} />
+      {skate.kind === "sub" ? (
+        <div className="rounded-3xl bg-amber-50 px-4 py-3 ring-1 ring-amber-200" data-testid="sub-banner">
+          <p className="font-semibold">
+            League sub post · {subOpen ? subNeedLine({ openToPublic: skate.openToPublic, openGoaliesToPublic: skate.openGoaliesToPublic, spotsRemaining: remaining, goalieSpotsRemaining: goaliesLeft }) : "Filled"}
+          </p>
+          <p className="mt-1 text-sm">
+            {subOpen
+              ? "Showing on the Rink Pulse. Approve a request below to fill it. It comes down by itself when the game starts."
+              : "Off the Rink Pulse. Reopen it if a sub drops out."}
+          </p>
+          <form action={setSubFilled} className="mt-2">
+            <input type="hidden" name="skateId" value={skate.id} />
+            <input type="hidden" name="filled" value={subOpen ? "true" : "false"} />
+            <SubmitButton size="sm" variant={subOpen ? "puck" : "outline"} pendingLabel="Saving…">
+              {subOpen ? "Mark filled" : "Reopen"}
+            </SubmitButton>
+          </form>
+        </div>
+      ) : null}
       <RosterLive skateId={skate.id} />
       <TeamsBoard
         skateId={skate.id}

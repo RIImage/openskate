@@ -196,3 +196,14 @@ export function timeRange(startsAt: string, endsAt: string | null): string {
   const start = fmt.format(new Date(startsAt));
   return endsAt ? `${start} – ${fmt.format(new Date(endsAt))}` : start;
 }
+
+/** Every day in the window, in order, with the feed's items placed in; days with nothing get an empty list. */
+export function fillDays(days: PulseDay[], now: Date, count = PULSE_DAYS): PulseDay[] {
+  const byKey = new Map(days.map((day) => [day.key, day]));
+  const out: PulseDay[] = [];
+  for (let offset = 0; offset < count; offset += 1) {
+    const key = dayKey(new Date(easternMidnight(now, offset).getTime() + 12 * 60 * 60 * 1000));
+    out.push(byKey.get(key) ?? { key, label: dayLabel(key, now), items: [] });
+  }
+  return out;
+}

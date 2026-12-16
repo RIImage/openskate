@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { appUrl } from "@/lib/env";
 import { getRepo } from "@/lib/repo";
 import { formatUsd } from "@/shared/format";
+import { subIsOpen, subNeedLine } from "@/shared/subs";
 import { formatWhenCard } from "@/shared/time";
 import { redirect } from "next/navigation";
 
@@ -27,9 +28,14 @@ export default async function DashboardPage() {
             {formatUsd(outstanding)} outstanding
           </Link>
         </div>
-        <Button asChild>
-          <Link href="/app/skates/new">New skate</Link>
-        </Button>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button asChild variant="outline">
+            <Link href="/app/subs/new">Post a sub need</Link>
+          </Button>
+          <Button asChild>
+            <Link href="/app/skates/new">New skate</Link>
+          </Button>
+        </div>
       </div>
       {upcoming.length === 0 ? (
         <div className="rounded-3xl bg-white p-5 ring-1 ring-line">
@@ -54,6 +60,9 @@ export default async function DashboardPage() {
                   <SkillBadge level={skate.skillLevel} />
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
+                  {skate.kind === "sub" ? (
+                    <Pill tone={subIsOpen(skate) ? "warn" : "good"}>{subIsOpen(skate) ? `League sub · ${subNeedLine(skate)}` : "League sub · Filled"}</Pill>
+                  ) : null}
                   <Pill tone="good">{skate.inCount} in</Pill>
                   <Pill tone="warn">{skate.pendingCount} pending</Pill>
                   <Pill>{skate.spotsRemaining} skaters open</Pill>

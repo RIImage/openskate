@@ -12,6 +12,7 @@ import { assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConf
 import { addEasternDays, formatWhenShort, isWithinNextDays } from "@/shared/time";
 import type { PulseSessionInput } from "@/shared/pulse";
 import { manualSessionRows, parseSessionKind, planScrapeMerge } from "@/shared/rink-sessions";
+import { skaterSpotsError } from "@/shared/subs";
 import type {
   ConnectAccount,
   Contact,
@@ -738,11 +739,12 @@ export async function createSupabaseRepo(): Promise<Repo> {
 
     async updateSkate(id, actorId, input) {
       if (input.title.trim().length < 2) throw new RepoError("Name the skate.");
-      if (input.totalSpots < 2 || input.totalSpots > 40) throw new RepoError("Spots should be between 2 and 40.");
       if (!Number.isInteger(input.goalieSpots) || input.goalieSpots < 0 || input.goalieSpots > 4) {
         throw new RepoError("Goalie spots should be between 0 and 4.");
       }
-      await ownSkate(id, actorId);
+      const existing = await ownSkate(id, actorId);
+      const spotsError = skaterSpotsError(existing.kind, input.totalSpots);
+      if (spotsError) throw new RepoError(spotsError);
       const { data, error } = await supabase
         .from("skates")
         .update({

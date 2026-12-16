@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildPulse, checkedAgo, dayLabel, easternMidnight, parsePulseType, timeRange, type PulseSessionInput } from "./pulse";
+import { buildPulse, checkedAgo, dayLabel, easternMidnight, fillDays, parsePulseType, timeRange, type PulseSessionInput } from "./pulse";
 import type { Rink, SkateCard } from "./types";
 
 const cranston: Rink = { id: "r-cranston", name: "Cranston Veterans Memorial Rink", address: "900 Phenix Ave", city: "Cranston", region: "RI", lat: 0, lng: 0, createdBy: null };
@@ -174,6 +174,23 @@ describe("buildPulse", () => {
       ["Monday, Nov 2", 1],
     ]);
     expect(dayLabel("2026-10-31", fallNow)).toBe("Today");
+  });
+});
+
+describe("fillDays", () => {
+  it("lists all seven days in order, keeping items and adding empty days", () => {
+    const { days } = buildPulse({ now, checkedAt: {}, skates: [card("sat", "2026-12-19T23:00:00.000Z")], sessions: [] });
+    const filled = fillDays(days, now);
+    expect(filled.map((d) => d.label)).toEqual([
+      "Today",
+      "Tomorrow",
+      "Friday, Dec 18",
+      "Saturday, Dec 19",
+      "Sunday, Dec 20",
+      "Monday, Dec 21",
+      "Tuesday, Dec 22",
+    ]);
+    expect(filled.map((d) => d.items.length)).toEqual([0, 0, 0, 1, 0, 0, 0]);
   });
 });
 

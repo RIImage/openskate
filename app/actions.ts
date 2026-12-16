@@ -17,6 +17,7 @@ import { captainRequestSubject, findSameSlot, parseGoaliePriceMode, parsePlayerR
 import { dollarsToCents } from "@/shared/format";
 import { addEasternDays, addMinutes, formatWhenShort, parseNyLocal } from "@/shared/time";
 import { adminSignInError } from "@/shared/password-reset";
+import { buildSubPost } from "@/shared/subs";
 import { SKILL_LEVELS, type RosterStatus, type SkillLevel } from "@/shared/types";
 
 export type ActionState = { error?: string } | null;
@@ -982,4 +983,54 @@ export async function refreshConnect() {
     payoutsEnabled: Boolean(remote.payouts_enabled),
     detailsSubmitted: Boolean(remote.details_submitted),
   });
+}
+
+export async function createSubPostAction(_state: ActionState, formData: FormData): Promise<ActionState> {
+  const { repo, profile } = await captain();
+  const startsAt = parseNyLocal(String(formData.get("startsAt") ?? ""));
+  const minutes = Number(formData.get("minutes") || 60);
+  const priceRaw = String(formData.get("price") ?? "").trim();
+  const priceCents = priceRaw ? dollarsToCents(priceRaw) : null;
+  if (priceRaw && priceCents === null) return { error: "Enter a price in dollars, or leave it blank if subs play free." };
+  const built = buildSubPost({
+    team: String(formData.get("team") ?? ""),
+    rinkId: String(formData.get("rinkId") ?? ""),
+    startsAt,
+    endsAt: startsAt && Number.isFinite(minutes) && minutes >= 15 && minutes <= 240 ? addMinutes(startsAt, minutes) : null,
+    role: parsePlayerRole(formData.get("role")),
+    spots: Number(formData.get("spots")),
+    skillLevel: String(formData.get("skill") ?? ""),
+    priceCents,
+    note: String(formData.get("note") ?? ""),
+  });
+  if (!built.ok) return { error: built.error };
+  try {
+    const skate = await repo.createSubPost(profile.id, built.fields);
+    revalidatePath("/");
+    revalidatePath("/app");
+    revalidatePath("/skates");
+    redirect(`/app/skates/${skate.id}?notice=${encodeURIComponent("Sub post is live on the Rink Pulse. Requests land in your inbox.")}`);
+  } catch (error) {
+    unstable_rethrow(error);
+    return { error: message(error) };
+  }
+}
+
+/** A sub post is filled by closing its public spots; reopening opens whichever kind it asked for. */
+export async function setSubFilled(formData: FormData) {
+  const { repo, profile } = await captain();
+  const id = String(formData.get("skateId") ?? "");
+  const filled = formData.get("filled") === "true";
+  const skate = await repo.getSkate(id);
+  if (!skate || skate.kind !== "sub" || (profile.role !== "admin" && skate.captainId !== profile.id)) redirect("/app");
+  try {
+    await repo.setSkatePublic(id, profile.id, filled ? false : skate.totalSpots > 0);
+    await repo.setOpenGoalies(id, profile.id, filled ? false : skate.goalieSpots > 0);
+  } catch (error) {
+    redirect(`/app/skates/${id}?notice=${encodeURIComponent(message(error))}`);
+  }
+  revalidatePath(`/app/skates/${id}`);
+  revalidatePath("/");
+  revalidatePath("/skates");
+  redirect(`/app/skates/${id}?notice=${encodeURIComponent(filled ? "Marked filled. It's off the Rink Pulse." : "Reopened on the Rink Pulse.")}`);
 }

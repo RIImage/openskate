@@ -12,6 +12,7 @@ import { parsePaymentMethod, paymentSettled, resolvePaymentInstructions } from "
 import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_TEAMS, goaliesConfirmed, joinReuse, parsePlayerRole, priceForRole, skateIsListed, skatersConfirmed, spotsRemaining } from "@/shared/roster";
 import { addEasternDays, formatWhenShort, isWithinNextDays } from "@/shared/time";
 import { manualSessionRows, planScrapeMerge } from "@/shared/rink-sessions";
+import { skaterSpotsError } from "@/shared/subs";
 import type {
   ConnectAccount,
   Contact,
@@ -606,12 +607,13 @@ export const demoRepo: Repo = {
 
   async updateSkate(id, actorId, input) {
     if (input.title.trim().length < 2) throw new RepoError("Name the skate.");
-    if (input.totalSpots < 2 || input.totalSpots > 40) throw new RepoError("Spots should be between 2 and 40.");
     if (!Number.isInteger(input.goalieSpots) || input.goalieSpots < 0 || input.goalieSpots > 4) {
       throw new RepoError("Goalie spots should be between 0 and 4.");
     }
     return updateDb((db) => {
       const skate = requireOwnSkate(db, id, actorId);
+      const spotsError = skaterSpotsError(skate.kind ?? "pickup", input.totalSpots);
+      if (spotsError) throw new RepoError(spotsError);
       if (!db.rinks.some((rink) => rink.id === input.rinkId)) throw new RepoError("Pick a rink.");
       skate.title = input.title.trim();
       skate.startsAt = input.startsAt;

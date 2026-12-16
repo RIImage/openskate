@@ -80,6 +80,9 @@ export default async function AdminPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-5xl uppercase leading-none">Admin</h1>
         <div className="flex items-center gap-3">
+          <Link href="/admin/rinks" className="text-sm font-semibold text-glacier">
+            Rink schedules
+          </Link>
           <Link href="/admin/password" className="text-sm font-semibold">
             Change password
           </Link>

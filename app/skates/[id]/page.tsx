@@ -15,6 +15,7 @@ import { formatUsd } from "@/shared/format";
 import { SOUTHERN_NEW_ENGLAND_QUERY } from "@/shared/geo";
 import { marketplaceSpotLine, priceForRole } from "@/shared/roster";
 import { SMS_SPOT_CONSENT } from "@/shared/sms";
+import { subNeedLine } from "@/shared/subs";
 import { formatWhen } from "@/shared/time";
 
 async function loadPublic(id: string) {
@@ -52,6 +53,7 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
   const goaliePrice = priceForRole(skate, "goalie");
   const spots = marketplaceSpotLine(skate);
   const full = !skaterOpen && !goalieOpen;
+  const sub = skate.kind === "sub";
   const map = `https://maps.google.com/?q=${skate.lat},${skate.lng}`;
   const publicUrl = `${await appUrl()}/skates/${skate.id}`;
   const instructions = full ? null : await (await getRepo()).publicPaymentNote(skate.id);
@@ -61,8 +63,8 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
       <header className="border-b border-line bg-white px-4 py-4">
         <div className="mx-auto flex max-w-lg items-center justify-between">
           <Wordmark />
-          <Link href="/skates" className="text-sm font-semibold text-glacier">
-            All spots
+          <Link href="/" className="text-sm font-semibold text-glacier">
+            Rink Pulse
           </Link>
         </div>
       </header>
@@ -72,6 +74,11 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
             <p className="font-display text-4xl uppercase leading-none">{formatWhen(skate.startsAt)}</p>
             <SkillBadge level={skate.skillLevel} />
           </div>
+          {sub ? (
+            <p className="mt-3 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wide text-amber-900">
+              League sub · {subNeedLine(skate)}
+            </p>
+          ) : null}
           <h1 className="mt-3 text-2xl font-semibold">{skate.title}</h1>
           <p className="mt-1 text-slate-600">
             {skate.rinkName}
@@ -84,8 +91,8 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
           <a className="mt-2 inline-block text-sm font-semibold text-glacier" href={map}>
             Open in maps
           </a>
-          <div className="mt-4 flex gap-4 text-sm font-semibold">
-            <span>{formatUsd(skate.priceCents)} per skater</span>
+          <div className="mt-4 flex flex-wrap gap-4 text-sm font-semibold">
+            {sub && !skaterOpen ? null : <span>{skate.priceCents > 0 ? `${formatUsd(skate.priceCents)} per skater` : "Skaters play free"}</span>}
             {skate.openGoaliesToPublic && skate.goalieSpots > 0 ? (
               <span>{goaliePrice <= 0 ? "Goalies skate free" : `${formatUsd(goaliePrice)} goalie`}</span>
             ) : null}
@@ -95,7 +102,7 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {full ? null : (
               <Button asChild variant="puck">
-                <a href="#request">Request a spot</a>
+                <a href="#request">{sub ? "Offer to sub" : "Request a spot"}</a>
               </Button>
             )}
             <ShareLink url={publicUrl} title={skate.title} />
@@ -103,9 +110,11 @@ export default async function SkatePage({ params }: { params: Promise<{ id: stri
           <p className="mt-2 break-all text-xs text-slate-500">{publicUrl}</p>
         </div>
         <section id="request" className="rounded-3xl bg-white p-5 ring-1 ring-line">
-          <h2 className="font-display text-3xl uppercase">Request a spot</h2>
+          <h2 className="font-display text-3xl uppercase">{sub ? "Offer to sub" : "Request a spot"}</h2>
           <p className="mt-1 text-sm text-slate-600">
-            Name and mobile. This skate is {skate.skillLevel}. Pick skater or goalie. The captain reviews the request. Requesting a spot does not text you. No account.
+            {sub
+              ? `Name and mobile. This is a ${skate.skillLevel} league game. The team's captain reviews your offer and gets back to you. No account.`
+              : `Name and mobile. This skate is ${skate.skillLevel}. Pick skater or goalie. The captain reviews the request. Requesting a spot does not text you. No account.`}
           </p>
           {full ? (
             <p className="mt-4 rounded-2xl bg-amber-50 px-3 py-3 text-sm text-amber-950">Skater and goalie spots are full.</p>

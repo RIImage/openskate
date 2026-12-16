@@ -167,7 +167,10 @@ export default async function MarketplacePage({
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <p className="font-display text-3xl uppercase leading-none">{formatWhenCard(skate.startsAt)}</p>
-                      <h2 className="mt-1 text-lg font-semibold">{skate.title}</h2>
+                      <h2 className="mt-1 text-lg font-semibold">
+                        {skate.kind === "sub" ? <span className="mr-2 rounded-full bg-amber-100 px-2 py-0.5 align-middle text-xs font-bold uppercase text-amber-900">League sub</span> : null}
+                        {skate.title}
+                      </h2>
                       <p className="text-sm text-slate-600">
                         {skate.rinkName} · {skate.rinkCity}, {skate.rinkRegion}
                         {!wide ? ` · ${formatMiles(skate.distanceMiles)}` : ""}
