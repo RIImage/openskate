@@ -153,6 +153,8 @@ describe("runRinkScrape", () => {
     expect(result.count).toBeGreaterThan(20);
     expect(seen.map((s) => s.url)).toEqual(["https://boss.finnlyconnect.com/schedule/376"]);
     expect(runs[0].sessions?.every((row) => ["public_skate", "open_hockey", "other"].includes(row.kind))).toBe(true);
+    // Finnly feeds also report open rentable ice; Boss lists none, so it's an empty list (not null).
+    expect(runs[0].iceSlots).toEqual([]);
   });
 
   it("still honors robots.txt when a permitted Finnly page redirects somewhere else", async () => {

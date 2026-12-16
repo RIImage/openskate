@@ -202,6 +202,50 @@ async function main() {
   await page.goto(`${base}/skates`, { waitUntil: "networkidle" });
   check((await page.locator("body").textContent())?.includes("Open") ?? false, "/skates still renders");
 
+  // 7. Ice for rent: a rink posts, it waits for review, the admin approves, then marks it booked.
+  await page.goto(`${base}/ice`, { waitUntil: "networkidle" });
+  const demoSlots = await page.locator("[data-ice-slot]").count();
+  check(demoSlots === 2, "ice for rent lists open slots only (pending one hidden)", `${demoSlots} slots`);
+  await shot(page, "09-ice-list");
+  await page.goto(`${base}/ice/post`, { waitUntil: "networkidle" });
+  const iceRink = await page.$eval("select#rinkId", (sel) => [...sel.options].find((o) => /Smithfield/.test(o.textContent ?? ""))?.value ?? sel.options[0].value);
+  await page.selectOption("select#rinkId", iceRink);
+  await page.fill("#startsAt", `${ymd}T22:30`);
+  await page.fill("#minutes", "50");
+  await page.fill("#price", "$300");
+  await page.fill("#contactName", "E2E rink desk");
+  await page.fill("#contact", "401-555-0199");
+  await page.getByRole("button", { name: "Post open ice" }).click();
+  await page.waitForURL(/\/ice\?notice=/, { timeout: 20000 });
+  check((await page.locator("[data-ice-slot]").count()) === demoSlots, "a new post is not public until approved");
+  const adminCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: "America/New_York", deviceScaleFactor: 2 });
+  const adm = await adminCtx.newPage();
+  adm.on("console", (msg) => {
+    if (msg.type() === "error") consoleErrors.push(`${adm.url()}: ${msg.text()}`);
+  });
+  adm.on("pageerror", (err) => consoleErrors.push(`${adm.url()}: ${err.message}`));
+  await adm.goto(`${base}/admin`, { waitUntil: "networkidle" });
+  await adm.fill("#email", "joseph.morel@openskate.demo");
+  await adm.fill("#current-password", "demo-admin");
+  await adm.getByRole("button", { name: "Sign in" }).click();
+  await adm.getByRole("link", { name: /Ice for rent/ }).waitFor({ timeout: 20000 });
+  await adm.goto(`${base}/admin/ice`, { waitUntil: "networkidle" });
+  const mine = adm.locator('[data-admin-ice="pending"]', { hasText: "E2E rink desk" });
+  check((await mine.count()) === 1, "admin sees the post waiting for review");
+  await shot(adm, "10-admin-ice-review");
+  await mine.getByRole("button", { name: "Approve" }).click();
+  await adm.waitForURL(/notice=/);
+  await page.goto(`${base}/ice`, { waitUntil: "networkidle" });
+  const live = page.locator("[data-ice-slot]", { hasText: "Smithfield" });
+  check((await live.count()) >= 1 && (await page.locator("[data-ice-slot]").count()) === demoSlots + 1, "approved slot goes live on /ice");
+  check((await live.first().locator('a[href="tel:+14015550199"]').count()) === 1, "slot has a tap-to-call Contact to book");
+  await adm.goto(`${base}/admin/ice`, { waitUntil: "networkidle" });
+  await adm.locator('[data-admin-ice="open"]', { hasText: "E2E rink desk" }).getByRole("button", { name: "Mark booked" }).click();
+  await adm.waitForURL(/notice=/);
+  await page.goto(`${base}/ice`, { waitUntil: "networkidle" });
+  check((await page.locator("[data-ice-slot]").count()) === demoSlots, "booked slot comes off /ice");
+  await adminCtx.close();
+
   // Desktop look for the record.
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(`${base}/`, { waitUntil: "networkidle" });

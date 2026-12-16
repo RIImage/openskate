@@ -2,6 +2,7 @@ import { SOUTHERN_NEW_ENGLAND_RINKS } from "./southern-new-england-rinks";
 import { RINK_SOURCES } from "./rink-scrapers/sources";
 import { addMinutes, nextWeekdayAt, zonedParts, zonedToUtc } from "./time";
 import type {
+  IceSlot,
   Contact,
   Group,
   GuestSkater,
@@ -289,6 +290,32 @@ export function sampleRinkSources(now = new Date()): RinkSource[] {
     lastError: null,
     lastCount: 0,
   }));
+}
+
+/** Demo only: made-up open ice so the local "Ice for rent" page has something to show. */
+export function sampleIceSlots(now = new Date()): IceSlot[] {
+  const created = now.toISOString();
+  const slot = (id: string, rinkId: string, startsAt: string, minutes: number, priceText: string | null, contactName: string, contact: string, notes: string | null, status: IceSlot["status"]): IceSlot => ({
+    id,
+    rinkId,
+    startsAt,
+    endsAt: addMinutes(startsAt, minutes),
+    priceText,
+    contactName,
+    contact,
+    notes,
+    status,
+    source: "posted",
+    sourceUrl: null,
+    externalKey: null,
+    lastSeenAt: null,
+    createdAt: created,
+  });
+  return [
+    slot("10000000-0000-4000-8000-0000000000e1", IDS.rinkBoss, dayAt(now, 1, 21, 0), 60, "$350/hr", "Boss front desk", "(401) 555-0181", "Full sheet. Two locker rooms.", "open"),
+    slot("10000000-0000-4000-8000-0000000000e2", IDS.rinkLynch, dayAt(now, 3, 22, 10), 50, "$320", "Lynch scheduling", "ice@lyncharena.example", null, "open"),
+    slot("10000000-0000-4000-8000-0000000000e3", IDS.rinkAdelard, dayAt(now, 5, 6, 0), 60, "$275", "Adelard rink office", "(401) 555-0142", "Early ice, good for a practice.", "pending"),
+  ];
 }
 
 function skate(

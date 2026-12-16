@@ -22,6 +22,7 @@ export default async function AdminPage({
 }) {
   const notice = one((await searchParams).notice);
   const repo = await getRepo();
+  const icePending = await repo.countPendingIceSlots().catch(() => 0);
   const profile = await repo.currentProfile();
   const flash = await readFlash();
 
@@ -82,6 +83,9 @@ export default async function AdminPage({
         <div className="flex items-center gap-3">
           <Link href="/admin/rinks" className="text-sm font-semibold text-glacier">
             Rink schedules
+          </Link>
+          <Link href="/admin/ice" className="text-sm font-semibold text-glacier">
+            Ice for rent{icePending > 0 ? ` (${icePending} to review)` : ""}
           </Link>
           <Link href="/admin/password" className="text-sm font-semibold">
             Change password

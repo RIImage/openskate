@@ -122,3 +122,38 @@ export function parseFinnly(html: string, window: ScrapeWindow): FinnlySession[]
   }
   return out.sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
 }
+
+const ICE_TYPE = /\b(available|open) ice\b|\bice (for )?(rent|sale)\b/i;
+const ICE_OPEN_ACCOUNT = /^(available( ice)?|open( ice)?|(ice )?for (rent|sale)|open for rent)$/i;
+const ICE_BLOCKED = /maint|not available|unavailable|closed|reserved|\bhold\b|resurfac/i;
+
+/**
+ * Rentable ice the rink itself marks open. Rinks also use "Available Ice" for blocks that are
+ * taken (a team's name), maintenance or holidays, so the account must say the slot is open
+ * (or be blank / the rink itself), and anything mentioning maintenance or "not available" is out.
+ */
+export function isFinnlyOpenIce(event: FinnlyEvent): boolean {
+  if (event.Closed) return false;
+  const type = clean(event.EventTypeName);
+  if (!ICE_TYPE.test(type)) return false;
+  const account = clean(event.AccountName);
+  const facility = clean(event.FacilityName);
+  const text = [account, clean(event.Description), clean(event.ScheduleNotes)].join(" ");
+  if (ICE_BLOCKED.test(text)) return false;
+  return !account || ICE_OPEN_ACCOUNT.test(account) || (facility !== "" && account.toLowerCase() === facility.toLowerCase());
+}
+
+/** Open rentable ice from a FinnlyConnect schedule page, inside the window. */
+export function parseFinnlyIce(html: string, window: ScrapeWindow) {
+  const out: Array<{ externalKey: string; startsAt: string; endsAt: string | null; priceText: string | null; notes: string | null }> = [];
+  for (const event of extractFinnlyEvents(html)) {
+    if (!isFinnlyOpenIce(event) || event.EventId === undefined || event.EventId === null) continue;
+    const startsAt = wallToIso(event.EventStartTime);
+    if (!startsAt) continue;
+    const at = new Date(startsAt);
+    if (at < window.from || at > window.to) continue;
+    const notes = [clean(event.Description), clean(event.ScheduleNotes)].filter(Boolean).join(" · ") || null;
+    out.push({ externalKey: `finnly-ice:${event.EventId}`, startsAt, endsAt: wallToIso(event.EventEndTime), priceText: priceFrom(notes ?? ""), notes });
+  }
+  return out.sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+}

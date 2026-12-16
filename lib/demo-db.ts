@@ -18,11 +18,13 @@ import {
   sampleRinks,
   sampleRinkSessions,
   sampleRinkSources,
+  sampleIceSlots,
   sampleRoster,
   sampleSkates,
   sampleTeams,
 } from "@/shared/sample";
 import type {
+  IceSlot,
   Charge,
   ConnectAccount,
   Contact,
@@ -42,7 +44,7 @@ import type {
   SkateTeam,
 } from "@/shared/types";
 
-export const SEED_VERSION = 11;
+export const SEED_VERSION = 12;
 
 export type SmsOptOutRow = {
   phone: string;
@@ -84,6 +86,7 @@ export type DemoDb = {
   passwordResets: DemoPasswordReset[];
   rinkSessions: RinkSession[];
   rinkSources: RinkSource[];
+  iceSlots: IceSlot[];
 };
 
 function filePath(): string {
@@ -150,6 +153,7 @@ export function createSeed(now = new Date()): DemoDb {
     passwordResets: [],
     rinkSessions: sampleRinkSessions(now),
     rinkSources: sampleRinkSources(now),
+    iceSlots: sampleIceSlots(now),
   };
 }
 
@@ -187,6 +191,7 @@ export function loadDb(): DemoDb {
       if (!Array.isArray(parsed.passwordResets)) parsed.passwordResets = [];
       if (!Array.isArray(parsed.rinkSessions)) parsed.rinkSessions = [];
       if (!Array.isArray(parsed.rinkSources)) parsed.rinkSources = [];
+      if (!Array.isArray(parsed.iceSlots)) parsed.iceSlots = [];
       memory = parsed;
       memoryMtimeMs = mtimeMs;
       return memory;

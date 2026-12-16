@@ -13,6 +13,8 @@ import { addEasternDays, formatWhenShort, isWithinNextDays } from "@/shared/time
 import type { PulseSessionInput } from "@/shared/pulse";
 import { manualSessionRows, parseSessionKind, planScrapeMerge } from "@/shared/rink-sessions";
 import { skaterSpotsError } from "@/shared/subs";
+import { planIceMerge, parseIceStatus, type IceSlotWithRink } from "@/shared/ice";
+import type { IceSlot } from "@/shared/types";
 import type {
   ConnectAccount,
   Contact,
@@ -350,6 +352,30 @@ function rinkSourceFrom(row: Row): RinkSource {
     lastError: (row.last_error as string | null) ?? null,
     lastCount: row.last_count == null ? null : Number(row.last_count),
   };
+}
+
+function iceSlotFrom(row: Row): IceSlot {
+  return {
+    id: String(row.id),
+    rinkId: String(row.rink_id),
+    startsAt: String(row.starts_at),
+    endsAt: (row.ends_at as string | null) ?? null,
+    priceText: (row.price_text as string | null) ?? null,
+    contactName: (row.contact_name as string | null) ?? null,
+    contact: (row.contact as string | null) ?? null,
+    notes: (row.notes as string | null) ?? null,
+    status: parseIceStatus(row.status) ?? "hidden",
+    source: row.source === "scrape" ? "scrape" : row.source === "admin" ? "admin" : "posted",
+    sourceUrl: (row.source_url as string | null) ?? null,
+    externalKey: (row.external_key as string | null) ?? null,
+    lastSeenAt: (row.last_seen_at as string | null) ?? null,
+    createdAt: String(row.created_at),
+  };
+}
+
+function iceWithRink(row: Row): IceSlotWithRink | null {
+  const rink = row.rinks as Row | null;
+  return rink ? { ...iceSlotFrom(row), rink: rinkFrom(rink) } : null;
 }
 
 function sessionWithRink(row: Row): PulseSessionInput | null {
@@ -2331,6 +2357,44 @@ export async function createSupabaseRepo(): Promise<Repo> {
         const removed = await service.from("rink_sessions").delete().in("id", plan.removeIds);
         if (removed.error) throw new RepoError(removed.error.message);
       }
+      if (input.iceSlots) {
+        // Ice for rent is a separate table; a problem there never fails the rink's session run.
+        try {
+          const { data: iceRows, error: iceError } = await service
+            .from("ice_slots")
+            .select("*")
+            .eq("rink_id", input.rinkId)
+            .eq("source", "scrape")
+            .gte("starts_at", input.window.from)
+            .lte("starts_at", input.window.to);
+          if (iceError) throw new Error(iceError.message);
+          const ice = planIceMerge(((iceRows ?? []) as Row[]).map(iceSlotFrom), { rinkId: input.rinkId, slots: input.iceSlots, sourceUrl: input.sourceUrl, window: input.window, ranAt: input.ranAt });
+          if (ice.upserts.length) {
+            // status is left out, so new rows default to open and an admin's booked/hidden survives.
+            const write = await service.from("ice_slots").upsert(
+              ice.upserts.map((row) => ({
+                rink_id: row.rinkId,
+                starts_at: row.startsAt,
+                ends_at: row.endsAt,
+                price_text: row.priceText,
+                notes: row.notes,
+                source: row.source,
+                source_url: row.sourceUrl,
+                external_key: row.externalKey,
+                last_seen_at: row.lastSeenAt,
+              })),
+              { onConflict: "rink_id,external_key" },
+            );
+            if (write.error) throw new Error(write.error.message);
+          }
+          if (ice.removeIds.length) {
+            const gone = await service.from("ice_slots").delete().in("id", ice.removeIds);
+            if (gone.error) throw new Error(gone.error.message);
+          }
+        } catch (error) {
+          console.warn(`Ice slots not saved for ${input.rinkId}: ${error instanceof Error ? error.message : String(error)}`);
+        }
+      }
       return { upserted: plan.upserts.length, removed: plan.removeIds.length };
     },
 
@@ -2381,6 +2445,85 @@ export async function createSupabaseRepo(): Promise<Repo> {
       if ((data as Row).source !== "manual") throw new RepoError("Hide scraped sessions instead. The next run would add them back.");
       const removed = await service.from("rink_sessions").delete().eq("id", id);
       if (removed.error) throw new RepoError(removed.error.message);
+    },
+
+    async listIceSlots({ from, days, rinkId }) {
+      let query = supabase
+        .from("ice_slots")
+        .select("*, rinks(*)")
+        .eq("status", "open")
+        .gt("starts_at", from.toISOString())
+        .lt("starts_at", new Date(from.getTime() + days * DAY_MS).toISOString())
+        .order("starts_at")
+        .limit(500);
+      if (rinkId) query = query.eq("rink_id", rinkId);
+      const { data, error } = await query;
+      if (error) {
+        console.warn(`Ice for rent unavailable (${error.message})`);
+        return { slots: [], available: false };
+      }
+      return { slots: ((data ?? []) as Row[]).map(iceWithRink).filter((row): row is IceSlotWithRink => row !== null), available: true };
+    },
+
+    async listIceSlotsAdmin({ from, days }) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service
+        .from("ice_slots")
+        .select("*, rinks(*)")
+        .gt("starts_at", from.toISOString())
+        .lt("starts_at", new Date(from.getTime() + days * DAY_MS).toISOString())
+        .order("starts_at")
+        .limit(1000);
+      if (error) throw new RepoError(`Ice for rent is not set up yet (${error.message}). Run the ice migration.`);
+      return ((data ?? []) as Row[]).map(iceWithRink).filter((row): row is IceSlotWithRink => row !== null);
+    },
+
+    async createIceSlot(row) {
+      const service = adminOrThrow(admin);
+      const { data, error } = await service
+        .from("ice_slots")
+        .insert({
+          rink_id: row.rinkId,
+          starts_at: row.startsAt,
+          ends_at: row.endsAt,
+          price_text: row.priceText,
+          contact_name: row.contactName,
+          contact: row.contact,
+          notes: row.notes,
+          status: row.status,
+          source: row.source,
+          source_url: row.sourceUrl,
+          external_key: row.externalKey,
+          last_seen_at: row.lastSeenAt,
+        })
+        .select("*, rinks(*)")
+        .single();
+      if (error) throw new RepoError(/ice_slots/.test(error.message) ? "Ice for rent isn't switched on yet. Try again later." : error.message);
+      const created = iceWithRink(data as Row);
+      if (!created) throw new RepoError("Pick the rink.");
+      return created;
+    },
+
+    async countPendingIceSlots() {
+      const service = adminOrThrow(admin);
+      const { count, error } = await service
+        .from("ice_slots")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending")
+        .gt("starts_at", new Date().toISOString());
+      return error ? 0 : count ?? 0;
+    },
+
+    async setIceSlotStatus(id, status) {
+      const service = adminOrThrow(admin);
+      const { error } = await service.from("ice_slots").update({ status }).eq("id", id);
+      if (error) throw new RepoError(error.message);
+    },
+
+    async deleteIceSlot(id) {
+      const service = adminOrThrow(admin);
+      const { error } = await service.from("ice_slots").delete().eq("id", id);
+      if (error) throw new RepoError(error.message);
     },
   };
 

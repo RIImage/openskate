@@ -1,7 +1,7 @@
 import type { RinkSessionKind } from "../types";
 import { parseBondSports } from "./bondsports";
 import { classifySession, isNotPublicLabel } from "./classify";
-import { parseFinnly } from "./finnly";
+import { parseFinnly, parseFinnlyIce } from "./finnly";
 import { parseIcal } from "./ical";
 import { parsePlayByPoint } from "./playbypoint";
 import type { ScrapedSession, ScrapeWindow } from "./types";
@@ -47,6 +47,11 @@ export function sessionsFromBondSports(body: string, window: ScrapeWindow): Clas
 /** Read a FinnlyConnect schedule page. Public vs private is decided per event (type and account). */
 export function sessionsFromFinnly(body: string, window: ScrapeWindow): ClassifiedSession[] {
   return parseFinnly(body, window);
+}
+
+/** Open rentable ice from the same FinnlyConnect page. */
+export function iceFromFinnly(body: string, window: ScrapeWindow) {
+  return parseFinnlyIce(body, window);
 }
 
 /** "Public skate" from "<title> Public skate - Public Skate </title>". */

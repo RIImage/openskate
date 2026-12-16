@@ -85,3 +85,13 @@ describe("listPulse without the Rink Pulse tables", () => {
     expect(data.sessionsAvailable).toBe(true);
   });
 });
+
+describe("ice for rent without the ice table", () => {
+  it("shows an empty list instead of an error page", async () => {
+    tablesExist = false;
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { createSupabaseRepo } = await import("@/lib/repo-supabase");
+    const repo = await createSupabaseRepo();
+    expect(await repo.listIceSlots({ from: now, days: 21 })).toEqual({ slots: [], available: false });
+  });
+});

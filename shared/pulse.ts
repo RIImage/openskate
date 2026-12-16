@@ -66,7 +66,7 @@ export function parsePulseType(value: string | null | undefined): PulseType | "a
   return PULSE_FILTERS.some((filter) => filter.value === value) ? (value as PulseType | "all") : "all";
 }
 
-function dayKey(date: Date): string {
+export function dayKey(date: Date): string {
   const parts = zonedParts(date);
   return `${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
 }

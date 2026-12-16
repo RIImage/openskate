@@ -129,6 +129,10 @@ export default async function HomePage({
             <Link href="/app/subs/new" className="font-semibold text-white underline underline-offset-4">
               Captain short a player? Post a sub need
             </Link>
+            <span className="text-white/60"> · </span>
+            <Link href="/ice" className="font-semibold text-white underline underline-offset-4">
+              Need ice? See ice for rent
+            </Link>
           </p>
         </div>
       </header>

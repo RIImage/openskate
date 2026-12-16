@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { classifyFinnlyEvent, extractFinnlyEvents, parseFinnly } from "./finnly";
+import { classifyFinnlyEvent, extractFinnlyEvents, isFinnlyOpenIce, parseFinnly, parseFinnlyIce } from "./finnly";
 
 const fixture = (name: string) => fs.readFileSync(path.join(__dirname, "fixtures", name), "utf8");
 const week = { from: new Date("2026-12-16T05:00:00Z"), to: new Date("2026-12-23T05:00:00Z") };
@@ -60,5 +60,25 @@ describe("FinnlyConnect", () => {
 
   it("throws on a page without schedule data, so the run reports an error", () => {
     expect(() => parseFinnly("<html></html>", week)).toThrow(/No FinnlyConnect schedule/);
+  });
+
+  it("open ice: Lynch's 'AVAILABLE ICE' blocks are a team, maintenance or holidays, so none is listed", () => {
+    expect(parseFinnlyIce(fixture("lynch.html"), all)).toEqual([]);
+    expect(isFinnlyOpenIce({ EventTypeName: "AVAILABLE ICE", AccountName: "Capitals" })).toBe(false);
+    expect(isFinnlyOpenIce({ EventTypeName: "AVAILABLE ICE", AccountName: "ICE MAINTENANCE" })).toBe(false);
+    expect(isFinnlyOpenIce({ EventTypeName: "AVAILABLE ICE", AccountName: "Ice Not Available" })).toBe(false);
+  });
+
+  it("open ice: a slot the rink marks open is listed with its time and price", () => {
+    expect(isFinnlyOpenIce({ EventTypeName: "AVAILABLE ICE", AccountName: "" })).toBe(true);
+    expect(isFinnlyOpenIce({ EventTypeName: "Available Ice", AccountName: "Available" })).toBe(true);
+    expect(isFinnlyOpenIce({ EventTypeName: "Ice For Rent", AccountName: "Lynch Arena", FacilityName: "Lynch Arena" })).toBe(true);
+    expect(isFinnlyOpenIce({ EventTypeName: "Public Skate", AccountName: "" })).toBe(false);
+    const html = `<script>_onlineScheduleList = [{"EventId":77,"EventTypeName":"AVAILABLE ICE","AccountName":"Available","ScheduleNotes":"$300 per hour","EventStartTime":"2026-12-18T21:00:00","EventEndTime":"2026-12-18T22:00:00"}];</script>`;
+    expect(parseFinnlyIce(html, week)).toEqual([
+      { externalKey: "finnly-ice:77", startsAt: "2026-12-19T02:00:00.000Z", endsAt: "2026-12-19T03:00:00.000Z", priceText: "$300", notes: "$300 per hour" },
+    ]);
+    // Open ice never shows up as a public session.
+    expect(parseFinnly(html, week)).toEqual([]);
   });
 });

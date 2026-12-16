@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 const links = [
+  { href: "/ice", label: "Ice for rent", id: "ice" },
   { href: "/how-it-works", label: "How it works", id: "how" },
   { href: "/captains", label: "Captains", id: "captains" },
 ] as const;

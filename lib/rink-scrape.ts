@@ -7,12 +7,14 @@ import {
   SCRAPER_USER_AGENT,
   sessionsFromBondSports,
   sessionsFromFinnly,
+  iceFromFinnly,
   sessionsFromIcal,
   sessionsFromPlayByPoint,
   type ClassifiedSession,
 } from "@/shared/rink-scrapers";
 import { permittedUrls, RINK_SOURCES, type FeedConfig, type RinkSourceConfig } from "@/shared/rink-scrapers/sources";
 import type { ScrapeWindow } from "@/shared/rink-scrapers/types";
+import type { ScrapedIceSlot } from "@/shared/ice";
 
 /** How far ahead we store sessions. The feed shows 7 days; a wider window keeps reruns stable. */
 export const SCRAPE_DAYS = 21;
@@ -111,17 +113,30 @@ function createReader(fetcher: Fetcher) {
   };
 }
 
+type FeedResult = { sessions: ClassifiedSession[]; ice: ScrapedIceSlot[] | null };
+
 async function readFeed(
   feed: FeedConfig,
+  read: (url: string) => Promise<string>,
+  window: ScrapeWindow,
+  now: Date,
+): Promise<FeedResult> {
+  if (feed.parser === "finnly") {
+    // One page carries both the public sessions and any open rentable ice.
+    const body = await read(feed.url);
+    return { sessions: sessionsFromFinnly(body, window), ice: iceFromFinnly(body, window) };
+  }
+  return { sessions: await readSessions(feed, read, window, now), ice: null };
+}
+
+async function readSessions(
+  feed: Exclude<FeedConfig, { parser: "finnly" }>,
   read: (url: string) => Promise<string>,
   window: ScrapeWindow,
   now: Date,
 ): Promise<ClassifiedSession[]> {
   if (feed.parser === "ical") {
     return sessionsFromIcal(await read(feed.url), window, { kind: feed.kind, title: feed.title });
-  }
-  if (feed.parser === "finnly") {
-    return sessionsFromFinnly(await read(feed.url), window);
   }
   if (feed.parser === "bondsports") {
     return sessionsFromBondSports(await read(feed.url), window);
@@ -153,8 +168,13 @@ async function runOne(
   let status: RinkRunResult["status"] = "ok";
   let error: string | null = null;
   const sessions: ClassifiedSession[] = [];
+  let ice: ScrapedIceSlot[] | null = null;
   try {
-    for (const feed of source.feeds) sessions.push(...(await readFeed(feed, read, window, now)));
+    for (const feed of source.feeds) {
+      const result = await readFeed(feed, read, window, now);
+      sessions.push(...result.sessions);
+      if (result.ice) ice = [...(ice ?? []), ...result.ice];
+    }
   } catch (caught) {
     status = caught instanceof BlockedError ? "blocked" : "error";
     error = caught instanceof Error ? caught.message : String(caught);
@@ -171,6 +191,7 @@ async function runOne(
     error,
     // On any failure keep the last good sessions: a half-read rink must not lose rows.
     sessions: status === "ok" ? sessions : null,
+    iceSlots: status === "ok" ? ice : null,
     sourceUrl: source.scheduleUrl,
     window: { from: window.from.toISOString(), to: window.to.toISOString() },
     ranAt: now.toISOString(),

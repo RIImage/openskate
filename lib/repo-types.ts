@@ -29,6 +29,7 @@ import type {
 import type { PulseSessionInput } from "@/shared/pulse";
 import type { ClassifiedSession } from "@/shared/rink-scrapers";
 import type { SubPostFields } from "@/shared/subs";
+import type { IceSlotRow, IceSlotWithRink, ScrapedIceSlot } from "@/shared/ice";
 
 export class RepoError extends Error {
   constructor(message: string) {
@@ -205,6 +206,8 @@ export type ScrapeRunInput = {
   error: string | null;
   /** Null unless status is ok. */
   sessions: ClassifiedSession[] | null;
+  /** Open rentable ice from the same feeds. Null when the rink's feeds can't carry it, or the run failed. */
+  iceSlots?: ScrapedIceSlot[] | null;
   /** The schedule page skaters should check. */
   sourceUrl: string;
   window: { from: string; to: string };
@@ -369,4 +372,12 @@ export type Repo = {
   createManualSessions(input: ManualSessionInput): Promise<RinkSession[]>;
   setRinkSessionHidden(id: string, hidden: boolean): Promise<void>;
   deleteManualSession(id: string): Promise<void>;
+  /** Open ice for rent, soonest first. `available` is false before the ice migration runs. */
+  listIceSlots(query: { from: Date; days: number; rinkId?: string | null }): Promise<{ slots: IceSlotWithRink[]; available: boolean }>;
+  /** Admin view: every status, upcoming. */
+  listIceSlotsAdmin(query: { from: Date; days: number }): Promise<IceSlotWithRink[]>;
+  createIceSlot(row: IceSlotRow): Promise<IceSlotWithRink>;
+  countPendingIceSlots(): Promise<number>;
+  setIceSlotStatus(id: string, status: IceSlotRow["status"]): Promise<void>;
+  deleteIceSlot(id: string): Promise<void>;
 };

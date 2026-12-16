@@ -319,3 +319,26 @@ export type RinkSource = {
 export const SKILL_LEVELS: SkillLevel[] = ["A", "B", "C", "D", "Mixed"];
 
 export const RADIUS_OPTIONS = [10, 25, 40, 75, 120] as const;
+
+export type IceSlotStatus = "pending" | "open" | "booked" | "hidden";
+export type IceSlotSource = "posted" | "admin" | "scrape";
+
+/** Rentable ice a rink has open (not public skating). */
+export type IceSlot = {
+  id: string;
+  rinkId: string;
+  startsAt: string;
+  endsAt: string | null;
+  priceText: string | null;
+  contactName: string | null;
+  /** Phone, email or booking link. */
+  contact: string | null;
+  notes: string | null;
+  status: IceSlotStatus;
+  source: IceSlotSource;
+  sourceUrl: string | null;
+  /** Feed key for scraped slots; null for posted ones. */
+  externalKey: string | null;
+  lastSeenAt: string | null;
+  createdAt: string;
+};

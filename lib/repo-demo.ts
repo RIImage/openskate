@@ -13,6 +13,7 @@ import { applyPaymentPaid, assignmentChanged, assignmentFromTeam, DEFAULT_SKATE_
 import { addEasternDays, formatWhenShort, isWithinNextDays } from "@/shared/time";
 import { manualSessionRows, planScrapeMerge } from "@/shared/rink-sessions";
 import { skaterSpotsError } from "@/shared/subs";
+import { planIceMerge, type IceSlotWithRink } from "@/shared/ice";
 import type {
   ConnectAccount,
   Contact,
@@ -1793,6 +1794,16 @@ export const demoRepo: Repo = {
       }
       const removeIds = new Set(plan.removeIds);
       db.rinkSessions = db.rinkSessions.filter((row) => !removeIds.has(row.id));
+      if (input.iceSlots) {
+        const ice = planIceMerge(db.iceSlots, { rinkId: input.rinkId, slots: input.iceSlots, sourceUrl: input.sourceUrl, window: input.window, ranAt: input.ranAt });
+        for (const row of ice.upserts) {
+          const existing = db.iceSlots.find((item) => item.rinkId === input.rinkId && item.externalKey === row.externalKey);
+          if (existing) Object.assign(existing, row);
+          else db.iceSlots.push({ ...row, id: newId(), status: "open", createdAt: input.ranAt });
+        }
+        const gone = new Set(ice.removeIds);
+        db.iceSlots = db.iceSlots.filter((row) => !gone.has(row.id));
+      }
       return { upserted: plan.upserts.length, removed: plan.removeIds.length };
     });
   },
@@ -1831,7 +1842,60 @@ export const demoRepo: Repo = {
       db.rinkSessions = db.rinkSessions.filter((item) => item.id !== id);
     });
   },
+
+  async listIceSlots({ from, days, rinkId }) {
+    const db = loadDb();
+    const until = from.getTime() + days * 86400000;
+    const slots = db.iceSlots
+      .filter((row) => row.status === "open" && Date.parse(row.startsAt) > from.getTime() && Date.parse(row.startsAt) < until && (!rinkId || row.rinkId === rinkId))
+      .map((row) => iceWithRink(db, row))
+      .filter((row): row is IceSlotWithRink => row !== null)
+      .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+    return { slots, available: true };
+  },
+
+  async listIceSlotsAdmin({ from, days }) {
+    const db = loadDb();
+    const until = from.getTime() + days * 86400000;
+    return db.iceSlots
+      .filter((row) => Date.parse(row.startsAt) > from.getTime() && Date.parse(row.startsAt) < until)
+      .map((row) => iceWithRink(db, row))
+      .filter((row): row is IceSlotWithRink => row !== null)
+      .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
+  },
+
+  async createIceSlot(row) {
+    return updateDb((db) => {
+      if (!db.rinks.some((rink) => rink.id === row.rinkId)) throw new RepoError("Pick the rink.");
+      const created = { ...row, id: newId(), createdAt: nowIso() };
+      db.iceSlots.push(created);
+      return iceWithRink(db, created)!;
+    });
+  },
+
+  async countPendingIceSlots() {
+    return loadDb().iceSlots.filter((row) => row.status === "pending" && Date.parse(row.startsAt) > Date.now()).length;
+  },
+
+  async setIceSlotStatus(id, status) {
+    updateDb((db) => {
+      const row = db.iceSlots.find((item) => item.id === id);
+      if (!row) throw new RepoError("That ice slot is gone.");
+      row.status = status;
+    });
+  },
+
+  async deleteIceSlot(id) {
+    updateDb((db) => {
+      db.iceSlots = db.iceSlots.filter((item) => item.id !== id);
+    });
+  },
 };
+
+function iceWithRink(db: DemoDb, row: DemoDb["iceSlots"][number]): IceSlotWithRink | null {
+  const rink = db.rinks.find((item) => item.id === row.rinkId);
+  return rink ? { ...row, rink } : null;
+}
 
 function manualRowsOrThrow(input: Parameters<typeof manualSessionRows>[0]) {
   try {
