@@ -38,7 +38,7 @@ import type {
   SkateTeam,
 } from "@/shared/types";
 
-export const SEED_VERSION = 10;
+export const SEED_VERSION = 11;
 
 export type SmsOptOutRow = {
   phone: string;

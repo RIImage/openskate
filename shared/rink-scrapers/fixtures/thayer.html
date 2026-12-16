@@ -1,0 +1,2224 @@
+<!DOCTYPE html><html lang="en" class="removeSetHeights js no-flexbox canvas canvastext webgl no-touch geolocation postmessage no-websqldatabase indexeddb hashchange history draganddrop websockets rgba hsla multiplebgs backgroundsize borderimage borderradius boxshadow textshadow opacity cssanimations csscolumns cssgradients cssreflections csstransforms csstransforms3d csstransitions fontface generatedcontent video audio localstorage sessionstorage webworkers no-applicationcache svg inlinesvg smil svgclippaths wf-loading wf-muli-n3-loading wf-muli-n4-loading wf-muli-i4-loading wf-muli-n7-loading"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.userToolbarPending #divToolbars > .cpToolbar.user { visibility: hidden; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.htmx-indicator { opacity: 0; }
+
+.htmx-request .htmx-indicator { opacity: 1; transition: opacity 200ms ease-in; }
+
+.htmx-request.htmx-indicator { opacity: 1; transition: opacity 200ms ease-in; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+#docbox-overlay { padding: 0px !important; margin: 0px !important; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; width: 100vw !important; height: 100vh !important; min-width: 0px !important; min-height: 0px !important; max-width: 100vw !important; max-height: 100vh !important; inset: 0px !important; position: fixed !important; background: none !important; overflow: hidden !important; color-scheme: normal !important; transform: none !important; filter: none !important; perspective: none !important; backdrop-filter: none !important; will-change: auto !important; contain: none !important; animation: auto ease 0s 1 normal none running none !important; transition: none !important; mask: none !important; clip-path: none !important; translate: none !important; rotate: none !important; scale: none !important; box-shadow: none !important; opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; z-index: 2147483647 !important; }
+
+#docbox-overlay[open] { display: flex !important; justify-content: center !important; align-items: end !important; }
+
+#docbox-overlay:not([open]) { display: none !important; }
+
+#docbox-overlay::backdrop { background-color: rgba(0, 0, 0, 0.8); }
+
+.docaccess-sr-only { position: absolute; width: 1px; height: 1px; padding: 0px; margin: -1px; overflow: hidden; clip: rect(0px, 0px, 0px, 0px); white-space: nowrap; border: 0px; }
+
+@keyframes docaccess-pulse { 
+  0% { box-shadow: rgba(37, 99, 235, 0.4) 0px 0px 0px 0px; }
+  50% { box-shadow: rgba(37, 99, 235, 0) 0px 0px 0px 10px; }
+  100% { box-shadow: rgba(37, 99, 235, 0) 0px 0px 0px 0px; }
+}</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.widgetSearch ::-webkit-input-placeholder { color: rgb(0, 0, 0); }
+
+.widgetSearch .widgetBody .widgetSearchBoxa3adf727-f36e-4f88-9400-4a2ae848928c { border-radius: 8px; border: 1px solid rgb(0, 0, 0); background: rgb(255, 255, 255); height: 56px; padding: 15px; color: rgb(0, 0, 0); font-size: 1em; }
+
+.widgetSearch .widgetBody .widgetSearchButtona3adf727-f36e-4f88-9400-4a2ae848928c { padding: 4px; }
+
+.widgetSearch .widgetSearch-onlyDepta3adf727-f36e-4f88-9400-4a2ae848928c { display: inline-block; color: rgb(51, 51, 51); padding-top: 10px; }
+
+#ysnSearchOnlyDepta3adf727-f36e-4f88-9400-4a2ae848928c { position: relative; top: 0.125em; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.fancyButton65.fancyButton:link, .fancyButton65.fancyButton:visited, .fancyButton65div.fancyButton { background-image: url("/ImageRepository/Document?documentID=8730"); background-repeat: no-repeat; background-position: center top; position: relative; z-index: 1; transition: 0.2s ease-in-out; background-size: 0px auto; }
+
+.fancyButton65::before { content: ""; position: absolute; transform: translateX(-50%); width: 136px; height: 136px; background-image: inherit; background-position: inherit; background-repeat: inherit; background-attachment: inherit; background-origin: inherit; background-clip: inherit; background-color: inherit; background-size: 100% auto; z-index: -1; transition: 0.3s ease-in-out; }
+
+.fancyButton65.fancyButton:hover, .fancyButton65.fancyButton:focus, .fancyButton65.fancyButton:active, .fancyButton65.fancyButton.hover { }
+
+.fancyButton65:is(:hover, :focus, :active)::before { transform: translateX(-50%) rotate(90deg); }
+
+.fancyButton65.fancyButton:link > span, .fancyButton65.fancyButton:visited > span, .fancyButton65div.fancyButton > span { }
+
+.fancyButton65.fancyButton:hover > span, .fancyButton65.fancyButton:focus > span, .fancyButton65.fancyButton:active > span, .fancyButton65.fancyButton.hover > span { }
+
+.fancyButton65.fancyButton .text { color: rgb(20, 35, 65); font-size: 1em; font-family: "Open Sans"; font-weight: 700; text-decoration: none; padding: 9.25em 5px 15px; background-image: url("/ImageRepository/Document?documentID=8735"); background-repeat: no-repeat; background-position: center 50px; line-height: 1.2; }
+
+.fancyButton65.fancyButton:hover .text, .fancyButton65.fancyButton:focus .text, .fancyButton65.fancyButton:active .text, .fancyButton65.fancyButton.hover .text { text-decoration: underline; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.fancyButton67.fancyButton:link, .fancyButton67.fancyButton:visited, .fancyButton67div.fancyButton { background-image: url("/ImageRepository/Document?documentID=8730"); background-repeat: no-repeat; background-position: center top; position: relative; z-index: 1; transition: 0.2s ease-in-out; background-size: 0px auto; }
+
+.fancyButton67::before { content: ""; position: absolute; transform: translateX(-50%); width: 136px; height: 136px; background-image: inherit; background-position: inherit; background-repeat: inherit; background-attachment: inherit; background-origin: inherit; background-clip: inherit; background-color: inherit; background-size: 100% auto; z-index: -1; transition: 0.3s ease-in-out; }
+
+.fancyButton67.fancyButton:hover, .fancyButton67.fancyButton:focus, .fancyButton67.fancyButton:active, .fancyButton67.fancyButton.hover { }
+
+.fancyButton67:is(:hover, :focus, :active)::before { transform: translateX(-50%) rotate(90deg); }
+
+.fancyButton67.fancyButton:link > span, .fancyButton67.fancyButton:visited > span, .fancyButton67div.fancyButton > span { }
+
+.fancyButton67.fancyButton:hover > span, .fancyButton67.fancyButton:focus > span, .fancyButton67.fancyButton:active > span, .fancyButton67.fancyButton.hover > span { }
+
+.fancyButton67.fancyButton .text { color: rgb(20, 35, 65); font-size: 1em; font-family: "Open Sans"; font-weight: 700; text-decoration: none; padding: 9.5em 5px 15px; background-image: url("/ImageRepository/Document?documentID=8731"); background-repeat: no-repeat; background-position: center 50px; line-height: 1.2; }
+
+.fancyButton67.fancyButton:hover .text, .fancyButton67.fancyButton:focus .text, .fancyButton67.fancyButton:active .text, .fancyButton67.fancyButton.hover .text { text-decoration: underline; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.fancyButton68.fancyButton:link, .fancyButton68.fancyButton:visited, .fancyButton68div.fancyButton { background-image: url("/ImageRepository/Document?documentID=8730"); background-repeat: no-repeat; background-position: center top; position: relative; z-index: 1; transition: 0.2s ease-in-out; background-size: 0px auto; }
+
+.fancyButton68::before { content: ""; position: absolute; transform: translateX(-50%); width: 136px; height: 136px; background-image: inherit; background-position: inherit; background-repeat: inherit; background-attachment: inherit; background-origin: inherit; background-clip: inherit; background-color: inherit; background-size: 100% auto; z-index: -1; transition: 0.3s ease-in-out; }
+
+.fancyButton68.fancyButton:hover, .fancyButton68.fancyButton:focus, .fancyButton68.fancyButton:active, .fancyButton68.fancyButton.hover { }
+
+.fancyButton68:is(:hover, :focus, :active)::before { transform: translateX(-50%) rotate(90deg); }
+
+.fancyButton68.fancyButton:link > span, .fancyButton68.fancyButton:visited > span, .fancyButton68div.fancyButton > span { }
+
+.fancyButton68.fancyButton:hover > span, .fancyButton68.fancyButton:focus > span, .fancyButton68.fancyButton:active > span, .fancyButton68.fancyButton.hover > span { }
+
+.fancyButton68.fancyButton .text { color: rgb(20, 35, 65); font-size: 1em; font-family: "Open Sans"; font-weight: 700; text-decoration: none; padding: 9.5em 5px 15px; background-image: url("/ImageRepository/Document?documentID=8736"); background-repeat: no-repeat; background-position: center 50px; line-height: 1.2; }
+
+.fancyButton68.fancyButton:hover .text, .fancyButton68.fancyButton:focus .text, .fancyButton68.fancyButton:active .text, .fancyButton68.fancyButton.hover .text { text-decoration: underline; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.fancyButton69.fancyButton:link, .fancyButton69.fancyButton:visited, .fancyButton69div.fancyButton { background-image: url("/ImageRepository/Document?documentID=8730"); background-repeat: no-repeat; background-position: center top; position: relative; z-index: 1; transition: 0.2s ease-in-out; background-size: 0px auto; }
+
+.fancyButton69::before { content: ""; position: absolute; transform: translateX(-50%); width: 136px; height: 136px; background-image: inherit; background-position: inherit; background-repeat: inherit; background-attachment: inherit; background-origin: inherit; background-clip: inherit; background-color: inherit; background-size: 100% auto; z-index: -1; transition: 0.3s ease-in-out; }
+
+.fancyButton69.fancyButton:hover, .fancyButton69.fancyButton:focus, .fancyButton69.fancyButton:active, .fancyButton69.fancyButton.hover { }
+
+.fancyButton69:is(:hover, :focus, :active)::before { transform: translateX(-50%) rotate(90deg); }
+
+.fancyButton69.fancyButton:link > span, .fancyButton69.fancyButton:visited > span, .fancyButton69div.fancyButton > span { }
+
+.fancyButton69.fancyButton:hover > span, .fancyButton69.fancyButton:focus > span, .fancyButton69.fancyButton:active > span, .fancyButton69.fancyButton.hover > span { }
+
+.fancyButton69.fancyButton .text { color: rgb(20, 35, 65); font-size: 1em; font-family: "Open Sans"; font-weight: 700; text-decoration: none; padding: 9.5em 5px 15px; background-image: url("/ImageRepository/Document?documentID=8734"); background-repeat: no-repeat; background-position: center 50px; line-height: 1.2; }
+
+.fancyButton69.fancyButton:hover .text, .fancyButton69.fancyButton:focus .text, .fancyButton69.fancyButton:active .text, .fancyButton69.fancyButton.hover .text { text-decoration: underline; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.fancyButton70.fancyButton:link, .fancyButton70.fancyButton:visited, .fancyButton70div.fancyButton { background-image: url("/ImageRepository/Document?documentID=8730"); background-repeat: no-repeat; background-position: center top; position: relative; z-index: 1; transition: 0.2s ease-in-out; background-size: 0px auto; }
+
+.fancyButton70::before { content: ""; position: absolute; transform: translateX(-50%); width: 136px; height: 136px; background-image: inherit; background-position: inherit; background-repeat: inherit; background-attachment: inherit; background-origin: inherit; background-clip: inherit; background-color: inherit; background-size: 100% auto; z-index: -1; transition: 0.3s ease-in-out; }
+
+.fancyButton70.fancyButton:hover, .fancyButton70.fancyButton:focus, .fancyButton70.fancyButton:active, .fancyButton70.fancyButton.hover { }
+
+.fancyButton70:is(:hover, :focus, :active)::before { transform: translateX(-50%) rotate(90deg); }
+
+.fancyButton70.fancyButton:link > span, .fancyButton70.fancyButton:visited > span, .fancyButton70div.fancyButton > span { }
+
+.fancyButton70.fancyButton:hover > span, .fancyButton70.fancyButton:focus > span, .fancyButton70.fancyButton:active > span, .fancyButton70.fancyButton.hover > span { }
+
+.fancyButton70.fancyButton .text { color: rgb(20, 35, 65); font-size: 1em; font-family: "Open Sans"; font-weight: 700; text-decoration: none; padding: 9.5em 5px 15px; background-image: url("/ImageRepository/Document?documentID=8733"); background-repeat: no-repeat; background-position: center 50px; line-height: 1.2; }
+
+.fancyButton70.fancyButton:hover .text, .fancyButton70.fancyButton:focus .text, .fancyButton70.fancyButton:active .text, .fancyButton70.fancyButton.hover .text { text-decoration: underline; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.fancyButton71.fancyButton:link, .fancyButton71.fancyButton:visited, .fancyButton71div.fancyButton { background-image: url("/ImageRepository/Document?documentID=8730"); background-repeat: no-repeat; background-position: center top; position: relative; z-index: 1; transition: 0.2s ease-in-out; background-size: 0px auto; }
+
+.fancyButton71::before { content: ""; position: absolute; transform: translateX(-50%); width: 136px; height: 136px; background-image: inherit; background-position: inherit; background-repeat: inherit; background-attachment: inherit; background-origin: inherit; background-clip: inherit; background-color: inherit; background-size: 100% auto; z-index: -1; transition: 0.3s ease-in-out; }
+
+.fancyButton71.fancyButton:hover, .fancyButton71.fancyButton:focus, .fancyButton71.fancyButton:active, .fancyButton71.fancyButton.hover { }
+
+.fancyButton71:is(:hover, :focus, :active)::before { transform: translateX(-50%) rotate(90deg); }
+
+.fancyButton71.fancyButton:link > span, .fancyButton71.fancyButton:visited > span, .fancyButton71div.fancyButton > span { }
+
+.fancyButton71.fancyButton:hover > span, .fancyButton71.fancyButton:focus > span, .fancyButton71.fancyButton:active > span, .fancyButton71.fancyButton.hover > span { }
+
+.fancyButton71.fancyButton .text { color: rgb(20, 35, 65); font-size: 1em; font-family: "Open Sans"; font-weight: 700; text-decoration: none; padding: 9.5em 5px 15px; background-image: url("/ImageRepository/Document?documentID=8732"); background-repeat: no-repeat; background-position: center 50px; line-height: 1.2; }
+
+.fancyButton71.fancyButton:hover .text, .fancyButton71.fancyButton:focus .text, .fancyButton71.fancyButton:active .text, .fancyButton71.fancyButton.hover .text { text-decoration: underline; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.cpBylineIconTS { color: rgb(255, 255, 255); }
+
+.cpBylineTextTS, .cpBylineTextTS a:link { color: rgb(255, 255, 255); }
+
+.cpBylineTS { text-align: center; }
+
+.cpBylineIconTS { fill: currentcolor; width: 39px; height: 26px; display: inline; vertical-align: middle; }</style>
+
+	
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+	<!-- Google Tag Manager for GA4 -->
+				<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Noto+Serif+Georgian:700|Open+Sans:600,700,italic,regular|" media="all"><script src="https://www.warwickri.gov/Assets/Mystique/Shared/Scripts/webfontloader/webfont.js" type="text/javascript" async=""></script><script src="https://www.warwickri.gov/Assets/Scripts/RWD/MediaFramework.js"></script><script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-K73C5PS&amp;l=cpDataLayerGA4"></script><script>(function(w,d,s,l,i){w.GAMeasurementID='G-RPZ7WP8YQS';w[l]=w[l]||[];w[l].push({'gtm.start':
+				new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+				j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+				'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+				})(window,document,'script','cpDataLayerGA4','GTM-K73C5PS');</script>
+				<!-- End Google Tag Manager for GA4 -->
+				<script type="text/javascript">
+					var enableTelemetry = 'false'
+					var aiConfig = {
+					instrumentationKey: '1cde048e-3185-4906-aa46-c92a7312b60f'						
+					}
+					var appInsights = window.appInsights || function (a) { function b(a) { c[a] = function () { var b = arguments; c.queue.push(function () { c[a].apply(c, b) }) } } var c = { config: a }, d = document, e = window; setTimeout(function () { var b = d.createElement('script'); b.src = a.url || 'https://js.monitor.azure.com/scripts/a/ai.0.js', d.getElementsByTagName('script')[0].parentNode.appendChild(b) }); try { c.cookie = d.cookie } catch (a) { } c.queue = []; for (var f = ['Event', 'Exception', 'Metric', 'PageView', 'Trace', 'Dependency']; f.length;)b('track' + f.pop()); if (b('setAuthenticatedUserContext'), b('clearAuthenticatedUserContext'), b('startTrackEvent'), b('stopTrackEvent'), b('startTrackPage'), b('stopTrackPage'), b('flush'), !a.disableExceptionTracking) { f = 'onerror', b('_' + f); var g = e[f]; e[f] = function (a, b, d, e, h) { var i = g && g(a, b, d, e, h); return !0 !== i && c['_' + f](a, b, d, e, h), i } } return c }(aiConfig);
+					window.appInsights = appInsights, appInsights.queue && 0 === appInsights.queue.length;
+					// Add telemetry initializer
+					appInsights.queue.push(function() {
+						appInsights.context.addTelemetryInitializer(function(envelope) {
+							var telemetryItem = envelope.data.baseData;
+							// To check the telemetry item’s type:
+							if (!false)
+							{
+								//If the telemetry is not enabled, we still want to capture Google map custom event, so only allow that
+								if (envelope.name.indexOf('.Event') == -1)
+									return false;
+							}
+						});
+					});						
+					appInsights.trackPageView();
+				</script>
+	<script>
+		function populateAntiForgery(token) {
+			var input = document.createElement("input");
+			input.name = "__RequestVerificationToken";
+			input.type = "hidden";
+			input.value = token;
+			var absPat = /^https?:\/\/|^\/\//i;
+			var forms = document.getElementsByTagName("form");
+			for (var i = 0; i < forms.length; i++) {
+				if (forms[i].method == "post" &&
+					!forms[i].querySelector('[name="__RequestVerificationToken"]') &&
+					!absPat.test(forms[i].getAttribute("action"))) {
+					forms[i].appendChild(input.cloneNode());
+				}
+			}
+		}
+
+		function getAntiForgeryToken(callback, error) {
+			var xhr = new XMLHttpRequest();
+			xhr.open("GET", "/antiforgery");
+			xhr.addEventListener("load", function() {
+				try {
+					if (this.status !== 200) {
+						throw Error("Invalid status. Could not retrieve antiforgery token.");
+					}
+					var obj = JSON.parse(this.responseText);
+					callback(obj.token);
+				} catch (e) {
+					typeof error === "function" && error(e);
+				}
+			});
+			xhr.send();
+		}
+
+		getAntiForgeryToken(function(token) {
+			if (document.readyState === "complete"
+				|| document.readyState === "loaded" 
+				|| document.readyState === "interactive") {
+				populateAntiForgery(token);
+				return;
+			}
+			document.addEventListener("DOMContentLoaded", function() {
+				populateAntiForgery(token);
+			}, false);
+		}, console.error);
+	</script>
+			
+
+	
+	<script type="text/javascript">
+		window.departmentHeader = {};
+		window.pageSectionTracker = {};
+		// The page is the same for everyone, so Live Edit is decided here from the visitor's cookies (as FrontEnd.js does);
+		// FrontEnd.js loadLiveEditTools adds the editing tools, and Live Edit pages stay non-responsive.
+		window.hasLoginCookie = /(^|;\s*)isLoggedIn=/.test(document.cookie);
+		window.isLiveEditPage = true && window.hasLoginCookie && /(^|;\s*)enableLiveEdit=true(;|$)/.test(document.cookie);
+		// Signed-in visitors get their own toolbar from Toolbar.js; hide the signed-out one until it arrives.
+		if (window.hasLoginCookie) {
+			document.documentElement.className += ' userToolbarPending';
+		}
+		window.isResponsiveEnabled = true && !window.isLiveEditPage;
+		var viewportMeta = window.isLiveEditPage && document.querySelector('meta[name="viewport"]');
+		if (viewportMeta) {
+			viewportMeta.parentNode.removeChild(viewportMeta);
+		}
+		window.isRemoveSetHeights= true;
+		if (window.isRemoveSetHeights) {
+			document.documentElement.className += ' removeSetHeights';
+		}
+		window.mainMenuMediaQuery = 'screen and (max-width: 40em)';
+		window.fixedResponsiveMenu = false;
+		window.fullWidthResponsiveMenu = true;
+		window.responsiveMenuHeight = '';
+		window.responsiveMenuFontSize = '';
+		window.isContentAdvisor = false;
+		(function () {
+			// Runs before SharedHeader.js loads, so setSiteCookie is not available yet.
+			var setCookie = function (name, value) {
+				document.cookie = name + "=" + value + "; path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+			};
+			window.setSizeCookie = function () {
+				setCookie("viewportWidth", window.innerWidth);
+				setCookie("viewportHeight", window.innerHeight);
+				if (screen && screen.width && screen.height) {
+					setCookie("screenWidth", screen.width);
+					setCookie("screenHeight", screen.height);
+				}
+				setCookie("responsiveGhost", 1);
+			};
+
+			setSizeCookie();
+		}());
+	</script>
+	<script async="" src="https://docaccess.com/docbox.js"></script>
+	
+	<meta name="category0" content="Home">
+<meta name="category1" content="Government">
+<meta name="category2" content="Departments P-Z">
+<meta name="category3" content="Parks and Recreation">
+<meta name="category4" content="Thayer / Warburton Ice Arenas">
+
+	
+	<meta name="theme-color" content="rgb(20, 35, 65)">
+	<link rel="icon" href="https://www.warwickri.gov/images/favicon.ico" type="image/x-icon">
+	<link rel="shortcut icon" href="https://www.warwickri.gov/images/favicon.ico" type="image/x-icon">
+	<title>Thayer / Warburton Ice Arenas | Warwick, RI </title>
+
+	<meta name="description" content="975 Sandy LaneWarwick, RI 02889(401) 921-9602 Description: The primary goal of Thayer Arena is to provide a year round, clean, safe, and functional recreational and competitive ice skating facility for both resident and non-resident, youth, and adult patrons.">
+	<script src="https://www.warwickri.gov/Assets/Scripts/jQuery/jquery-3.7.1.min.js"></script><script src="https://js.monitor.azure.com/scripts/a/ai.0.js"></script>
+	<script src="https://www.warwickri.gov/Assets/Scripts/jQuery/jquery-migrate-3.6.0.min.js" type="text/javascript"></script>
+	<script type="text/javascript">
+		// Widgets' Live Edit markup runs ready handlers that need the editing scripts, which FrontEnd.js loadLiveEditTools adds later.
+		if (window.isLiveEditPage) {
+			jQuery.holdReady(true);
+		}
+	</script>
+	
+
+	<!--[if IE 6]><script language="JavaScript" type="text/javascript"> var isie6 = true; </script><![endif]-->
+	<!--[if IE 7]><script language="JavaScript" type="text/javascript"> var isie7 = true; </script><![endif]-->
+	<!--[if IE 8]><script language="JavaScript" type="text/javascript"> var isie8 = true; </script><![endif]-->
+	<!--[if IE 9]><script language="JavaScript" type="text/javascript"> var isie8 = true; </script><![endif]-->
+	<script type="text/javascript"><!--
+	var intCountryCode = 840;
+	var order = '';
+//--></script>
+	
+<link href="https://www.warwickri.gov/-681783051.css" rel="stylesheet" type="text/css">	<link href="https://www.warwickri.gov/-2140275272.css" rel="stylesheet" type="text/css">	<link href="https://www.warwickri.gov/-1902427425.css" rel="stylesheet" type="text/css">
+
+	
+	<link rel="stylesheet" type="text/css" href="https://www.warwickri.gov/Assets/Styles/Print.css" media="print">
+	<script type="text/javascript">
+		window.Pages = window.Pages || {};
+		// FrontEnd RWD initialization
+		window.Pages.rwdReady = $.Deferred();
+		window.Pages.toolBarDeferred = $.Deferred();
+		window.Pages.rwdSetupComplete = $.Deferred();
+		window.Pages.megaMenuLoaded = $.Deferred();
+		window.Pages.angularToolbarComplete = $.Deferred();
+		window.Pages.frontEndToolbarComplete = $.Deferred();
+		window.Pages.userToolbarLoaded = $.Deferred();
+		// Resolved once FrontEnd.js loadLiveEditTools has added the Live Edit scripts; Live Edit code that may run earlier waits on it.
+		window.Pages.liveEditToolsLoaded = $.Deferred();
+	</script>
+	<!--CPHeadContent-->
+	<script src="https://www.warwickri.gov/739942322.js" type="text/javascript"></script>
+	
+	
+	
+	
+
+
+
+
+	<!--[if lte IE 8]><link rel="stylesheet" type="text/css" href="/App_Themes/ie8.css"><![endif]-->
+	<!--[if lte IE 7]><link rel="stylesheet" type="text/css" href="/App_Themes/ie7.css"><![endif]-->
+	<!--[if lte IE 6]><link rel="stylesheet" type="text/css" href="/App_Themes/ie6.css"><![endif]-->
+	<!--[if lt IE 9]><script type="text/javascript" src="/Scripts/html5.js"></script><![endif]-->
+
+	<script type="text/javascript">
+		setEditorVariables(840);
+		function getPrintPreviewType() { return 0; } function printPreview() {pPreview(getPrintPreviewType()); }
+	</script>
+	<script src="https://www.warwickri.gov/Assets/Scripts/AlpineJS/3.14.1/alpine.min.js" type="text/javascript" defer="defer"></script><link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Muli:300,400,400i,700" media="all">
+<script type="text/javascript" src="https://www.warwickri.gov/Assets/Scripts/GoogleMaps.js"></script></head>
+<body class="wide withFeatureColumn cpTextResizeOn doneLoading"><div id="divAjaxProgress" style="position: fixed; inset: 0px; text-align: center; border: 1px solid rgb(102, 102, 102); z-index: 90000000; height: 993px; width: 1905px; display: none;"><div id="divAjaxShade" style="position: fixed; inset: 0px; background: rgb(255, 255, 255); opacity: 0.5; height: 993px; width: 1905px;"></div><div id="divAjaxImgProgress" class="loading" style="position: relative; top: 496.5px; display: none;"><img src="https://www.warwickri.gov/Common/images/ajax-loader.gif" alt="Loading" title="Loading"><p>Loading</p></div></div>
+
+	<script>jQuery(document).click(function (event) {
+	var target = jQuery(event.target);
+	if (target.attr('src') && target.parents('.image').length && target.parents('.widget').length) {
+		var text = target.attr('title');
+		
+		if (!text.length) {
+			text = "N/A";
+		}
+		ga('send',
+			{
+				hitType: 'event',
+				eventCategory: 'Image',
+				eventAction: 'Image - ' + text,
+				eventLabel: window.location.href
+			});
+	}
+	if (target.is('button') || target.hasClass('button') || target.parents().hasClass('button')) {
+		var text = "";
+		if (target.parents('.button')[0]) {
+			text = target.parents('.button').first().text();
+		} else if (target.text().length) {
+			text = target.text();
+		} else if (target.attr('title').length) {
+			text = target.attr('title');
+		}
+		if (!text.length) {
+			text = "N/A";
+		}
+		ga('send',
+			{
+				hitType: 'event',
+				eventCategory: 'Button',
+				eventAction: 'Button - ' + text,
+				eventLabel: window.location.href
+			});
+	}
+	if (target.parents('.widgetCustomHtml').length) {
+		ga('send',
+			{
+				hitType: 'event',
+				eventCategory: 'Custom Html',
+				eventAction: 'Custom Html Clicked',
+				eventLabel: window.location.href
+			});
+	}
+	if (target.parents('.editor').length) {
+		ga('send',
+			{
+				hitType: 'event',
+				eventCategory: 'Editor',
+				eventAction: 'Editor Link Clicked',
+				eventLabel: window.location.href
+			});
+	}
+	if (target.parents('.GraphicLinks').length) {
+		var text = "";
+		var targetGraphicLink = target;
+		if (target.hasClass('widgetGraphicLinksLink')) {
+			targetGraphicLink = jQuery(target.children()[0]);
+		}
+		if (targetGraphicLink.hasClass('text')) {
+			text = targetGraphicLink.text();
+		} else if (targetGraphicLink.attr('src').length) {
+			if (targetGraphicLink.attr('alt').length) {
+				text = targetGraphicLink.attr('alt');
+			} else {
+				text = targetGraphicLink.attr('src');
+			}
+		} else {
+			text = "N/A";
+		}
+		ga('send',
+			{
+				hitType: 'event',
+				eventCategory: 'Graphic Links',
+				eventAction: 'Graphic Link - ' + text,
+				eventLabel: window.location.href
+			});
+	}
+	if (target.parents('.InfoAdvanced').length) {
+		ga('send',
+			{
+				hitType: 'event',
+				eventCategory: 'Info Advanced',
+				eventAction: 'Info Advanced Clicked',
+				eventLabel: window.location.href
+			});
+	}
+	if (target.parents('.list').length) {
+		ga('send',
+			{
+				hitType: 'event',
+				eventCategory: 'List',
+				eventAction: 'List Clicked',
+				eventLabel: window.location.href
+			});
+	}
+	if (target.parents('.megaMenuItem').length || target.parents('.topMenuItem').length) {
+		var megaMenuText = jQuery('.topMenuItem.mouseover').find('span').text();
+		var breadCrumbs = [];
+		jQuery('.breadCrumbs > li').each(function () {
+			 breadCrumbs.push(this.textContent);
+		});
+		var pageTitle = breadCrumbs.join('>');
+		var subTitleText = target.parents('.megaMenuItem').children('.widgetTitle').children().text();
+		var text = "";
+		if (pageTitle) {
+			text += pageTitle + " | ";
+		} else {
+			text += document.title + ' - ';
+		}
+		if (target.text() == "" && megaMenuText == "") {
+			text += "N/A";
+		} else if (target.text().length && megaMenuText.length) {
+			if (megaMenuText == target.text()) {
+				text += megaMenuText;
+			} else {
+				text += megaMenuText + " - " + subTitleText + " - " + target.text();
+			}
+		} else if (target.text() == "") {
+			text += megaMenuText;
+		} else {
+			text += target.text();
+		}
+		if (!text.length) {
+			text = "N/A";
+		}
+		ga('send',
+			{
+				hitType: 'event',
+				eventCategory: 'Mega Menu',
+				eventAction: 'Mega Menu : ' + text,
+				eventLabel: window.location.href
+			});
+	}
+	if (target.parents('.widgetNewsFlash').length && target.parents('.widgetItem').length) {
+		var text = jQuery(target.parents('.widgetItem')[0]).find('.widgetTitle').children().text();
+		if (!text.length) {
+			text = "N/A";
+		}
+		ga('send',
+			{
+				hitType: 'event',
+				eventCategory: 'News Flash',
+				eventAction: 'News Flash - ' + text,
+				eventLabel: window.location.href
+			});
+	}
+	if (target.hasClass('widgetQuickLinksLink') || target.find('.widgetQuickLinksLink').length) {
+		var text = target.text();
+		if (!text.length) {
+			text = "N/A";
+		}
+		ga('send',
+			{
+				hitType: 'event',
+				eventCategory: 'Quick Links',
+				eventAction: 'Quick Links - ' + text,
+				eventLabel: window.location.href
+			});
+	}
+	if (target.attr('src') && target.parents('.cpSlideshow').length) {
+		var text = target.attr('title');
+		if (!text.length) {
+			text = "N/A";
+		}
+		ga('send',
+			{
+				hitType: 'event',
+				eventCategory: 'Slideshow',
+				eventAction: 'Slideshow - ' + text,
+				eventLabel: window.location.href
+			});
+	}
+	if (target.parents('.widgetText').length) {
+		ga('send',
+			{
+				hitType: 'event',
+				eventCategory: 'Text',
+				eventAction: 'Text Link Clicked',
+				eventLabel: window.location.href
+			});
+	}
+});</script>
+	<div id="popoverModal" class="cp-PopOver cp-PopOver--modal cp-AdminWrap" style="position: fixed; display: none;">
+	<div class="cp-PopOver-header">
+		<h3 class="cp-PopOver-title"></h3>
+		<button class="cp-Btn cp-PopOver-close">
+			<svg class="cp-Icon--close" alt="close" title="close">
+				<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#iconClose"></use>
+			</svg>
+		</button>
+	</div>
+	<div id="cpPopOverBody" class="cp-PopOver-body">
+		<form id="cpPopOverForm" name="cpPopOverForm" novalidate=""></form>
+	</div>
+	<div id="cpPopOverFooter" class="cp-PopOver-footer">
+		<div class="cp-BtnGroup" id="actionButtons">
+			<!-- Action buttons will be dynamically added here -->
+		</div>
+	</div>
+</div>
+	<div id="fb-root"></div>
+<div id="skipToContentLinks">
+<a href="https://www.warwickri.gov/359/Thayer-Warburton-Ice-Arenas#cc5f8c90dc-b4cb-431b-90ee-10648f8df655" target="_self" class="skipToContentLink">Skip to Main Content</a>
+</div>
+	
+		
+
+
+
+	
+	
+	
+	
+	
+	
+	
+	
+
+	<div id="stickyPlaceholder"></div>
+	<div id="outer-wrap" class="outer-wrap">
+		<div id="inner-wrap" class="inner-wrap">
+				<div id="divToolbars" class="cpToolbars newCP mui-fixed" style="overflow: visible;">
+					
+
+
+
+<!-- Begin Signed Out Bar -->
+<div class="cpToolbar user public" style="z-index: 1;">
+    <div class="inner selfClear">
+        <p class="dropdown"><a href="https://www.warwickri.gov/MyAccount/ProfileCreate" class="myConnections" id="signedOutToolbarCreateProfileButton">Create a Website Account</a> <span class="welcomeMessage">- Manage notification subscriptions, save form progress and more. &nbsp;&nbsp;</span></p>
+        <ul class="nav secondary">
+	        <li><a href="https://www.warwickri.gov/MyAccount" class="button" id="loggedOutToolbarSignInButton">Website Sign In</a></li>
+        </ul>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+        $('#signedOutToolbarCreateProfileButton').click(function (event) {
+            event.preventDefault();
+            window.location.href = '/MyAccount/ProfileCreate?from=url&url=/&dn=' + window.location.origin;
+        });
+
+			
+				$('#loggedOutToolbarSignInButton').click(function (event) {
+					event.preventDefault();
+					window.location.href = '/MyAccount/?from=url&url=' + encodeURIComponent(window.location.href.replace(window.location.origin, '')) + '&dn=' + window.location.host;
+				});
+			
+
+		if ('False' == 'True') {
+            $('#loggedOutToolbarSignInButton').hide();
+		}
+    })
+</script>
+<!-- End Signed Out Bar -->
+
+				</div>
+			<div id="bodyWrapper" style="padding-top: 52px;">
+				<div id="mainNavHolderMobile" class="mainNavHolderMobile"></div>
+				
+<div data-cprole="structuralContainer" id="bodyContainerTS">
+<!-- <div data-cpRole="banner" id="banner1" class="fixedBannerTS"> --><!-- Header Container --><header data-cprole="structuralContainer" id="headerContainerTS" class="fixedTopTS">
+<div class="siteWrap8"><div data-cprole="structuralContainer" id="flexHeader1TS" class="headerTS flexTS flex-columnTS justify-betweenTS align-centerTS">
+<div data-cprole="structuralContainer" id="logoTS">
+<div data-cprole="banner" id="logoInnerTS" class="bannerLogoTS empty">
+
+
+
+
+				<a id="logoInnerTS-48" style="			display: block; text-align: center;
+" class="bannerObject" href="https://www.warwickri.gov/" target="_self"><img alt="Warwick, RI homepage" class="bannerObject" height="188" src="https://www.warwickri.gov/ImageRepository/Document?documentID=8742" width="507"></a>
+</div>
+</div><div data-cprole="structuralContainer" id="navTS">
+<nav data-cprole="nav" id="mainNav" class="siteNav mainNav" aria-label="Main">
+<ol id="mainNavMenu" data-parent="1" class="rootNavMenu" role="menu"><!--
+--><li id="MainItem164" class="topMenuItem hasChildren" role="none" data-pageid="164" data-displaymegamenu="True" style="width: 20%;"><!--
+			--><!--
+			--> <a role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="mainNavMegaMenu164" id="mainNavGovernment" class="navMainItem mainNavItem mainNavItem1 " href="https://www.warwickri.gov/164/Government" target="_self"><span style="display: inline;">   Government  </span></a>			<!--
+			--><!--
+			--></li><!----><li id="MainItem600" class="topMenuItem hasChildren" role="none" data-pageid="600" data-displaymegamenu="True" style="width: 20%;"><!--
+			--><!--
+			--> <a role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="mainNavMegaMenu600" id="mainNavOnlineResources" class="navMainItem mainNavItem mainNavItem2 " href="https://www.warwickri.gov/600/Online-Resources" target="_self"><span style="display: inline;">   Online Resources  </span></a>			<!--
+			--><!--
+			--></li><!----><li id="MainItem637" class="topMenuItem hasChildren" role="none" data-pageid="637" data-displaymegamenu="True" style="width: 20%;"><!--
+			--><!--
+			--> <a role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="mainNavMegaMenu637" id="mainNavBusinesses" class="navMainItem mainNavItem mainNavItem3 " href="https://www.warwickri.gov/637/Businesses" target="_self"><span style="display: inline;">   Businesses  </span></a>			<!--
+			--><!--
+			--></li><!----><li id="MainItem658" class="topMenuItem hasChildren" role="none" data-pageid="658" data-displaymegamenu="True" style="width: 20%;"><!--
+			--><!--
+			--> <a role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="mainNavMegaMenu658" id="mainNavVisitors" class="navMainItem mainNavItem mainNavItem4 " href="https://www.warwickri.gov/658/Visitors" target="_self"><span style="display: inline;">   Visitors  </span></a>			<!--
+			--><!--
+			--></li><!----><li id="MainItem673" class="topMenuItem hasChildren" role="none" data-pageid="673" data-displaymegamenu="False" style="width: 20%;"><!--
+			--><!--
+			--> <a role="menuitem" aria-haspopup="true" aria-expanded="false" aria-controls="ParentMainItem673" id="mainNavFindItFast" class="navMainItem mainNavItem mainNavItem5 " href="https://www.warwickri.gov/673/Find-It-Fast" target="_self"><span style="display: inline;">   Find It Fast  </span></a>			<!--
+			--><!--
+			--></li><!---->
+</ol>
+
+
+	<script type="text/javascript">
+		(function () {
+			function setupMenu() {
+				const menuID = 'mainNavMenu';
+				const menuType = MAIN_MENU;
+
+				//setup menu manager properties for main menu
+				if (!menuManager.mobileMainNav && true)
+					menuManager.adjustMainItemsWidth('#' + menuID);
+				menuManager.isMainMenuEditable = false;
+				menuManager.mainMenuMaxSubMenuLevels = 4;
+				menuManager.setMOMMode(2, menuType);
+
+				//Init main menu
+				const setupDraggable = menuManager.isMainMenuEditable;
+				const urlToGetHiddenMenus = '/Pages/MenuMain/HiddenMainSubMenus?pageID=1&moduleID=&themeID=1&menuContainerID=mainNav';
+
+				menuManager.setupMenu(menuID, 'mainNav', menuType, setupDraggable, urlToGetHiddenMenus);
+				menuManager.mainMenuInit = true;
+				menuManager.mainMenuTextResizer = true;
+				if (1.00 > 0)
+					menuManager.mainMenuTextResizerRatio = 1.00;
+				if (window.isResponsiveEnabled)
+					menuManager.mainMenuReady.resolve();
+
+			}
+
+			if (document.readyState === "complete"
+				|| document.readyState === "loaded"
+				|| document.readyState === "interactive") {
+				setupMenu();
+				return;
+			}
+
+			document.addEventListener("DOMContentLoaded", setupMenu);
+		})();
+	</script>
+
+
+<aside data-cprole="megaMenu" id="megaMenu" class="megaMenu" style="display: none;"></aside></nav>
+</div><div data-cprole="structuralContainer" id="searchTS">
+<div data-cprole="contentContainer" id="searchInnerTS" class="containerTS">	<div id="cc01e9c6b0-1155-4e88-9706-310d3cd73123" data-containerid="01e9c6b0-1155-4e88-9706-310d3cd73123" class="pageContent cpGrid cpGrid24 isLockedContainer showInMobile">
+				                
+
+		<div class="row outer wide"><!--
+--><div class="outer col col24 first last" style="" data-widgetcontainerid="4a491456-dd23-4d17-92d8-173fc56b7aae">
+				
+	<div class="row nest first last wide">
+
+	
+	<div class="inner col col24 first last id6eece559-cdea-4462-b7b3-67eaf691378f" style="" data-widgetcontainerid="6eece559-cdea-4462-b7b3-67eaf691378f">
+	
+<div data-widget-id="a3adf727-f36e-4f88-9400-4a2ae848928c" data-widget-controller-path="/Layout/WidgetSearch">
+	
+	<script defer="" type="text/javascript" src="https://www.warwickri.gov/Common/Controls/jquery-ui-1.14.2/jquery-ui.min.js"></script>
+	<script defer="" src="https://www.warwickri.gov/Areas/Layout/Assets/Scripts/Search.js" type="text/javascript"></script>
+	<script defer="" type="text/javascript">
+
+		$(document).ready(function () {
+			try {
+				// Minimum characters required before performing a search/autocomplete
+				var minPrefixLength = 3;
+				var autoCompleteDebounceDelay = 500;
+				var searchFieldSelector = "#searchField" + 'a3adf727-f36e-4f88-9400-4a2ae848928c';
+				var checkboxSelector = "#ysnSearchOnlyDept" + 'a3adf727-f36e-4f88-9400-4a2ae848928c';
+				var buttonSelector = ".widgetSearchButton" + 'a3adf727-f36e-4f88-9400-4a2ae848928c';
+				var autoCompleteCache = {};
+				var autoCompleteCacheKeys = [];
+				var autoCompleteCacheLimit = 25;
+				var currentAutoCompleteRequest = null;
+				var currentAutoCompleteRequestKey = null;
+				var autoCompleteDebounceTimer = null;
+				var autoCompleteDebounceKey = null;
+				var pendingAutoCompleteResponses = [];
+
+				function normalizeAutoCompleteTerm(term) {
+					return $.trim((term || "") + "").replace(/\s+/g, " ");
+				}
+
+				function shouldSearch(term) {
+					return normalizeAutoCompleteTerm(term).length >= minPrefixLength;
+				}
+
+				function getAutoCompleteUrl() {
+					return '/Search/AutoComplete' + ($(checkboxSelector).is(':checked') || false? '?departmentId=0' : '');
+				}
+
+				function getAutoCompleteCacheKey(requestUrl, term) {
+					return requestUrl + "|" + term.toLowerCase();
+				}
+
+				function cacheAutoCompleteResult(cacheKey, data) {
+					if (!Object.prototype.hasOwnProperty.call(autoCompleteCache, cacheKey)) {
+						autoCompleteCacheKeys.push(cacheKey);
+						if (autoCompleteCacheKeys.length > autoCompleteCacheLimit) {
+							delete autoCompleteCache[autoCompleteCacheKeys.shift()];
+						}
+					}
+					autoCompleteCache[cacheKey] = data;
+				}
+
+				function respondToPendingAutoComplete(data) {
+					var responses = pendingAutoCompleteResponses;
+					pendingAutoCompleteResponses = [];
+					for (var i = 0; i < responses.length; i++) {
+						responses[i](data);
+					}
+				}
+
+				function cancelPendingAutoComplete() {
+					clearTimeout(autoCompleteDebounceTimer);
+					autoCompleteDebounceKey = null;
+					if (currentAutoCompleteRequest != null) {
+						currentAutoCompleteRequest.abort();
+						currentAutoCompleteRequest = null;
+					}
+					currentAutoCompleteRequestKey = null;
+					respondToPendingAutoComplete([]);
+				}
+
+				function createWidgetAutoCompleteSource(options) {
+					return function (request, response) {
+						var term = normalizeAutoCompleteTerm(request.term);
+						if (!options.shouldSearch(term)) {
+							response([]);
+							return;
+						}
+
+						var requestUrl = options.url();
+						var cacheKey = getAutoCompleteCacheKey(requestUrl, term);
+						if (Object.prototype.hasOwnProperty.call(autoCompleteCache, cacheKey)) {
+							response(autoCompleteCache[cacheKey]);
+							if (options.success) {
+								options.success(autoCompleteCache[cacheKey]);
+							}
+							return;
+						}
+
+						if (currentAutoCompleteRequestKey === cacheKey || autoCompleteDebounceKey === cacheKey) {
+							pendingAutoCompleteResponses.push(response);
+							return;
+						}
+
+						cancelPendingAutoComplete();
+						autoCompleteDebounceKey = cacheKey;
+						pendingAutoCompleteResponses.push(response);
+						autoCompleteDebounceTimer = setTimeout(function () {
+							autoCompleteDebounceKey = null;
+							currentAutoCompleteRequestKey = cacheKey;
+							currentAutoCompleteRequest = $.ajax({
+								url: requestUrl,
+								dataType: "json",
+								timeout: options.timeout,
+								data: {
+									term: term,
+								},
+								success: function (data) {
+									if (currentAutoCompleteRequestKey === cacheKey) {
+										cacheAutoCompleteResult(cacheKey, data);
+										respondToPendingAutoComplete(data);
+										if (options.success) {
+											options.success(data);
+										}
+									}
+								},
+								error: function (xmlhttprequest, textstatus, message) {
+									if (textstatus === "abort") {
+										return;
+									}
+
+									if (options.error) {
+										options.error(xmlhttprequest, textstatus, message);
+									}
+
+									respondToPendingAutoComplete([]);
+								},
+								complete: function (xmlhttprequest) {
+									if (currentAutoCompleteRequest === xmlhttprequest) {
+										currentAutoCompleteRequest = null;
+										currentAutoCompleteRequestKey = null;
+									}
+								}
+							});
+						}, options.delay);
+					};
+				}
+
+				// click handler for search buttons
+				$(buttonSelector).click(function (e) {
+					e.preventDefault();
+					var $btn = $(this);
+					var $field = $btn.siblings(".widgetSearchBox");
+					var term = $field.val() + "";
+					if (!shouldSearch(term)) {
+						// do nothing until user types enough characters
+						$field.focus();
+						return;
+					}
+
+					if ($(checkboxSelector).is(':checked') || false)
+					{
+						doWidgetSearch($.trim(term), Number(0));
+					}
+					else {
+						doWidgetSearch($.trim(term), 0);
+					}
+				});
+
+				// enter key handler for the search field
+				$(searchFieldSelector).keypress(function (e) {
+					var code = e.which || e.keyCode;
+					if (code === 13) {
+						e.preventDefault();
+						var $this = $(this);
+						var term = $this.val() + "";
+						if (!shouldSearch(term)) {
+							// do nothing until user types enough characters
+							$this.focus();
+							return false;
+						}
+
+						if ($(checkboxSelector).is(':checked') || false) {
+							doWidgetSearch($.trim(term), Number(0));
+						} else {
+							doWidgetSearch($.trim(term), 0);
+						}
+						return false;
+					}
+					return true;
+				});
+
+				// autocomplete: set minLength and guard source
+				if (true) {
+					var $searchField = $(searchFieldSelector).autocomplete({
+						minLength: minPrefixLength,
+						source: createWidgetAutoCompleteSource({
+							delay: autoCompleteDebounceDelay,
+							timeout: 10000,
+							shouldSearch: shouldSearch,
+							url: getAutoCompleteUrl,
+							success: function () {
+								$('.autoCompleteError').remove();
+							},
+							error: function (xmlhttprequest, textstatus, message) {
+								if (textstatus === "timeout") {
+									if ($(searchFieldSelector).siblings('.autoCompleteError').length == 0)
+										$('<span class="autoCompleteError"><p class="alert error">Search autocomplete is currently not responding. Please try again later.</p></span>').insertAfter($(searchFieldSelector));
+								}
+							}
+						}),
+						html: true,
+						delay: 0,
+						select: function (event, ui) {
+							$(this).val(ui.item.value);
+							$(this).next().click();
+						}
+					});
+
+					$searchField.data("ui-autocomplete")._renderItem = function (ul, item) {
+						return $("<li class=\"itemList\"></li>")
+							.data("ui-autocomplete-item", item)
+							.append("<a>" + item.label + "</a>")
+							.appendTo(ul);
+					};
+				}
+
+				// keep searchBtnApplyQuery consistent with prefix rule
+				window.searchBtnApplyQuery = function() {
+					var $field = $(searchFieldSelector);
+					var term = $field.val() + "";
+					if (shouldSearch(term)) {
+						// update href for the icon/button (if present)
+						var btn = document.getElementById("btnSearchIcon");
+						if (btn) btn.href = "/Search?searchPhrase=" + encodeURIComponent($.trim(term));
+					} else {
+						var btn = document.getElementById("btnSearchIcon");
+						if (btn) btn.href = "#";
+					}
+				};
+			}
+			catch(e) {} //we're going to eat this error. Autocomplete won't work but we dont wan't to break anything else on the page.
+		});
+	</script>
+
+	<section id="widgetPreviewSearch" class="widget widgetSearch skin43 widgetOptionSet28" style="display: block;" aria-label="Search">
+				<!-- For the button right and inside -->
+		<div class="widgetBody buttonRightInside">
+			<input class="widgetSearchBox widgetSearchBoxa3adf727-f36e-4f88-9400-4a2ae848928c ui-autocomplete-input" cp5ph="true" id="searchFielda3adf727-f36e-4f88-9400-4a2ae848928c" name="searchField" placeholder="Search" type="text" value="" autocomplete="off">
+						<a href="https://www.warwickri.gov/Search/Results" id="btnSearchIcon" class="widgetSearchButton widgetSearchButtona3adf727-f36e-4f88-9400-4a2ae848928c" role="button"><img alt="search" class="imageHover" data-hover="/ImageRepository/Document?documentID=8762" data-image="/ImageRepository/Document?documentID=8743" src="https://www.warwickri.gov/ImageRepository/Document?documentID=8743"></a>
+
+			<label class="searchLabel" aria-hidden="true" for="searchFielda3adf727-f36e-4f88-9400-4a2ae848928c">Search</label>
+		</div>
+
+	</section>
+
+
+
+
+<link rel="stylesheet" href="https://www.warwickri.gov/Common/Controls/jquery-ui-1.14.2/jquery-ui.min.css">
+<link rel="stylesheet" href="https://www.warwickri.gov/Common/Controls/jquery-ui-1.14.2/jquery-ui.theme.min.css">
+
+
+
+<script type="text/javascript">
+	//Updates search icons href to have the correct queryString
+	function searchBtnApplyQuery() {
+		document.getElementById("btnSearchIcon").href = "/Search?searchPhrase=" + document.getElementById("searchFielda3adf727-f36e-4f88-9400-4a2ae848928c").value;
+	}
+</script>
+
+</div>
+
+	</div> <!-- inner column -->
+
+	</div> <!-- inner row -->
+
+			</div><!-- outer column --><!--		--></div> <!-- outer row -->
+
+
+	</div>
+</div>
+</div>
+</div></div>
+</header><!-- Banner --><div data-cprole="structuralContainer" id="bannerContainerTS" class="noOverflowTS">
+<div data-cprole="banner" id="banner1"><div data-cprole="structuralContainer" id="bannerSizingTS">
+<div data-cprole="structuralContainer" id="bannerContentTS">
+<div class="siteWrap8"><div data-cprole="contentContainer" id="contentTS" class="containerTS">	<div id="ccf60b3e6a-9295-4357-996a-49f13f53cf00" data-containerid="f60b3e6a-9295-4357-996a-49f13f53cf00" class="pageContent cpGrid cpGrid24 showInMobile">
+				                
+
+
+
+	</div>
+</div></div>
+</div>
+</div>
+
+
+
+
+		<div class="bannerObject external" id="bannerDivbanner1" style="min-height: 802.599px; top: 0px; left: 0px; right: 0px; position: absolute; overflow: hidden; z-index: -999999; padding: 0px;" data-image-scale="true"><img alt="" class="bannerObject" src="https://www.warwickri.gov/ImageRepository/Document?documentID=8766" width="1889px" style="position: absolute; left: 0px; margin: 0px; width: 1904px;"></div>
+			<script type="text/javascript">
+				$(window).on("load", function () {
+					$.when(window.Pages.rwdSetupComplete)
+						.done(function () {
+							renderBanner('banner1-2',
+								'banner1',
+								{"BannerOptionID":2,"ThemeID":1,"SlotName":"banner1","Name":"Default","IsDefault":true,"BannerMode":1,"SlideShowSlideTiming":null,"SlideshowTransition":0,"SlideShowTransitionTiming":null,"ImageScale":true,"ImageAlignment":1,"ImageScroll":true,"MuteSound":true,"VideoType":0,"Status":40,"SlideshowControlsPosition":0,"SlideshowControlsAlignment":0,"SlideshowBannerControlsColorScheme":0,"DisplayVideoPauseButton":false,"VideoPauseButtonAlignment":1,"VideoPauseButtonControlsAlignment":0,"VideoPauseButtonStyle":"#FFFFFF","VideoPauseButtonBackgroundStyle":"#000000","VideoPauseButtonAlignmentClass":"alignRight viewport","DisplaySlideshowPauseButton":true,"SlideshowControlsColor":"#FFFFFF","SlideshowControlsBackgroundColor":"#000000","SlideshowPauseButtonClass":"isHidden","BannerImages":[{"BannerImageID":72,"BannerOptionID":2,"FileName":"/ImageRepository/Document?documentID=8766","Height":693,"Width":1644,"StartingOn":null,"StoppingOn":null,"IsLink":false,"LinkAddress":null,"Sequence":1,"RecordStatus":0,"ModifiedBy":0,"ModifiedOn":"\/Date(-62135575200000)\/","AltText":null},{"BannerImageID":57,"BannerOptionID":2,"FileName":"/ImageRepository/Document?documentID=8740","Height":1140,"Width":4400,"StartingOn":null,"StoppingOn":null,"IsLink":false,"LinkAddress":null,"Sequence":2,"RecordStatus":0,"ModifiedBy":0,"ModifiedOn":"\/Date(-62135575200000)\/","AltText":null}],"BannerVideos":[],"RecordStatus":0,"ModifiedBy":0,"ModifiedOn":"\/Date(-62135575200000)\/"},
+								{"BannerImageID":72,"BannerOptionID":2,"FileName":"/ImageRepository/Document?documentID=8766","Height":693,"Width":1644,"StartingOn":null,"StoppingOn":null,"IsLink":false,"LinkAddress":null,"Sequence":1,"RecordStatus":0,"ModifiedBy":0,"ModifiedOn":"\/Date(-62135575200000)\/","AltText":null},
+								'/App_Themes/Interior/Images/',
+								'<img alt="" class="bannerObject" src="/ImageRepository/Document?documentID=8766" />');
+						});
+				});
+			</script>
+
+</div>
+</div><main data-cprole="structuralContainer" id="mainSectionTS">
+<!-- Content container --><div data-cprole="structuralContainer" id="mainContainerTS">
+<div class="siteWrap2"><div data-cprole="structuralContainer" id="mainWrapTS" class="mainWrap flexTS flex-columnTS">
+<div data-cprole="structuralContainer" id="siteSidebarTS" class="siteSidebar left-nav-decoration">
+<aside data-cprole="contentContainer" id="sidebarContainer1TS" class="containerTS">	<div id="cc5504bb0c-9653-405b-a50b-87904e556731" data-containerid="5504bb0c-9653-405b-a50b-87904e556731" class="pageContent cpGrid cpGrid24 showInMobile">
+				                
+
+
+
+	</div>
+</aside><nav data-cprole="nav" id="secondaryNav" class="siteNav secondaryNav" aria-label="Secondary">
+
+
+
+
+
+	<ol role="menu" id="secondaryMenusecondaryNav" data-parent="346" class="rootNavMenu accordionNav">
+	<li class="topMenuItem sideNavLi hasAccordionChildren" role="none" id="SideItem347" data-pageid="347">
+		<div class="accordionNavItem">
+			<a role="menuitem" href="http://www.gaspee.com/boathouse" target="_self" class="navMainItem secondaryNavItem cpComponent" data-type="SecondaryMainItem">Aspray Boat House</a>
+		</div>
+			</li>
+	<li class="topMenuItem sideNavLi hasAccordionChildren" role="none" id="SideItem348" data-pageid="348">
+		<div class="accordionNavItem">
+			<a role="menuitem" href="https://www.warwickri.gov/348/McDermott-Pool" target="_self" class="navMainItem secondaryNavItem cpComponent" data-type="SecondaryMainItem">McDermott Pool</a>
+		</div>
+			</li>
+	<li class="topMenuItem sideNavLi hasAccordionChildren" role="none" id="SideItem350" data-pageid="350">
+		<div class="accordionNavItem">
+			<a role="menuitem" href="https://www.warwickri.gov/350/Park-Regulations" target="_self" class="navMainItem secondaryNavItem cpComponent" data-type="SecondaryMainItem">Park Regulations</a>
+		</div>
+			</li>
+	<li class="topMenuItem sideNavLi hasAccordionChildren" role="none" id="SideItem351" data-pageid="351">
+		<div class="accordionNavItem">
+			<a role="menuitem" href="https://www.warwickri.gov/351/Parks-Playgrounds" target="_self" class="navMainItem secondaryNavItem cpComponent" data-type="SecondaryMainItem">Parks &amp; Playgrounds</a>
+		</div>
+			</li>
+	<li class="topMenuItem sideNavLi hasAccordionChildren" role="none" id="SideItem359" data-pageid="359">
+		<div class="accordionNavItem">
+			<a role="menuitem" href="https://www.warwickri.gov/359/Thayer-Warburton-Ice-Arenas" target="_self" class="navMainItem secondaryNavItem cpComponent" data-type="SecondaryMainItem">Thayer / Warburton Ice Arenas</a>
+		</div>
+			</li>
+	<li class="topMenuItem sideNavLi hasAccordionChildren" role="none" id="SideItem362" data-pageid="362">
+		<div class="accordionNavItem">
+			<a role="menuitem" href="https://www.warwickpal.org/" target="_self" class="navMainItem secondaryNavItem cpComponent" data-type="SecondaryMainItem">Warwick Police Athletic League</a>
+		</div>
+			</li>
+	<li class="topMenuItem sideNavLi hasAccordionChildren" role="none" id="SideItem363" data-pageid="363">
+		<div class="accordionNavItem">
+			<a role="menuitem" href="https://www.warwickri.gov/363/Youth-Baseball-League-Information" target="_self" class="navMainItem secondaryNavItem cpComponent" data-type="SecondaryMainItem">Youth Baseball League Information</a>
+		</div>
+			</li>
+	<li class="topMenuItem sideNavLi hasAccordionChildren" role="none" id="SideItem364" data-pageid="364">
+		<div class="accordionNavItem">
+			<a role="menuitem" href="https://www.warwickri.gov/364/Youth-Soccer-League" target="_self" class="navMainItem secondaryNavItem cpComponent" data-type="SecondaryMainItem">Youth Soccer League</a>
+		</div>
+			</li>
+
+	</ol>
+
+
+	<script type="text/javascript">
+		(function () {
+			function setupSecondaryMenuProperties() {
+				//setup menu manager properties for secondary menu
+				menuManager.isSideMenuEditable = false;
+				menuManager.sideMenuMaxSubMenuLevels = 4;
+				menuManager.sideMenuHasCustomLinks = false;
+			}
+
+			if (document.readyState === "loading") {
+				document.addEventListener("DOMContentLoaded", setupSecondaryMenuProperties, { once: true });
+				return;
+			}
+
+			setupSecondaryMenuProperties();
+		})();
+	</script>
+
+	<script type="text/javascript">
+		(function () {
+			function setupAccordionSecondaryNav() {
+				var $menuContainer = $('#secondaryNav');
+
+				$menuContainer.find('*[id^="SideItem"]').each(function () {
+					var ids = $('[id="' + this.id + '"]');
+					if (ids.length > 1)
+						$.each(ids, function (index, value) {
+							value.id = value.id + '_' + index;
+						});
+				});
+
+				$menuContainer.find('.hasAccordionChildren .openAccordionNav').off('click.secondaryNav').on('click.secondaryNav', function (e) {
+					e.preventDefault();
+					showHideAccordionMenuForSecondaryNav($(this));
+				});
+
+				$menuContainer.find(".grippy").each(function () {
+					menuManager.setupDraggableElement($(this), SIDE_MENU, '#secondaryNav');
+				});
+
+				$menuContainer.find("li").each(function () {
+					menuManager.setupDroppableAccordionElement($(this), SIDE_MENU);
+				});
+			}
+
+			if (document.readyState === "loading") {
+				document.addEventListener("DOMContentLoaded", setupAccordionSecondaryNav, { once: true });
+				return;
+			}
+
+			setupAccordionSecondaryNav();
+		})();
+	</script>
+
+
+
+</nav><aside data-cprole="contentContainer" id="sidebarContainer2TS" class="containerTS">	<div id="cc13cd14bc-ae79-4de7-8dfc-e6fd7c745314" data-containerid="13cd14bc-ae79-4de7-8dfc-e6fd7c745314" class="pageContent cpGrid cpGrid24 showInMobile">
+				                
+
+
+
+	</div>
+</aside>
+</div><div data-cprole="structuralContainer" id="outerContentWrapTS" class="outerContentWrap flexTS flex-columnTS">
+<div data-cprole="structuralContainer" id="contentWrapTS" class="contentWrap">
+<div data-cprole="breadCrumbs" id="breadCrumbs" class="breadCrumbContainer">		<ol class="semanticList breadCrumbs">
+			<li><a class="breadCrumb" href="https://www.warwickri.gov/">Home</a></li><li><a class="breadCrumb" href="https://www.warwickri.gov/164/Government">Government</a></li><li><a class="breadCrumb" href="https://www.warwickri.gov/710/Departments-P-Z">Departments P-Z</a></li><li><a class="breadCrumb" href="https://www.warwickri.gov/346/Parks-and-Recreation">Parks and Recreation</a></li><li id="currentBCPage" data-pageid="359"><a href="https://www.warwickri.gov/359/Thayer-Warburton-Ice-Arenas" class="breadCrumb" aria-current="page">Thayer / Warburton Ice Arenas</a></li>
+		</ol>
+
+	   
+    
+</div><div data-cprole="mainContentContainer" id="moduleContent">
+	
+	<div id="page" class="moduleContentNew">
+		
+
+	
+	
+	
+	
+	
+	
+	
+
+				<h1 id="versionHeadLine" class="headline">
+
+Thayer / Warburton Ice Arenas		</h1>
+	
+		<div id="cc5f8c90dc-b4cb-431b-90ee-10648f8df655" data-containerid="5f8c90dc-b4cb-431b-90ee-10648f8df655" class="pageContent cpGrid cpGrid24" data-contentcontainerbreakpoint="30">
+			
+
+		<div class="row outer wide"><!--
+--><div class="outer col col24 first last" style="" data-widgetcontainerid="591a55d2-6ea0-4b8c-911a-9062d3ec4382">
+				
+	<div class="row nest first last wide">
+
+	
+	<div class="inner col col24 first last id0f126ac4-b943-4e45-b4c1-770deecf51fc" style="" data-widgetcontainerid="0f126ac4-b943-4e45-b4c1-770deecf51fc">
+	
+<div class="widget editor pageStyles wide" id="divEditora2c66763-86d7-4cc9-ad7e-632318c4a217" data-elementqueryclasses="{&quot;wide-narrow&quot;:&quot;min-width:25em&quot;}">
+	    <div class="fr-view">
+
+
+        <p><strong><img src="https://www.warwickri.gov/ImageRepository/Document?documentId=437" class="fr-fir fr-dii" alt="Skating 4 0"></strong><strong>975 Sandy Lane<br>Warwick, RI 02889<br>(401) 921-9602</strong></p><p><strong>Description:</strong> The primary goal of Thayer Arena is to provide a year round, clean, safe, and functional recreational and competitive ice skating facility for both resident and non-resident, youth, and adult patrons. Also, the department has the goal to achieve a balance between returns and expenditures.</p><p style="text-align: center;"><strong>HOURS OF OPERATION</strong><br><strong>DAILY: 7:00 AM TO 11:00 PM</strong><br><strong>EARLIER ICE TIME AVAILABLE UPON REQUEST</strong></p><h2 class="subhead1">Major Activities</h2><ul><li>Adult and Public Skating - see schedules attached at bottom of page</li><li>Private Group Rentals</li><li>School Day Rentals</li><li>League and Associate Rentals</li><li>Introduction to Skating Program</li><li>Off season rentals for programs such as dog shows and skating competitions.</li></ul><h2 class="subhead1">General Contact Information</h2><ul><li>Thayer Information - 401-921-9602</li><li>Ice Rental Information - 401-921-9602</li><li>Children’s Skating Program - 508-274-5218</li><li><a href="http://www.warwickfs.org/">Warwick Figure Skaters</a></li><li><a href="http://wjha.com/">Warwick Junior Hockey</a></li></ul><h2 class="subhead1">ADDITIONAL INFORMATION</h2><p><br><a href="https://www.warwickri.gov/361/Warwick-Figure-Skaters-Learn-to-Skate-Pr">Warwick Figure Skaters' Learn to Skate Program</a> - Registered with U. S. Figure Skating</p><p><a href="https://www.warwickri.gov/360/Childrens-Learn-to-Skate-Program">Children's Learn to Skate Program</a></p>
+    </div>
+
+<script type="text/javascript">
+	$(document).ready(function (e) {		
+	    renderSlideshowIfApplicable($('#divEditor' + 'a2c66763-86d7-4cc9-ad7e-632318c4a217'));
+	});
+</script>
+</div>
+
+	</div> <!-- inner column -->
+
+	</div> <!-- inner row -->
+
+			</div><!-- outer column --><!--		--></div> <!-- outer row -->
+		<div class="row outer wide"><!--
+--><div class="outer col col24 first last" style="" data-widgetcontainerid="13cb4c01-f4ff-482b-84d7-9b8f2bd33509">
+				
+	<div class="row nest first last wide">
+
+	
+	<div class="inner col col24 first last ida5ee6571-b803-4ef3-bca9-04ac20b23061" style="" data-widgetcontainerid="a5ee6571-b803-4ef3-bca9-04ac20b23061">
+	
+
+
+
+	<section class="widget widgetRelatedDocuments skin43 wide" id="widgetRelDoc53fa4b6e-c557-4733-914f-f0669512b12f" data-widgetid="53fa4b6e-c557-4733-914f-f0669512b12f" data-sections="[{&quot;Title&quot;:&quot;Attachment&quot;,&quot;DocumentIDs&quot;:&quot;447,9041,9042,&quot;,&quot;FolderIds&quot;:&quot;,&quot;,&quot;SortedDocumentIds&quot;:&quot;9041,9042,447,&quot;}]" data-columncount="1" data-elementqueryclasses="{&quot;wide-narrow&quot;:&quot;min-width:25em&quot;}" data-elementquerymatch="matchMultiColumn" data-elementqueryunmatch="unmatchMultiColumn" aria-label="Related Documents">
+			<div id="divRelatedDocuments_53fa4b6e-c557-4733-914f-f0669512b12f" class="relatedDocuments">
+		<div class="widgetBody cpGrid cpGrid1">
+			
+<div class="row sortableWidgetTitle wide">
+        <div class="relatedDocumentsSection selfClear" data-documentids="447,9041,9042," data-folderids="," data-sorteddocumentids="9041,9042,447,">
+                    <h3 class="widgetTitle" style="clear:left;">Attachment</h3>
+
+	<div class=" first last">
+		<ol class="semanticList bullets" style="min-height:8px;">
+					<li class="widgetItem" data-documentid="9041"><a target="_blank" href="https://www.warwickri.gov/DocumentCenter/View/9041/THAYER-ARENA-WINTER-PUBLIC-SKATING" class="fileType pdf docaccess-activated docaccess-status-disabled" aria-label="THAYER ARENA WINTER PUBLIC SKATING Opens in new window" rel="noopener">THAYER ARENA WINTER PUBLIC SKATING</a>
+					</li>
+					<li class="widgetItem" data-documentid="9042"><a target="_blank" href="https://www.warwickri.gov/DocumentCenter/View/9042/Thayer-WINTER-BREAK-Schedule" class="fileType pdf docaccess-activated docaccess-status-disabled" aria-label="Thayer WINTER BREAK Schedule Opens in new window" rel="noopener">Thayer WINTER BREAK Schedule</a>
+					</li>
+					<li class="widgetItem" data-documentid="447"><a target="_blank" href="https://www.warwickri.gov/DocumentCenter/View/447/Public-and-Adult-Skate-Schedule" class="fileType pdf docaccess-activated docaccess-status-disabled" aria-label="Public and Adult Skate Schedule Opens in new window" rel="noopener">Public and Adult Skate Schedule</a>
+					</li>
+
+		</ol>
+	</div>
+                    </div>
+</div>
+
+
+<script type="text/javascript">
+    $(document).ready(function () {
+        //Remove section heading when it is empty and live edit is off.
+        if ('false' === 'false') {
+            var jqh3Selector = $('#widgetRelDoc' + '53fa4b6e-c557-4733-914f-f0669512b12f').find('div.widgetBody div.row div.relatedDocumentsSection h3.widgetTitle');
+    		if (jqh3Selector.val() == "") {
+    			jqh3Selector
+                    .filter(function () {
+                        return $.trim($(this).text()) === ''
+                    })
+                    .remove();
+            }
+        }
+    });
+</script>
+		</div>
+
+</div>
+
+	</section>
+
+
+<script type="text/javascript">
+    var documentsToInsert = [];
+    var foldersToInsert = [];
+
+    $(document).ready(function () {
+        var hasEditRights = false;        
+        if (window.File && window.FileList && window.FileReader && hasEditRights) {
+            var RelatedDocumentsWidget = 5;
+            makeWidgetAreaDroppable('53fa4b6e-c557-4733-914f-f0669512b12f', $('#widgetRelDoc' + '53fa4b6e-c557-4733-914f-f0669512b12f'), RelatedDocumentsWidget, true, RelatedDocumentsCallback);
+        }
+
+		if(hasEditRights)
+    		browserVersionNotCompatibleWithDragDropTextUpdate($('#addFile' + '53fa4b6e-c557-4733-914f-f0669512b12f'), 'Add a new file');
+    });
+
+    function RelatedDocumentsCallback(widgetID, response)
+    {
+        if (window.ContentCollectionInstance.IsWorkingCopy) {
+        	$('#widgetRelDoc' + widgetID).replaceWith(response);            
+            contentUpdated();
+            attachRelatedDocumentsHandlers();            
+        }
+        else {
+            ContentCollectionInstance.reloadContent();
+        }      
+    }
+</script>
+
+	</div> <!-- inner column -->
+
+	</div> <!-- inner row -->
+
+			</div><!-- outer column --><!--		--></div> <!-- outer row -->
+
+
+		</div>
+
+	</div>
+
+	
+	<div class="newCP">
+	</div>
+</div>
+</div><aside data-cprole="contentContainer" id="featureColumn" class="secondaryContent containerTS">	<div id="ccd6923f64-2522-4bce-8783-61ad1b416b69" data-containerid="d6923f64-2522-4bce-8783-61ad1b416b69" class="pageContent cpGrid cpGrid24 showInMobile" data-contentcontainerbreakpoint="40">
+				                
+
+		<div class="row outer wide"><!--
+--><div class="outer col col24 first last" style="" data-widgetcontainerid="8385ad4e-1207-4de1-815f-2c73444e71f7">
+				
+	<div class="row nest first last wide">
+
+	
+	<div class="inner col col24 first last id30670dc0-fa2a-42cf-8635-ee30d1c6512b" style="" data-widgetcontainerid="30670dc0-fa2a-42cf-8635-ee30d1c6512b">
+	
+
+
+
+
+
+
+
+
+<div data-widget-id="a57d47d9-f837-4856-98e1-e6f4ea03be07" data-modulewidgettype="cityDirectory" data-widget-controller-path="/CityDirectory/Widget">
+	<div id="cityDirectoryWidgeta57d47d9-f837-4856-98e1-e6f4ea03be07" class="widget widgetStaffDirectory skin49 wide">
+			<div class="widgetHeader">
+					<h2 class="headerTitle">
+						<a style="" href="https://www.warwickri.gov/m/directory" aria-label="Contact Us - City Directory">Contact Us</a>
+					</h2>
+							</div>
+						<ol class="semanticList">
+		<li class="widgetItem h-card">
+
+				<h3 class="widgetTitle field p-name">Parks and Recreation</h3>
+
+					<div class="field u-email"><a href="mailto:warwick-rec@warwickri.com" aria-label="Email Parks an Recreation - Parks and Recreation">Email Parks an Recreation</a></div>
+					<br>
+
+
+				<div class="field h-adr">
+					<strong>Physical Address</strong>
+<button class="viewMap" data-moduleid="4">View Map</button>					<br>
+					<span class="p-street-address">Parks &amp; Recreation Department</span><br>
+						<span class="p-street-address">885 Sandy Lane</span><br>
+					<span class="locality">Warwick</span>, <span class="p-region">RI</span> <span class="p-postal-code">02886</span>
+
+				</div>
+				<br>
+
+					<script type="text/javascript">
+							$(document).ready(function () {
+								var mode = 2;
+								loadGoogleMapsScript(mode, 'loadMaps');
+							});
+					</script>
+					<div class="field">
+						<br>
+						<div class="mapWrapLazyLoaded">
+							<div id="googleMap18" class="googleMap" style=""></div>
+							<div style="display: none" class="infotext">
+								<div class="address">Parks &amp; Recreation Department 885 Sandy Lane Warwick RI 02886</div>
+							</div>
+						</div>
+						<a href="https://www.google.com/maps/place/Parks+&amp;+Recreation+Department+885+Sandy+Lane+Warwick+RI+02886" class="mapLink" aria-label="Directions - Parks and Recreation" title="Open location on Google Maps">Directions</a>
+					</div>
+					<br>
+
+
+				<div class="field p-tel">Phone: <a href="tel:4017382019">(401) 738-2019</a></div>
+													<br>
+
+
+				<div class="field"><a href="https://www.warwickri.gov/m/directory/department?did=18" aria-label="Directory - Parks and Recreation">Directory</a></div>
+				<br>
+
+		</li>
+									</ol>
+	</div>
+</div>
+	</div> <!-- inner column -->
+
+	</div> <!-- inner row -->
+
+			</div><!-- outer column --><!--		--></div> <!-- outer row -->
+
+
+	</div>
+</aside>
+</div>
+</div></div>
+</div><!-- Home Container --><!-- <div data-cpRole="structuralContainer" id="homeContainer1">
+    <div class="siteWrap2">
+      <div data-cpRole="contentContainer" id="homeContent1a" class="containerTS"></div>
+    </div>
+  </div> -->
+</main><!-- GBs --><div data-cprole="structuralContainer" id="gbsContainerTS">
+<div class="siteWrap2"><div data-cprole="contentContainer" id="gbsTS" class="containerTS">	<div id="cc688f5f7b-5865-49ea-87c0-eefcb8211334" data-containerid="688f5f7b-5865-49ea-87c0-eefcb8211334" class="pageContent cpGrid cpGrid24 isLockedContainer showInMobile" data-contentcontainerbreakpoint="52">
+				                
+
+		<div class="row outer wide"><!--
+--><div class="outer col col8 first" style="" data-widgetcontainerid="5ee41950-e702-47c9-a887-5c9172396207">
+				
+	<div class="row nest first last wide">
+
+	
+	<div class="inner col col8 first last ideed6e76f-daf4-4741-87dc-49fecea041ac" style="" data-widgetcontainerid="eed6e76f-daf4-4741-87dc-49fecea041ac">
+	
+<div data-widget-id="9edbab0a-8fea-4604-b8ed-e682b66f87b0" data-widget-controller-path="/GraphicLinks/Widget">
+
+
+
+
+<div id="graphicLinkWidget9edbab0a-8fea-4604-b8ed-e682b66f87b0" class="widget widgetGraphicLinks skin45 widgetOptionSet4 wide" data-elementqueryclasses="{&quot;wide-narrow&quot;:&quot;min-width:1em&quot;}" data-elementquerymatch="matchMultiColumn" data-elementqueryunmatch="unmatchMultiColumn" data-modulewidgettype="graphicLinks">
+	<div class="widgetHeader">
+		<div class="">
+				</div>
+	</div>
+	<div class="widgetBody cpGrid cpGrid2 ">
+		<nav class="widgetGraphicLinksNav">
+				<div class="row wide">
+					<!--
+--><div class="col col1 first "><ul class="semanticList"><!--
+	    --><li class="widgetItem GraphicLinks">
+
+<div>
+	<a href="https://www.warwickri.gov/332/Mayors-Office" target="_self" class="fancyButton fancyButton65 ">
+		<span>
+			<span><span class="text">Mayor's Office</span></span>
+		</span>
+	</a>
+</div>
+		
+
+ </li><!--
+--></ul></div><!----><div class="col col1  last"><ul class="semanticList"><!--
+	    --><li class="widgetItem GraphicLinks">
+
+<div>
+	<a href="https://www.warwickri.gov/609/Resources" target="_self" class="fancyButton fancyButton67 ">
+		<span>
+			<span><span class="text">Resources</span></span>
+		</span>
+	</a>
+</div>
+		
+
+ </li><!--
+--></ul></div><!--				-->
+				</div>
+			</nav>
+		</div>
+	<div class="widgetFooter">
+			</div>
+</div>
+</div>
+
+	</div> <!-- inner column -->
+
+	</div> <!-- inner row -->
+
+			</div><!-- outer column --><!----><div class="outer col col8" style="" data-widgetcontainerid="29c17bbe-dfaa-49d1-8628-052dd72138bb">
+				
+	<div class="row nest first last wide">
+
+	
+	<div class="inner col col8 first last id374ca8f3-7adb-4026-b325-d81118effe85" style="" data-widgetcontainerid="374ca8f3-7adb-4026-b325-d81118effe85">
+	
+<div data-widget-id="90900fb5-7aa3-4f35-b26f-35a95ba3c174" data-widget-controller-path="/GraphicLinks/Widget">
+
+
+
+
+<div id="graphicLinkWidget90900fb5-7aa3-4f35-b26f-35a95ba3c174" class="widget widgetGraphicLinks skin45 widgetOptionSet4 wide" data-elementqueryclasses="{&quot;wide-narrow&quot;:&quot;min-width:1em&quot;}" data-elementquerymatch="matchMultiColumn" data-elementqueryunmatch="unmatchMultiColumn" data-modulewidgettype="graphicLinks">
+	<div class="widgetHeader">
+		<div class="">
+				</div>
+	</div>
+	<div class="widgetBody cpGrid cpGrid2 ">
+		<nav class="widgetGraphicLinksNav">
+				<div class="row wide">
+					<!--
+--><div class="col col1 first "><ul class="semanticList"><!--
+	    --><li class="widgetItem GraphicLinks">
+
+<div>
+	<a href="https://www.warwickri.gov/628/Online-Payments" target="_self" class="fancyButton fancyButton68 ">
+		<span>
+			<span><span class="text">Online Payments</span></span>
+		</span>
+	</a>
+</div>
+		
+
+ </li><!--
+--></ul></div><!----><div class="col col1  last"><ul class="semanticList"><!--
+	    --><li class="widgetItem GraphicLinks">
+
+<div>
+	<a href="https://warwickri.portal.opengov.com/" target="_blank" class="fancyButton fancyButton69 " aria-label="Forms &amp; Permits Opens in new window" rel="noopener">
+		<span>
+			<span><span class="text">Forms &amp; Permits</span></span>
+		</span>
+	</a>
+</div>
+		
+
+ </li><!--
+--></ul></div><!--				-->
+				</div>
+			</nav>
+		</div>
+	<div class="widgetFooter">
+			</div>
+</div>
+</div>
+
+	</div> <!-- inner column -->
+
+	</div> <!-- inner row -->
+
+			</div><!-- outer column --><!----><div class="outer col col8 last" style="" data-widgetcontainerid="7198cd29-35d4-4705-8f8a-0c5353b3d236">
+				
+	<div class="row nest first last wide">
+
+	
+	<div class="inner col col8 first last ida9368a30-dbe4-4e02-92b9-93db76261b3a" style="" data-widgetcontainerid="a9368a30-dbe4-4e02-92b9-93db76261b3a">
+	
+<div data-widget-id="614ac749-7b77-4590-b2f5-5d98d952b1ce" data-widget-controller-path="/GraphicLinks/Widget">
+
+
+
+
+<div id="graphicLinkWidget614ac749-7b77-4590-b2f5-5d98d952b1ce" class="widget widgetGraphicLinks skin45 widgetOptionSet4 wide" data-elementqueryclasses="{&quot;wide-narrow&quot;:&quot;min-width:1em&quot;}" data-elementquerymatch="matchMultiColumn" data-elementqueryunmatch="unmatchMultiColumn" data-modulewidgettype="graphicLinks">
+	<div class="widgetHeader">
+		<div class="">
+				</div>
+	</div>
+	<div class="widgetBody cpGrid cpGrid2 ">
+		<nav class="widgetGraphicLinksNav">
+				<div class="row wide">
+					<!--
+--><div class="col col1 first "><ul class="semanticList"><!--
+	    --><li class="widgetItem GraphicLinks">
+
+<div>
+	<a href="https://www.warwickri.gov/370/Employment-Opportunities" target="_self" class="fancyButton fancyButton70 ">
+		<span>
+			<span><span class="text">Employment</span></span>
+		</span>
+	</a>
+</div>
+		
+
+ </li><!--
+--></ul></div><!----><div class="col col1  last"><ul class="semanticList"><!--
+	    --><li class="widgetItem GraphicLinks">
+
+<div>
+	<a href="https://cityhall-plaza.com/" target="_blank" class="fancyButton fancyButton71 " aria-label="City Hall Plaza Opens in new window" rel="noopener">
+		<span>
+			<span><span class="text">City Hall Plaza</span></span>
+		</span>
+	</a>
+</div>
+		
+
+ </li><!--
+--></ul></div><!--				-->
+				</div>
+			</nav>
+		</div>
+	<div class="widgetFooter">
+			</div>
+</div>
+</div>
+
+	</div> <!-- inner column -->
+
+	</div> <!-- inner row -->
+
+			</div><!-- outer column --><!--		--></div> <!-- outer row -->
+
+
+	</div>
+</div></div>
+</div><!-- Footer --><footer data-cprole="structuralContainer" id="footerWrapTS">
+<!-- Footer --><div data-cprole="structuralContainer" id="footerContainerTS">
+<div class="siteWrap2"><div data-cprole="contentContainer" id="footerTS">	<div id="ccaa32c78a-a060-4a8c-ae24-2e1f4ad56117" data-containerid="aa32c78a-a060-4a8c-ae24-2e1f4ad56117" class="pageContent cpGrid cpGrid24 isLockedContainer showInMobile" data-contentcontainerbreakpoint="40">
+				                
+
+		<div class="row outer wide"><!--
+--><div class="outer col col24 first last" style="" data-widgetcontainerid="1d6b87f3-d973-4419-8d30-ae941dedae6b">
+				
+	<div class="row nest first wide">
+
+	
+	<div class="inner col col24 first last idde03a0e8-ae2a-4d42-b8c9-c5b59a5ef26d" style="" data-widgetcontainerid="de03a0e8-ae2a-4d42-b8c9-c5b59a5ef26d">
+	
+    <div data-widget-id="1c0114fd-9ba4-4adf-bf96-263f61413657" data-widget-controller-path="/InfoAdvanced/Widget">
+
+
+
+
+
+	<section id="divInfoAdv1c0114fd-9ba4-4adf-bf96-263f61413657" class="widget widgetInfoAdvanced skin37 widgetOptionSet5 wide" data-modulewidgettype="infoAdv" data-elementqueryclasses="{&quot;wide-narrow&quot;:&quot;min-width:25em&quot;}" data-elementquerymatch="matchMultiColumn" data-elementqueryunmatch="unmatchMultiColumn" aria-label="Info Advanced">
+			<header class="widgetHeader" id="header1c0114fd-9ba4-4adf-bf96-263f61413657">
+		<div class="">
+								</div>
+	</header>
+	<div class="widgetBody  cpGrid cpGrid1 ">
+		<div class="row wide">
+					<div class="col col1 first last">
+						<ol class="pageStyles semanticList">
+
+<li class="InfoAdvanced widgetItem fr-view">
+	<p><img src="https://www.warwickri.gov/ImageRepository/Document?documentId=8739" class="fr-dib" alt="Warwick, RI homepage"></p>
+</li>						</ol>
+					</div>
+		</div>
+	</div>
+	<div class="widgetFooter">
+
+	</div>
+
+	</section>
+
+
+
+<script type="text/javascript">
+	//Render slideshow if info advacned items contain one.
+	$(document).ready(function (e) {
+		$('#divInfoAdv1c0114fd-9ba4-4adf-bf96-263f61413657 .InfoAdvanced.widgetItem').each(function () {
+			renderSlideshowIfApplicable($(this));		
+		});
+	});
+</script></div>
+	</div> <!-- inner column -->
+
+	</div> <!-- inner row -->
+	<div class="row nest last wide">
+
+	
+	<div class="inner col col24 first last id9ab3e420-e309-4cde-ac5f-267c0a47b2f9" style="" data-widgetcontainerid="9ab3e420-e309-4cde-ac5f-267c0a47b2f9">
+	
+    <div data-widget-id="42d06913-0378-4a55-8e12-97b834b5eff3" data-widget-controller-path="/InfoAdvanced/Widget">
+
+
+
+
+
+	<section id="divInfoAdv42d06913-0378-4a55-8e12-97b834b5eff3" class="widget widgetInfoAdvanced skin37 widgetOptionSet31 wide" data-modulewidgettype="infoAdv" data-elementqueryclasses="{&quot;wide-narrow&quot;:&quot;min-width:25em&quot;}" data-elementquerymatch="matchMultiColumn" data-elementqueryunmatch="unmatchMultiColumn" aria-label="Info Advanced">
+			<header class="widgetHeader" id="header42d06913-0378-4a55-8e12-97b834b5eff3">
+		<div class="">
+								</div>
+	</header>
+	<div class="widgetBody  cpGrid cpGrid4 ">
+		<div class="row autoWidths center wide">
+					<div class="col col1 first ">
+						<ol class="pageStyles semanticList">
+
+<li class="InfoAdvanced widgetItem fr-view">
+	<p style="text-align: center;">Warwick City Hall,&nbsp;</p>
+</li>						</ol>
+					</div>
+					<div class="col col1  ">
+						<ol class="pageStyles semanticList">
+
+<li class="InfoAdvanced widgetItem fr-view">
+	<p style="text-align: center;">3275 Post Road,</p>
+</li>						</ol>
+					</div>
+					<div class="col col1  ">
+						<ol class="pageStyles semanticList">
+
+<li class="InfoAdvanced widgetItem fr-view">
+	<p style="text-align: center;" data-pasted="true">Warwick, RI 02886</p>
+</li>						</ol>
+					</div>
+					<div class="col col1  last">
+						<ol class="pageStyles semanticList">
+
+<li class="InfoAdvanced widgetItem fr-view">
+	<p style="text-align: center;">Phone: <a href="tel:1-401-738-2000">401-738-2000</a></p>
+</li>						</ol>
+					</div>
+		</div>
+	</div>
+	<div class="widgetFooter">
+
+	</div>
+
+	</section>
+
+
+
+<script type="text/javascript">
+	//Render slideshow if info advacned items contain one.
+	$(document).ready(function (e) {
+		$('#divInfoAdv42d06913-0378-4a55-8e12-97b834b5eff3 .InfoAdvanced.widgetItem').each(function () {
+			renderSlideshowIfApplicable($(this));		
+		});
+	});
+</script></div>
+	</div> <!-- inner column -->
+
+	</div> <!-- inner row -->
+
+			</div><!-- outer column --><!--		--></div> <!-- outer row -->
+		<div class="row outer wide"><!--
+--><div class="outer col col24 first last" style="" data-widgetcontainerid="e6e9ec38-6c5a-4318-8069-45bedc4daa8d">
+				
+	<div class="row nest first wide">
+
+	
+	<div class="inner col col24 first last idb87fb34a-a29e-4184-92f5-f80af1c70542" style="" data-widgetcontainerid="b87fb34a-a29e-4184-92f5-f80af1c70542">
+	
+	<div data-widget-id="cac79b4f-afad-48eb-a7d8-0b0122035aba" data-widget-controller-path="/QuickLinks/Widget">
+
+
+
+
+
+
+
+
+	<section id="widgetQuicklinkcac79b4f-afad-48eb-a7d8-0b0122035aba" class="widget widgetQuickLinks skin37 widgetOptionSet27 wide" data-modulewidgettype="quickLinks" data-elementqueryclasses="{&quot;wide-narrow&quot;:&quot;min-width:50em&quot;}" data-elementquerymatch="matchMultiColumn" data-elementqueryunmatch="unmatchMultiColumn" aria-label="Quick Links">
+			<header class="widgetHeader" id="quickLinksHeadercac79b4f-afad-48eb-a7d8-0b0122035aba">
+		<div class="">
+						</div>
+	</header>
+	<div class="widgetBody cpGrid cpGrid5 ">
+        <div class="row wide">
+				<div class="col col1 first ">
+					<ol class="semanticList">
+
+
+
+
+    <li style="position:relative" class="widgetItem QuickLinks">
+        <a class="widgetDesc widgetQuickLinksLink" href="https://www.warwickri.gov/" target="_self" aria-label="Home - Site Links" rel="">Home</a>
+        <div class="widgetMeta"></div>
+    </li>
+					</ol>
+				</div>
+				<div class="col col1  ">
+					<ol class="semanticList">
+
+
+
+
+    <li style="position:relative" class="widgetItem QuickLinks">
+        <a class="widgetDesc widgetQuickLinksLink" href="https://www.warwickri.gov/sitemap" target="_self" aria-label="Site Map - Site Links" rel="">Site Map</a>
+        <div class="widgetMeta"></div>
+    </li>
+					</ol>
+				</div>
+				<div class="col col1  ">
+					<ol class="semanticList">
+
+
+
+
+    <li style="position:relative" class="widgetItem QuickLinks">
+        <a class="widgetDesc widgetQuickLinksLink" href="https://www.warwickri.gov/directory.aspx" target="_self" aria-label="Contact Us - Site Links" rel="">Contact Us</a>
+        <div class="widgetMeta"></div>
+    </li>
+					</ol>
+				</div>
+				<div class="col col1  ">
+					<ol class="semanticList">
+
+
+
+
+    <li style="position:relative" class="widgetItem QuickLinks">
+        <a class="widgetDesc widgetQuickLinksLink" href="https://www.warwickri.gov/site/accessibility" target="_self" aria-label="Accessibility - Site Links" rel="">Accessibility</a>
+        <div class="widgetMeta"></div>
+    </li>
+					</ol>
+				</div>
+				<div class="col col1  last">
+					<ol class="semanticList">
+
+
+
+
+    <li style="position:relative" class="widgetItem QuickLinks">
+        <a class="widgetDesc widgetQuickLinksLink" href="https://www.warwickri.gov/copyright" target="_self" aria-label="Copyright Notices - Site Links" rel="">Copyright Notices</a>
+        <div class="widgetMeta"></div>
+    </li>
+					</ol>
+				</div>
+		</div>
+        
+	</div>
+	<div class="widgetFooter">
+	</div>
+	<div class="addItemModal hidden">
+		<div class="url hidden">/QuickLinks.aspx</div>
+	</div>
+
+	</section>
+</div>
+
+	</div> <!-- inner column -->
+
+	</div> <!-- inner row -->
+	<div class="row nest last wide">
+
+	
+	<div class="inner col col24 first last id5eeca059-065e-43eb-ba24-91a9711fb038" style="" data-widgetcontainerid="5eeca059-065e-43eb-ba24-91a9711fb038">
+	
+<div data-widget-id="65d6a369-2953-4084-a204-dc2cd5a58deb" data-widget-controller-path="/GraphicLinks/Widget">
+
+
+
+
+<div id="graphicLinkWidget65d6a369-2953-4084-a204-dc2cd5a58deb" class="widget widgetGraphicLinks skin55 widgetOptionSet4 wide" data-elementqueryclasses="{&quot;wide-narrow&quot;:&quot;min-width:25em&quot;}" data-elementquerymatch="matchMultiColumn" data-elementqueryunmatch="unmatchMultiColumn" data-modulewidgettype="graphicLinks">
+	<div class="widgetHeader">
+		<div class="">
+				</div>
+	</div>
+	<div class="widgetBody cpGrid cpGrid2 ">
+		<nav class="widgetGraphicLinksNav">
+				<div class="row wide">
+					<!--
+--><div class="col col1 first "><ul class="semanticList"><!--
+	    --><li class="widgetItem GraphicLinks"><a class="widgetDesc widgetGraphicLinksLink" href="https://www.warwickri.gov/facebook" target="_self">
+
+<img src="https://www.warwickri.gov/ImageRepository/Document?documentID=40" class="graphicButtonLink" alt="Facebook"> 
+</a></li><!--
+--></ul></div><!----><div class="col col1  last"><ul class="semanticList"><!--
+	    --><li class="widgetItem GraphicLinks"><a class="widgetDesc widgetGraphicLinksLink" href="https://www.warwickri.gov/youtube" target="_self">
+
+<img src="https://www.warwickri.gov/ImageRepository/Document?documentID=43" class="graphicButtonLink" alt="YouTube"> 
+</a></li><!--
+--></ul></div><!--				-->
+				</div>
+			</nav>
+		</div>
+	<div class="widgetFooter">
+			</div>
+</div>
+</div>
+
+	</div> <!-- inner column -->
+
+	</div> <!-- inner row -->
+
+			</div><!-- outer column --><!--		--></div> <!-- outer row -->
+
+
+	</div>
+</div></div>
+</div><!-- Powered By --><div data-cprole="structuralContainer" id="poweredByContainerTS">
+<div class="siteWrap2"><div data-cprole="contentContainer" id="poweredByTS">	<div id="cced4bca85-8f22-4faf-a07d-3214cc372d28" data-containerid="ed4bca85-8f22-4faf-a07d-3214cc372d28" class="pageContent cpGrid cpGrid24 isLockedContainer showInMobile">
+				                
+
+		<div class="row outer wide"><!--
+--><div class="outer col col24 first last" style="" data-widgetcontainerid="93442aba-eb71-4416-99b4-28ebba476de4">
+				
+	<div class="row nest first last wide">
+
+	
+	<div class="inner col col24 first last id6e5d30d1-d9fd-486a-ab59-a249ef4a5427" style="" data-widgetcontainerid="6e5d30d1-d9fd-486a-ab59-a249ef4a5427">
+	
+ 
+	<div data-widget-id="339a9296-bce6-4145-92ed-abda1a090804" data-modulename="customHtml" id="widgetCustomHtml339a9296-bce6-4145-92ed-abda1a090804" class="widget widgetCustomHtml skin43 narrow">
+	<div class="widgetBody pageStyles" id="widgetBody339a9296-bce6-4145-92ed-abda1a090804">
+		<div id="customHtml339a9296-bce6-4145-92ed-abda1a090804"><div>
+
+<div class="widgetItem cpBylineTS">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="cpBylineIconTS">
+    <path class="c" d="M73.4,23.2h-19v16.7h19c2.8,0,5,2.2,5,5c0,2.8-2.2,5-5,5h-19v28.4h5.5l11.3-11.7h2.2c11.9,0,21.6-9.7,21.6-21.6C95,33,85.3,23.2,73.4,23.2"></path>
+    <path class="p" d="M45.8,66.5H26.6C14.7,66.5,5,56.8,5,44.9C5,33,14.7,23.2,26.6,23.2h19.1v16.7H26.6c-2.8,0-5,2.2-5,5c0,2.8,2.2,5,5,5h19.1V66.5z"></path>
+  </svg>
+  <span class="cpBylineTextTS">Government Websites by <a href="https://connect.civicplus.com/referral">CivicPlus®</a></span>
+</div>
+</div></div>
+	</div>
+
+	</div>
+
+	</div> <!-- inner column -->
+
+	</div> <!-- inner row -->
+
+			</div><!-- outer column --><!--		--></div> <!-- outer row -->
+
+
+	</div>
+</div></div>
+</div>
+</footer><!-- </div> -->
+</div>
+
+			</div>
+		</div>
+	</div>
+	
+
+<link href="https://www.warwickri.gov/745732998.css" rel="stylesheet" type="text/css">
+
+<div id="SplashMessageWrapper" class="cp-Splash-wrapper">
+	<div role="dialog" aria-labelledby="cp-Splash-title" aria-describedby="editorContentDesc" aria-modal="true" tabindex="-1" id="SplashMessage" class="hidden cp-Splash cp-Splash--modal is-open">
+		<div class="cp-Splash-header">
+			<h2 class="cp-Splash-title" id="cp-Splash-title">Loading</h2>
+			<button class="cp-Splash-Btn cp-Splash-close" aria-label="Close this modal" title="Close this window">
+				<svg id="iconClose" viewBox="0 0 25 25">
+					<polygon style="fill:currentcolor" points="18.806,6.98 18.075,6.248 12.532,11.792 6.989,6.248 6.257,6.98 11.786,12.508 6.212,18.084 6.943,18.815 12.532,13.224 18.12,18.815 18.851,18.084 13.277,12.508"></polygon>
+				</svg>
+			</button>
+		</div>
+		<div class="cp-Splash-body">
+			<div class="cp-Splash-Prose editorContent fr-view" id="editorContentDesc">
+				<!-- Content from the Froala Editor will go here. -->
+				Loading
+			</div>
+		</div>
+		<div class="cp-Splash-footer">
+			<button class="cp-Splash-Btn cp-Splash-Btn--NoShow">Do Not Show Again</button>
+			<button class="cp-Splash-Btn cp-Splash-Btn--Close">Close</button>
+		</div>
+	</div>
+</div>
+
+<script src="https://www.warwickri.gov/Assets/Scripts/APIClient.js"></script>
+<script src="https://www.warwickri.gov/Assets/Mystique/Shared/Scripts/Moment/Moment.min.js"></script>
+<script src="https://www.warwickri.gov/Assets/Scripts/SplashModal/SplashModalRender.js"></script>
+<script>
+
+		$(document).ready(function () {
+			// Not while editing; the page is the same for everyone, so _RootFrontEnd.cshtml decides Live Edit in the browser.
+			if (window.isLiveEditPage) {
+				return;
+			}
+
+			var filter = {
+				targetId: '359',
+				targetType: 1
+			}
+
+			new SplashModalRender().triggerRender(filter);
+		});
+</script>
+
+
+	
+	
+	
+	
+
+
+
+	
+
+
+
+
+
+	
+	<span aria-hidden="true" style="display: block; position: absolute; top: -9999px; left: -9999px; font-size: 300px; width: auto; height: auto; line-height: normal; margin: 0px; padding: 0px; font-variant: normal; white-space: nowrap; font-family: Muli, serif; font-style: normal; font-weight: 300;">BESbswy</span><span aria-hidden="true" style="display: block; position: absolute; top: -9999px; left: -9999px; font-size: 300px; width: auto; height: auto; line-height: normal; margin: 0px; padding: 0px; font-variant: normal; white-space: nowrap; font-family: Muli, sans-serif; font-style: normal; font-weight: 300;">BESbswy</span><span aria-hidden="true" style="display: block; position: absolute; top: -9999px; left: -9999px; font-size: 300px; width: auto; height: auto; line-height: normal; margin: 0px; padding: 0px; font-variant: normal; white-space: nowrap; font-family: monospace; font-style: normal; font-weight: 300;">BESbswy</span><span aria-hidden="true" style="display: block; position: absolute; top: -9999px; left: -9999px; font-size: 300px; width: auto; height: auto; line-height: normal; margin: 0px; padding: 0px; font-variant: normal; white-space: nowrap; font-family: Muli, serif; font-style: normal; font-weight: 400;">BESbswy</span><span aria-hidden="true" style="display: block; position: absolute; top: -9999px; left: -9999px; font-size: 300px; width: auto; height: auto; line-height: normal; margin: 0px; padding: 0px; font-variant: normal; white-space: nowrap; font-family: Muli, sans-serif; font-style: normal; font-weight: 400;">BESbswy</span><span aria-hidden="true" style="display: block; position: absolute; top: -9999px; left: -9999px; font-size: 300px; width: auto; height: auto; line-height: normal; margin: 0px; padding: 0px; font-variant: normal; white-space: nowrap; font-family: monospace; font-style: normal; font-weight: 400;">BESbswy</span><span aria-hidden="true" style="display: block; position: absolute; top: -9999px; left: -9999px; font-size: 300px; width: auto; height: auto; line-height: normal; margin: 0px; padding: 0px; font-variant: normal; white-space: nowrap; font-family: Muli, serif; font-style: italic; font-weight: 400;">BESbswy</span><span aria-hidden="true" style="display: block; position: absolute; top: -9999px; left: -9999px; font-size: 300px; width: auto; height: auto; line-height: normal; margin: 0px; padding: 0px; font-variant: normal; white-space: nowrap; font-family: Muli, sans-serif; font-style: italic; font-weight: 400;">BESbswy</span><span aria-hidden="true" style="display: block; position: absolute; top: -9999px; left: -9999px; font-size: 300px; width: auto; height: auto; line-height: normal; margin: 0px; padding: 0px; font-variant: normal; white-space: nowrap; font-family: monospace; font-style: italic; font-weight: 400;">BESbswy</span><span aria-hidden="true" style="display: block; position: absolute; top: -9999px; left: -9999px; font-size: 300px; width: auto; height: auto; line-height: normal; margin: 0px; padding: 0px; font-variant: normal; white-space: nowrap; font-family: Muli, serif; font-style: normal; font-weight: 700;">BESbswy</span><span aria-hidden="true" style="display: block; position: absolute; top: -9999px; left: -9999px; font-size: 300px; width: auto; height: auto; line-height: normal; margin: 0px; padding: 0px; font-variant: normal; white-space: nowrap; font-family: Muli, sans-serif; font-style: normal; font-weight: 700;">BESbswy</span><span aria-hidden="true" style="display: block; position: absolute; top: -9999px; left: -9999px; font-size: 300px; width: auto; height: auto; line-height: normal; margin: 0px; padding: 0px; font-variant: normal; white-space: nowrap; font-family: monospace; font-style: normal; font-weight: 700;">BESbswy</span><script src="https://www.warwickri.gov/-1442400649.js" type="text/javascript"></script>
+	
+	
+	
+	
+	<!-- Fixed Nav Adjustment -->
+<script>
+  function getValueTS(elem, attr) {
+    const val = elem.css(attr);
+    if (val === undefined) return undefined;
+    const num = parseInt(val, 10);
+    if (num === NaN) return undefined;
+    return num;
+  }
+
+  function clampTS(number, min, max) {
+    return Math.min(Math.max(number, min), max);
+  }
+
+  function isPageEditingTS() {
+    return (
+      $("#doneEditing").length > 0 || // In live edit
+      typeof DesignCenter !== "undefined" // In theme manager
+    );
+  }
+
+  const bgColorRegexTS = /rgba((d+), (d+), (d+), (d*.?d*))/;
+  function isTransparentTS(elem) {
+    const bg = elem.css('background-color');
+    if (typeof bg !== "string" || !bg.startsWith('rgba(')) return false;
+    const matchState = bg.match(bgColorRegexTS);
+    if (!matchState || matchState.length !== 5) return false;
+    const alpha = parseFloat(matchState[4], 10);
+    if (!(alpha >= 0 && alpha < 1)) return false;
+    return true;
+  }
+
+  function iterateLeftpads(cb) {
+    const containersTS = $("[class^='siteWrap'],[class*=' siteWrap']");
+    for (let i = 0; i < containersTS.length; i++) {
+      const containerTS = containersTS[i];
+      // Skip the body container and anything with data-skip-leftpad
+      if (
+        containerTS.id !== "bodyContainerTS" &&
+        containerTS.getAttribute('data-skip-leftpad') === null
+      ) {
+        cb(containerTS);
+      }
+    }
+  }
+
+  const anchor = $("#divToolbars");
+  const anchor2 = $("#headerContainerTS")
+
+  // Outer banner padding (push banner down)
+  const outerSizingTS = $("#bannerContainerTS");
+  // Inner banner padding (push banner content down) - Transparent header OR on attaching headers
+  const innerSizingTS = $("#bannerSizingTS");
+  const bodyContainerTS = $("#bodyContainerTS");
+
+  const forceUnfixClassTS = "forceUnfixTS";
+
+  const fixedTopTS = $(".fixedTopTS");
+  const fixedBottomTS = $(".fixedBottomTS");
+  const fixedLeftTS = $(".fixedLeftTS");
+
+  var initialTopTS;
+  var topAttachTS;
+  if (fixedTopTS && fixedTopTS.length === 1) {
+    initialTopTS = getValueTS(fixedTopTS, 'top');
+    const attachment = fixedTopTS.attr('data-attach');
+    if (attachment) topAttachTS = $("#" + attachment);
+    if (!topAttachTS || topAttachTS.length !== 1) topAttachTS = undefined;
+  }
+
+  function resizeAdjustmentTS() {
+    const editing = isPageEditingTS();
+
+    // Fixed top script
+    (function () {
+      if (!fixedTopTS || fixedTopTS.length !== 1 || initialTopTS === undefined) return;
+
+      if (editing) {
+        fixedTopTS[0].classList.add(forceUnfixClassTS);
+      } else {
+        fixedTopTS[0].classList.remove(forceUnfixClassTS);
+      }
+
+      const topPosition = fixedTopTS.css('position');
+      if (topPosition === 'fixed') {
+        if (topAttachTS) {
+          scrollAdjustmentTS();
+        } else {
+          const anchorHeight = anchor.outerHeight() - 1;
+          fixedTopTS.css('top', anchorHeight + initialTopTS);
+        }
+      } else {
+        fixedTopTS.css('top', initialTopTS);
+      }
+
+      if (topPosition === 'fixed' || topPosition === 'absolute') {
+        // Bump the banner content down
+        if (isTransparentTS(fixedTopTS)) {
+          innerSizingTS.css('padding-top', initialTopTS + fixedTopTS.outerHeight() - 1);
+          outerSizingTS.css('padding-top', '');
+
+          try {
+            window.Pages.onResizeHandlersExecute();
+          } catch (e) { }
+        } else {
+          outerSizingTS.css('padding-top', fixedTopTS.outerHeight() - 1);
+          innerSizingTS.css('padding-top', '');
+        }
+      } else {
+        innerSizingTS.css('padding-top', '');
+        outerSizingTS.css('padding-top', '');
+      }
+    })();
+
+    // Fixed bottom script
+    (function () {
+      if (!fixedBottomTS || fixedBottomTS.length === 0) return;
+
+      // If the widget has gone narrow, force unfix
+      if (editing || fixedBottomTS.outerHeight() > 200) {
+        fixedBottomTS[0].classList.add(forceUnfixClassTS);
+      } else {
+        fixedBottomTS[0].classList.remove(forceUnfixClassTS);
+      }
+
+      if (fixedBottomTS.css('position') === 'fixed') {
+        bodyContainerTS.css('padding-bottom', fixedBottomTS.outerHeight());
+      } else {
+        bodyContainerTS.css('padding-bottom', '');
+      }
+    })();
+
+    // Fixed left script
+    (function () {
+      if (!fixedLeftTS || fixedLeftTS.length === 0) return;
+
+      if (editing) {
+        fixedLeftTS[0].classList.add(forceUnfixClassTS);
+      } else {
+        fixedLeftTS[0].classList.remove(forceUnfixClassTS);
+      }
+
+      if (fixedLeftTS.css('position') === 'fixed') {
+        const anchorHeight = anchor.outerHeight() - 1;
+        fixedLeftTS.css('top', anchorHeight);
+        const leftBoundingTS = fixedLeftTS[0].getBoundingClientRect();
+        iterateLeftpads(function (containerTS) {
+          const containerBoundingTS = containerTS.getBoundingClientRect();
+          if (containerBoundingTS.left <= leftBoundingTS.right) {
+            $(containerTS).css('padding-left', leftBoundingTS.width + 16);
+          }
+        });
+      } else {
+        fixedLeftTS.css('top', '');
+        iterateLeftpads(function (containerTS) {
+          $(containerTS).css('padding-left', '');
+        });
+      }
+    })();
+  }
+
+  function scrollAdjustmentTS() {
+    if (!fixedTopTS || fixedTopTS.length !== 1 || !topAttachTS || topAttachTS.length !== 1) return;
+    const topPosition = fixedTopTS.css('position');
+    if (topPosition === 'fixed' || topPosition === 'absolute') {
+      const anchorBounding = anchor[0].getBoundingClientRect();
+      const attachBounding = topAttachTS[0].getBoundingClientRect();
+      const scrollTop = $(window).scrollTop();
+
+      fixedTopTS.css('top', Math.max(anchorBounding.bottom - 1, attachBounding.bottom));
+    } else {
+      fixedTopTS.css('top', initialTopTS);
+    }
+  }
+
+  $(window).load(function () {
+    setTimeout(function () {
+      resizeAdjustmentTS();
+    }, 350);
+
+    $(window).scroll(function () {
+      scrollAdjustmentTS();
+    });
+
+    var adjustTimeoutTS;
+    $(window).resize(function () {
+      clearTimeout(adjustTimeoutTS);
+      adjustTimeoutTS = setTimeout(function () {
+        resizeAdjustmentTS();
+      }, 350);
+    });
+
+    $.when(window.Pages.angularToolbarComplete).done(function () {
+      resizeAdjustmentTS();
+    });
+  });
+</script>
+<!-- End Fixed Nav Adjustment -->
+	<script type="text/javascript">
+		if (window.isLiveEditPage) {
+			loadLiveEditTools();
+		}
+	</script>
+		
+
+	<script type="text/javascript">
+		$(function () {
+			setSiteCookie("responsiveGhost", 0);
+		});
+		$(window).on("load", function () {
+			$('body').addClass('doneLoading').removeClass('hideContent');
+
+			if ($('#404Content').length > 0)
+				$('div#bodyWrapper').css('padding', '0px');
+		});
+	</script>
+
+	<noscript>
+		<style>
+			body.hideContent {
+				opacity: 1 !important;
+			}
+		</style>
+	</noscript>
+
+	
+<div style="display: none;">
+	<svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+
+		<symbol id="iconArrow--left" viewBox="0 0 25 25">
+			<title>Arrow Left</title>
+			<polygon style="fill:currentcolor" points="18.044,25 19.498,23.545 8.409,12.454 19.408,1.455 17.954,0 5.502,12.452"></polygon>
+		</symbol>
+
+		<symbol id="iconArrow--right" viewBox="0 0 25 25">
+			<title>Arrow Right</title>
+			<polygon style="fill:currentcolor" points="6.957,0 5.502,1.455 16.591,12.546 5.592,23.545 7.047,25 19.498,12.548"></polygon>
+		</symbol>
+
+	</svg>
+</div>
+	<script type="text/javascript">loadCSS('//fonts.googleapis.com/css?family=Noto+Serif+Georgian:700|Open+Sans:600,700,italic,regular|');</script>
+	
+
+	
+	<div style="display: none;">
+		<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+			<symbol id="iconSlideshowArrowLeft" viewBox="0 0 22.68 40">
+				<title>Slideshow Left Arrow</title>
+				<g>
+					<path style="fill:currentcolor;" d="M20,40a2.67,2.67,0,0,1-1.9-.79L.79,21.9a2.68,2.68,0,0,1,0-3.79L18.1.79a2.68,2.68,0,1,1,3.79,3.79L6.47,20,21.89,35.42A2.68,2.68,0,0,1,20,40Z"></path>
+				</g>
+			</symbol>
+			<symbol id="iconSlideshowArrowRight" viewBox="0 0 22.68 40">
+				<title>Slideshow Right Arrow</title>
+				<g>
+					<path style="fill:currentcolor;" d="M2.68,0a2.67,2.67,0,0,1,1.9.79L21.89,18.1a2.68,2.68,0,0,1,0,3.79L4.58,39.21A2.68,2.68,0,0,1,.79,35.42L16.21,20,.79,4.58A2.68,2.68,0,0,1,2.68,0Z"></path>
+				</g>
+			</symbol>
+		</svg>
+	</div>
+	
+	<div id="root-picker-outlet"></div>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6aa26baac1bf8a7',t:'MTc5NzM4NzAyMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6aa26baac1bf8a7',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><div height="1" width="1" style="position: absolute; top: 0px; left: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; visibility: hidden;" data-original-tag="iframe"></div>
+
+<ul id="ui-id-1" tabindex="0" class="ui-menu ui-widget ui-widget-content ui-autocomplete ui-front" style="display: none;"></ul><div role="status" aria-live="assertive" aria-relevant="additions" class="ui-helper-hidden-accessible"></div><script id="GoogleMapsJS" type="text/javascript" src="https://maps.googleapis.com/maps/api/js?v=3.exp&amp;key=AIzaSyDWUuE-ifkbhxblF920N8MjpBdTg1Wt784&amp;callback=downloadGoogleMapsCustomScript"></script><aside role="menu" data-cprole="contentContainer" id="mainNavMegaMenu164" class="contentTop mainNavMegaMenu megaMenuContainer pageID_164 moved megaMenu" data-orientation="horizontal" style="display: none; position: absolute; z-index: 100; top: 460px;">	<div id="ccda33fb3b-0e12-4595-bac7-71b120ae26ba" data-containerid="da33fb3b-0e12-4595-bac7-71b120ae26ba" class="pageContent cpGrid cpGrid24">
+				                
+
+
+
+	</div>
+</aside><aside role="menu" data-cprole="contentContainer" id="mainNavMegaMenu600" class="contentTop mainNavMegaMenu megaMenuContainer pageID_600 moved megaMenu" data-orientation="horizontal" style="display: none; position: absolute; z-index: 100; top: 460px;">	<div id="cc48aca043-d79c-45be-95d9-842ea7510644" data-containerid="48aca043-d79c-45be-95d9-842ea7510644" class="pageContent cpGrid cpGrid24">
+				                
+
+
+
+	</div>
+</aside><aside role="menu" data-cprole="contentContainer" id="mainNavMegaMenu637" class="contentTop mainNavMegaMenu megaMenuContainer pageID_637 moved megaMenu" data-orientation="horizontal" style="display: none; position: absolute; z-index: 100; top: 460px;">	<div id="cca782b624-ae1d-4d10-a0e9-41ed87a6bdea" data-containerid="a782b624-ae1d-4d10-a0e9-41ed87a6bdea" class="pageContent cpGrid cpGrid24">
+				                
+
+
+
+	</div>
+</aside><aside role="menu" data-cprole="contentContainer" id="mainNavMegaMenu658" class="contentTop mainNavMegaMenu megaMenuContainer pageID_658 moved megaMenu" data-orientation="horizontal" style="display: none; position: absolute; z-index: 100; top: 460px;">	<div id="cc14b14905-9cb5-425e-ad83-d3c2adcf69eb" data-containerid="14b14905-9cb5-425e-ad83-d3c2adcf69eb" class="pageContent cpGrid cpGrid24">
+				                
+
+
+
+	</div>
+</aside><dialog id="docbox-overlay" aria-label="Document viewer"><div id="docbox-container" style="width: 100%; height: calc(100% - 40px); background-color: transparent; position: relative; border-radius: 5px; box-shadow: rgba(0, 0, 0, 0.5) 0px 0px 20px;"><button id="docbox-close" aria-label="Close document" style="position: fixed; top: 5px; right: 5px; cursor: pointer; z-index: 10001; border-radius: 5px; height: 30px; width: auto; line-height: 30px; padding: 0px 15px; font-size: 16px; background: rgb(0, 0, 0) !important; border-width: medium !important; border-style: none !important; border-color: currentcolor !important; border-image: none !important; color: white !important;"><span aria-hidden="true">Close <b>&nbsp;×</b></span></button><div id="docbox-iframe" allow="clipboard-write" aria-label="Document viewer" allowfullscreen="" style="width: 100%; height: 100%; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; border-radius: 5px;" data-original-tag="iframe"></div></div></dialog></body></html>

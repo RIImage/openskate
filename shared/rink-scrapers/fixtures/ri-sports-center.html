@@ -1,0 +1,1016 @@
+<!DOCTYPE html><html lang="en" class="h-100 k-webkit k-webkit159"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.fc-news { position: relative; display: inline-block; vertical-align: middle; margin-right: 12px; }
+
+.fc-news__button { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0px; border: 1px solid rgba(128, 128, 128, 0.45); border-radius: 10px; background: none; cursor: pointer; }
+
+.fc-news__button:hover, .fc-news__button[aria-expanded="true"], .fc-news__button:focus-visible { background: rgba(128, 128, 128, 0.18); }
+
+.fc-news__dot { position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 50%; background: rgb(220, 53, 69); border: 2px solid rgb(255, 255, 255); }
+
+.fc-news__panel { position: absolute; top: 48px; right: 0px; z-index: 1000; width: 380px; max-width: calc(-16px + 100vw); background: rgb(255, 255, 255); color: rgb(31, 41, 55); border-radius: 12px; overflow: hidden; box-shadow: rgba(0, 0, 0, 0.3) 0px 10px 24px; text-align: left; white-space: normal; font-size: 1rem; }
+
+.fc-news__header { padding: 14px 16px 10px; border-bottom: 1px solid rgb(229, 231, 235); font-weight: 700; font-size: 1em; }
+
+.fc-news__list { max-height: 420px; overflow-y: auto; }
+
+.fc-news__row { position: relative; display: flex; border-top: 1px solid rgb(229, 231, 235); }
+
+.fc-news__row:first-child { border-top: 0px; }
+
+.fc-news__row:hover { background: rgba(0, 0, 0, 0.05); }
+
+.fc-news__row--dismissed .fc-news__main { opacity: 0.55; }
+
+.fc-news__main { flex: 1 1 auto; min-width: 0px; display: flex; gap: 12px; padding: 12px 36px 12px 16px; border: 0px; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+
+.fc-news__main:focus-visible { outline: 2px solid rgb(31, 41, 55); outline-offset: -2px; }
+
+.fc-news__thumb { flex: 0 0 56px; width: 56px; height: 56px; border-radius: 8px; overflow: hidden; background: rgb(243, 244, 246); display: flex; align-items: center; justify-content: center; color: rgb(31, 41, 55); }
+
+.fc-news__thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+.fc-news__text { flex: 1 1 auto; min-width: 0px; }
+
+.fc-news__title { font-weight: 700; font-size: 0.92em; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+.fc-news__badge { display: inline-block; margin-left: 6px; border-radius: 999px; padding: 0px 7px; font-size: 0.7em; font-weight: 700; line-height: 1.6; background: rgb(21, 128, 61); color: rgb(255, 255, 255); vertical-align: middle; }
+
+.fc-news__body { margin-top: 2px; font-size: 0.82em; line-height: 1.35; color: rgb(75, 85, 99); white-space: pre-line; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+
+.fc-news__meta { margin-top: 3px; font-size: 0.76em; color: rgb(107, 114, 128); }
+
+.fc-news__link { margin-left: 8px; font-weight: 700; color: rgb(31, 41, 55); }
+
+.fc-news__dismiss { position: absolute; top: 8px; right: 8px; border: 0px; background: none; color: rgb(107, 114, 128); font-size: 1.2em; line-height: 1; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+
+.fc-news__dismiss:hover, .fc-news__dismiss:focus-visible { background: rgba(0, 0, 0, 0.1); color: rgb(31, 41, 55); }
+
+.fc-news__restore { position: absolute; top: 10px; right: 10px; border: 1px solid rgb(107, 114, 128); background: rgb(255, 255, 255); color: rgb(31, 41, 55); border-radius: 999px; padding: 0px 10px; font-size: 0.75em; font-weight: 600; cursor: pointer; }
+
+.fc-news__empty { padding: 28px 16px; text-align: center; color: rgb(75, 85, 99); font-size: 0.9em; }
+
+.fc-news__footer { padding: 10px 16px; border-top: 1px solid rgb(229, 231, 235); }
+
+.fc-news__toggle { border: 0px; background: none; padding: 0px; font-style: inherit; font-variant: inherit; font-stretch: inherit; line-height: inherit; font-family: inherit; font-optical-sizing: inherit; font-size-adjust: inherit; font-kerning: inherit; font-feature-settings: inherit; font-variation-settings: inherit; font-language-override: inherit; font-size: 0.85em; font-weight: 700; color: rgb(31, 41, 55); cursor: pointer; text-decoration: underline; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.fc-ann-window, .fc-ann-window .k-window-titlebar, .fc-ann-window .k-window-content, .fc-ann-window .k-window-content :not(.k-button):not(a) { background-color: rgb(255, 255, 255); color: rgb(0, 0, 0); }
+
+.fc-ann-window .k-window-titlebar { border-bottom: 1px solid rgba(0, 0, 0, 0.15); }
+
+.fc-ann-window .k-window-titlebar .k-window-title { font-size: inherit; }
+
+.fc-ann-window .k-window-titlebar .k-button { color: inherit; }
+
+.fc-ann-window .k-window-content { text-align: left; }
+
+:where(.fc-ann-detail__heading) { font-size: 1.15em; margin-top: 0px; }
+
+.fc-ann-detail__image { display: block; max-width: 100%; max-height: 240px; margin: 0px auto 12px; border-radius: 6px; }
+
+.fc-ann-detail__line { margin-bottom: 2px; }
+
+.fc-ann-detail__label { font-weight: 600; }
+
+.fc-ann-detail__divider { border-top: 1px solid rgba(128, 128, 128, 0.4); margin: 12px 0px 8px; }
+
+.fc-ann-detail__body { white-space: pre-line; overflow-wrap: anywhere; }
+
+.fc-ann-detail__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+
+.fc-ann-detail__actions:empty { display: none; }
+
+.fc-ann-detail__position { font-size: 0.9em; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.maintenance { width: calc(100% + 8px); height: 10px; background: linear-gradient(45deg, rgb(216, 216, 216) 25%, transparent 25%, transparent 50%, rgb(216, 216, 216) 50%, rgb(216, 216, 216) 75%, transparent 75%, transparent) 0% 0% / 16px 16px rgb(176, 176, 176); }
+
+.maintenance-start { margin-top: -1px; }
+
+.maintenance-end { position: absolute; }</style><style rel="stylesheet" type="text/css">@charset "utf-8";
+
+.fc-menu { display: flex; flex-direction: row; align-items: center; }
+
+.fc-menu .menu-content-container { align-content: center; }
+
+.fc-menu .menu-container { align-content: center; width: min-content; overflow-x: hidden; padding: 0px; }
+
+.fc-menu .menu-container ul { padding: 0px; display: flex; flex-direction: row; list-style-type: none; }
+
+.fc-menu .menu-container ul span { padding: 10px 15px; white-space: nowrap; }
+
+.fc-menu .logo-container { width: calc(16.6667%); min-width: calc(16.6667%); align-content: center; }
+
+.fc-menu .logo-container img { max-width: 100%; max-height: 100%; object-fit: cover; }
+
+.fc-menu .profile-container { align-content: center; white-space: nowrap; }
+
+.fc-menu .mobile-menu { display: flex; flex-direction: column; justify-content: space-around; width: 32px; height: 32px; cursor: pointer; margin: 8px; }
+
+.fc-menu .mobile-menu span { display: block; width: 100%; height: 4px; background-color: black; border-radius: 2px; transition: 0.3s ease-in-out; }</style>
+        
+
+        
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="robots" content="noindex, nofollow">
+        <title>Facility Schedule</title>
+        <!-- Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com/">
+        <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+        <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+        <!-- Short Icon -->
+        <link rel="stylesheet" href="https://kendo.cdn.telerik.com/themes/6.2.0/default/default-main.css">
+
+        <script src="https://kendo.cdn.telerik.com/2023.1.314/js/jquery.min.js"></script>
+        <script src="https://kendo.cdn.telerik.com/2023.1.314/js/jszip.min.js"></script>
+        <script src="https://kendo.cdn.telerik.com/2023.1.314/js/kendo.all.min.js"></script>
+        <script src="https://kendo.cdn.telerik.com/2023.1.314/js/kendo.aspnetmvc.min.js"></script>
+        <script src="https://risc.finnlyconnect.com/js/kendo-ui-license.js"></script>
+        <script src="https://risc.finnlyconnect.com/jquery-ajax-unobtrusive/jquery.unobtrusive-ajax.js"></script>
+        <script>
+            // Page AJAX error handlers read the server's error list with JSON.parse(request.responseJSON). A response
+            // that isn't the app's own JSON -- a 503 while the app restarts, a timeout, a dropped connection -- leaves
+            // responseJSON unset, the parse throws, and the page fails without a word (the payment plan preview showed
+            // "null" amounts on 2026-10-22). Supply a standard error list for those so every handler shows a message
+            // instead. A response the app sent itself is left untouched.
+            $.ajaxPrefilter(function (options) {
+                var pageErrorHandler = options.error;
+                if (typeof pageErrorHandler !== "function") {
+                    return;
+                }
+                options.error = function (request) {
+                    if (request && (request.responseJSON === undefined || request.responseJSON === null)) {
+                        request.responseJSON = JSON.stringify({ ErrorList: ["We couldn't reach the server just now. Please try again."], ErrorCode: 0 });
+                    }
+                    return pageErrorHandler.apply(this, arguments);
+                };
+            });
+        </script>
+
+        <link rel="stylesheet" href="https://risc.finnlyconnect.com/css/site.css">
+        <link rel="stylesheet" href="https://risc.finnlyconnect.com/css/finnly.css">
+
+
+            <link rel="stylesheet" href="https://risc.finnlyconnect.com/api/import/stylesheet/42">
+            <link rel="stylesheet" href="https://risc.finnlyconnect.com/api/import/finnlyconnectstylesheet/46/42">
+
+        <!-- <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" /> -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    </head>
+<body class="d-flex flex-column h-100">
+    
+    <span id="notification" name="notification" data-role="notification" style="display: none;"></span><script>kendo.syncReady(function(){jQuery("#notification").kendoNotification({"autoHideAfter":5000,"position":{"pinned":false,"right":30,"top":30},"stacking":"down","templates":[{"type":"info","templateId":"infoTemplate","template":""},{"type":"error","templateId":"errorTemplate","template":""},{"type":"success","templateId":"successTemplate","template":""}]});});</script>
+
+        <span id="notificationCenter" name="notificationCenter" data-role="notification" style="display: none;"></span><script>kendo.syncReady(function(){jQuery("#notificationCenter").kendoNotification({"show":onShow,"autoHideAfter":5000,"position":{"left":3,"pinned":false,"top":30},"stacking":"down","templates":[{"type":"info","templateId":"infoTemplate","template":""},{"type":"error","templateId":"errorTemplate","template":""},{"type":"success","templateId":"successTemplate","template":""}]});});</script>
+
+        <script id="infoTemplate" type="text/x-kendo-template">
+            <div role="status" class="notification-info">
+                <div class="notification-info__heading ml-2">#= title #</div>
+                <div class="notification-info__info ml-2">#= message #</div>
+            </div>
+        </script>
+
+        <script id="errorTemplate" type="text/x-kendo-template">
+            <div role="alert" class="notification-error">
+                <div class="notification-error__heading">#= title #</div>
+                <div class="notification-error__info">#= message #</div>
+            </div>
+        </script>
+
+        <script id="successTemplate" type="text/x-kendo-template">
+            <div role="status" class="notification-success">
+                <div class="notification-success__info ml-2">#= message #</div>
+            </div>
+        </script>
+            <!-- <div class="app">  position-fixed w-100 -->
+            <div class="flex-shrink-0">
+                <header class="header menuBackground" style="padding: 6px 0 4px 0;">
+                    <div style="max-width: 100vw !important; margin: 0 8px !important;">
+                        <div class="fc-menu">
+                            <!-- Logo Image -->
+                            <div class="logo-container">
+                                <div class="header__img-override"></div>
+                                <div class="header__image" style="max-height: 64px;">
+                                    <a class="navbar-brand" style="margin: 0 !important; padding: 0 !important;" href="https://risc.finnlyconnect.com/">
+                                            <img src="https://risc.finnlyconnect.com/api/import/headerimage/46/42" alt=" Return Home" class="header__img">
+                                    </a>
+                                </div>
+                            </div>
+
+                            <!-- Nav Menu -->
+                            <div class="menu-content-container" style="width: calc(100% - 362.438px);">
+                                
+<script>
+    //finnlyId=MenuSize*
+    let ___menuFontSize = "1.000rem";
+</script>
+<ul id="menu" name="menu" data-role="menu" class="k-widget k-reset k-menu k-menu-horizontal" aria-orientation="horizontal" tabindex="0" role="menubar">
+    
+        <li class="header__compactmenu k-item k-menu-item k-first" aria-haspopup="true" aria-expanded="false" role="menuitem" style="display: none;"><span class="k-link k-menu-link" tabindex="-1" style="padding: 9.9px;"><span class="k-icon k-i-menu"></span><span aria-hidden="true" class="k-menu-expand-arrow"><span class="k-icon k-i-caret-alt-down k-menu-expand-arrow-icon"></span></span></span>
+            <ul class="k-group k-menu-group k-menu-group-md" role="menu" aria-hidden="true" tabindex="-1" style="display: none;">
+                    <li aria-haspopup="true" aria-expanded="false" class="k-item k-menu-item k-first k-last" role="menuitem"><span class="k-link k-menu-link" style="padding: 9.9px;">Schedules<span aria-hidden="true" class="k-menu-expand-arrow"><span class="k-icon k-i-caret-alt-right k-menu-expand-arrow-icon"></span></span></span>
+                        <ul class="k-group k-menu-group k-menu-group-md" role="menu" aria-hidden="true" style="display: none;">
+                                <li class="k-item k-menu-item k-first" role="menuitem"><a class="k-link k-menu-link" href="https://risc.finnlyconnect.com/schedule/179" style="padding: 9.9px;">RI Sports Center</a></li>
+                                <li class="k-item k-menu-item k-last" role="menuitem"><a class="k-link k-menu-link" href="https://risc.finnlyconnect.com/schedule/180" style="padding: 9.9px;">Lynch Arena</a></li>
+                        </ul>
+                    </li>
+            </ul>
+        </li>
+            <li class="menuHeader header__menu k-item k-menu-item k-last" aria-haspopup="true" aria-expanded="false" role="menuitem"><span class="k-link k-menu-link" tabindex="-1" style="padding: 9.9px;">Schedules<span aria-hidden="true" class="k-menu-expand-arrow"><span class="k-icon k-i-caret-alt-down k-menu-expand-arrow-icon"></span></span></span>
+                <ul class="k-group k-menu-group k-menu-group-md" role="menu" aria-hidden="true" tabindex="-1" style="display: none;">
+                        <li class="menuSubItem k-item k-menu-item k-first" role="menuitem"><a class="k-link k-menu-link" href="https://risc.finnlyconnect.com/schedule/179" style="padding: 9.9px;">RI Sports Center</a></li>
+                        <li class="menuSubItem k-item k-menu-item k-last" role="menuitem"><a class="k-link k-menu-link" href="https://risc.finnlyconnect.com/schedule/180" style="padding: 9.9px;">Lynch Arena</a></li>
+                </ul>
+            </li>
+    
+</ul><script>kendo.syncReady(function(){jQuery("#menu").kendoMenu({});});</script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Shared/Components/CompactMenu/default.js"></script>
+
+
+
+                            </div>
+
+                            <!-- Login Link -->
+                            <div class="profile-container">
+                                <!-- News button (Info announcements and promotions), for visitors, guests and logged-in users. -->
+                                
+
+<script>
+    (function () {
+        if (window.FcAnnouncements) return;
+        var STORAGE_KEY = 'fcDismissedAnnouncements', MAX_DISMISSED = 50;
+        var listeners = [];
+        var popup = null, items = [], index = 0;
+
+        function readDismissed() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { return []; }
+        }
+        function writeDismissed(list) {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(-MAX_DISMISSED))); } catch (e) { }
+            listeners.forEach(function (listener) { listener(); });
+        }
+        function isDismissed(key) {
+            return readDismissed().indexOf(key) !== -1;
+        }
+
+        function button(text, action) {
+            var element = document.createElement('button');
+            element.type = 'button';
+            element.className = 'accountOpenInvoicesButtonBackground accountOpenInvoicesButtonText k-button';
+            element.textContent = text;
+            element.setAttribute('data-action', action);
+            return element;
+        }
+
+        function render() {
+            var template = items[index];
+            var content = popup.element[0];
+            content.innerHTML = '';
+            // Body text in the Open Invoices font, like the Registrations popup.
+            var body = document.createElement('div');
+            body.className = 'accountOpenInvoicesDateValue';
+            body.appendChild(document.importNode(template.content, true));
+            content.appendChild(body);
+
+            // Previous / Next and Dismiss / Restore go in the post's actions row, after its link.
+            var actions = content.querySelector('.fc-ann-detail__actions');
+            if (items.length > 1) {
+                var previous = button('‹ Previous', 'previous');
+                previous.disabled = index === 0;
+                var position = document.createElement('span');
+                position.className = 'fc-ann-detail__position';
+                position.textContent = (index + 1) + ' of ' + items.length;
+                var next = button('Next ›', 'next');
+                next.disabled = index === items.length - 1;
+                actions.appendChild(previous);
+                actions.appendChild(position);
+                actions.appendChild(next);
+            }
+            if (template.dataset.dismissible === '1') {
+                actions.appendChild(isDismissed(template.dataset.dismissKey) ? button('Restore', 'restore') : button('Dismiss', 'dismiss'));
+            }
+
+            content.scrollTop = 0;
+            popup.center();
+        }
+
+        function ensurePopup() {
+            if (popup) return;
+            var element = $('<div class="fc-ann-popup"></div>').appendTo(document.body);
+            popup = element.kendoWindow({
+                title: 'Announcement Details',
+                modal: true,
+                visible: false,
+                resizable: false,
+                // Kendo parses width/maxWidth as numbers, so a CSS min() is ignored and the window
+                // shrink-wraps its (long) text. Plain pixels here; narrow screens are clamped below.
+                width: 560,
+                maxWidth: 560,
+                maxHeight: '80vh',
+                actions: ['Close']
+            }).data('kendoWindow');
+            popup.wrapper.css('max-width', '92vw');
+            // White popup with black text; colours forced in .fc-ann-window (see the styles above).
+            popup.wrapper.addClass('fc-ann-window');
+            popup.wrapper.find('.k-window-titlebar').addClass('accountOpenInvoicesTitle');
+            element.on('click', '[data-action]', function () {
+                var template = items[index];
+                var key = template.dataset.dismissKey;
+                switch (this.getAttribute('data-action')) {
+                    case 'previous': index = Math.max(0, index - 1); render(); break;
+                    case 'next': index = Math.min(items.length - 1, index + 1); render(); break;
+                    case 'restore': window.FcAnnouncements.restore(key); render(); break;
+                    case 'dismiss':
+                        window.FcAnnouncements.dismiss(key);
+                        // Step past it: the next post, or close when it was the last one.
+                        items.splice(index, 1);
+                        if (items.length === 0) { popup.close(); return; }
+                        index = Math.min(index, items.length - 1);
+                        render();
+                        break;
+                }
+            });
+        }
+
+        window.FcAnnouncements = {
+            isDismissed: isDismissed,
+            dismiss: function (key) {
+                var list = readDismissed();
+                if (list.indexOf(key) === -1) list.push(key);
+                writeDismissed(list);
+            },
+            restore: function (key) {
+                writeDismissed(readDismissed().filter(function (item) { return item !== key; }));
+            },
+            onChange: function (listener) { listeners.push(listener); },
+            /** templates: the posts' <template class="fc-ann-detail"> elements, in display order. */
+            open: function (templates, startIndex) {
+                if (!templates || templates.length === 0) return;
+                ensurePopup();
+                items = Array.prototype.slice.call(templates);
+                index = Math.min(Math.max(startIndex || 0, 0), items.length - 1);
+                render();
+                popup.open();
+            }
+        };
+    })();
+</script>
+
+<div class="fc-news" id="fcNews" style="display:none;">
+    <button type="button" class="fc-news__button menuShoppingCartIcon" id="fcNewsButton" aria-haspopup="dialog" aria-expanded="false" aria-controls="fcNewsPanel" aria-label="News">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"></path><path d="M10 6h6M10 10h6M10 14h6M10 18h6"></path></svg>
+        <span class="fc-news__dot" id="fcNewsDot" style="display:none;" aria-hidden="true"></span>
+    </button>
+    <div class="fc-news__panel" id="fcNewsPanel" role="dialog" aria-label="News from Rhode Island" style="display:none;">
+        <div class="fc-news__header">News from Rhode Island</div>
+        <div class="fc-news__list" id="fcNewsList">
+        </div>
+        <div class="fc-news__empty" id="fcNewsEmpty" role="status" style="">No news right now.</div>
+        <div class="fc-news__footer" id="fcNewsFooter" style="display:none;">
+            <button type="button" class="fc-news__toggle" id="fcNewsToggle" aria-pressed="false">Show Dismissed (0)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var store = window.FcAnnouncements;
+        var root = document.getElementById('fcNews');
+        if (!root || !store) return;
+        var MAX_CARDS = 5, MAX_PROMOTIONS = 2, SEEN_KEY = 'fcSeenAnnouncements', MAX_SEEN = 50;
+        var button = document.getElementById('fcNewsButton');
+        var panel = document.getElementById('fcNewsPanel');
+        var dot = document.getElementById('fcNewsDot');
+        var empty = document.getElementById('fcNewsEmpty');
+        var footer = document.getElementById('fcNewsFooter');
+        var toggle = document.getElementById('fcNewsToggle');
+        var rows = Array.prototype.slice.call(root.querySelectorAll('.fc-news__row'));
+        var showDismissed = false, open = false, visible = [];
+
+        function readSeen() { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch (e) { return []; } }
+        function markSeen(keys) {
+            var seen = readSeen(), changed = false;
+            keys.forEach(function (key) { if (seen.indexOf(key) === -1) { seen.push(key); changed = true; } });
+            if (!changed) return;
+            try { localStorage.setItem(SEEN_KEY, JSON.stringify(seen.slice(-MAX_SEEN))); } catch (e) { }
+        }
+        function isDismissed(row) { return row.dataset.dismissible === '1' && store.isDismissed(row.dataset.dismissKey); }
+
+        // The 5 newest (server order), max 2 promotions, dismissed removed before the cap. Important
+        // posts only appear here once dismissed and Show Dismissed is on.
+        function computeVisible() {
+            var cards = [], promotions = 0;
+            rows.forEach(function (row) {
+                if (row.dataset.important === '1' || isDismissed(row) || cards.length >= MAX_CARDS) return;
+                if (row.dataset.promotion === '1') { if (promotions >= MAX_PROMOTIONS) return; promotions++; }
+                cards.push(row);
+            });
+            if (showDismissed) {
+                rows.forEach(function (row) { if (isDismissed(row)) cards.push(row); });
+            }
+            return { cards: cards, active: cards.filter(function (row) { return !isDismissed(row); }) };
+        }
+
+        function layout() {
+            var dismissedCount = rows.filter(isDismissed).length;
+            if (dismissedCount === 0) showDismissed = false;
+            var result = computeVisible();
+            visible = result.cards;
+            // No posts and nothing dismissed: no button at all.
+            root.style.display = (result.active.length === 0 && dismissedCount === 0) ? 'none' : '';
+            rows.forEach(function (row) {
+                var dismissed = isDismissed(row);
+                row.style.display = visible.indexOf(row) !== -1 ? '' : 'none';
+                row.classList.toggle('fc-news__row--dismissed', dismissed);
+                var dismissButton = row.querySelector('.fc-news__dismiss');
+                var restoreButton = row.querySelector('.fc-news__restore');
+                if (dismissButton) dismissButton.style.display = dismissed ? 'none' : '';
+                if (restoreButton) restoreButton.style.display = dismissed ? '' : 'none';
+            });
+            empty.style.display = visible.length === 0 ? '' : 'none';
+            footer.style.display = dismissedCount > 0 ? '' : 'none';
+            toggle.textContent = showDismissed ? 'Hide Dismissed' : 'Show Dismissed (' + dismissedCount + ')';
+            toggle.setAttribute('aria-pressed', showDismissed ? 'true' : 'false');
+            var seen = readSeen();
+            var hasUnseen = result.active.some(function (row) { return seen.indexOf(row.dataset.dismissKey) === -1; });
+            if (open) markSeen(result.active.map(function (row) { return row.dataset.dismissKey; }));
+            dot.style.display = (hasUnseen && !open) ? '' : 'none';
+            button.setAttribute('aria-label', hasUnseen && !open ? 'News, new posts' : 'News');
+        }
+
+        function setOpen(value) {
+            open = value;
+            panel.style.display = open ? '' : 'none';
+            button.setAttribute('aria-expanded', open ? 'true' : 'false');
+            layout();
+        }
+
+        button.addEventListener('click', function () { setOpen(!open); });
+        document.addEventListener('keydown', function (e) { if (open && e.key === 'Escape') { setOpen(false); button.focus(); } });
+        document.addEventListener('mousedown', function (e) { if (open && !root.contains(e.target)) setOpen(false); });
+        toggle.addEventListener('click', function () { showDismissed = !showDismissed; layout(); });
+        panel.addEventListener('click', function (e) {
+            var row = e.target.closest('.fc-news__row');
+            if (!row) return;
+            if (e.target.closest('.fc-news__dismiss')) { store.dismiss(row.dataset.dismissKey); return; }
+            if (e.target.closest('.fc-news__restore')) { store.restore(row.dataset.dismissKey); return; }
+            if (!e.target.closest('.fc-news__main')) return;
+            // Close the panel and open the post; Previous / Next step through the rows on show.
+            var templates = visible.map(function (item) { return item.querySelector('template.fc-ann-detail'); });
+            var index = visible.indexOf(row);
+            setOpen(false);
+            store.open(templates, index);
+        });
+        store.onChange(layout);
+        layout();
+    })();
+</script>
+
+                                <div class="header__login" style="display: inline-block; vertical-align: middle;">
+                                        <ul class="navbar-nav ml-auto">
+                                            <li class="nav-item">
+                                                <a class="menuLoginItem" href="https://risc.finnlyconnect.com/Login">Login</a>
+                                            </li>
+                                        </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Important announcements, on every page: the header's bottom row (on the header's own
+                         colour, no separate band). The home page's Announcements panel only shows the cards. -->
+                    
+
+                </header>
+
+                <!-- Body -->
+                <script src="https://risc.finnlyconnect.com/js/Pages/Schedule/initialize.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/adjust_events.js"></script>
+
+<script id="event-template" type="text/x-kendo-template">
+    <div>
+        <div style="position: relative; height: 0;">
+            <div class="maintenance maintenance-end">
+
+            </div>
+        </div>
+        <div class="maintenance maintenance-start">
+
+        </div>
+        <div class="content">
+            <div style="color:#:TextColor #;">
+                #: kendo.toString(start, "h:mm") # - #: kendo.toString(end, "h:mm") #
+            </div>
+            #if (ShowAccount) { #
+                <div style="color:#:TextColor #;">#: AccountName #</div>
+            # }#
+            #if (ShowEventNotes) { #
+                <div style="color:#:TextColor #;">#: Description #</div>
+            # }#
+            #if (ShowScheduleNotes) { #
+                <div style="color:#:TextColor #;">#: ScheduleNotes #</div>
+            # }#
+        </div>
+        <div class="maintenance timeline-maintenance-end">
+        </div>
+    </div>
+</script>
+
+
+
+<script id="event-template-list" type="text/x-kendo-template">
+    <div class="event-list-panel shadow" style="background-color: #: BackgroundColor #; color:#:TextColor #;display: flex; flex-direction: row; text-align: center; border-radius: 4px; margin: 4px;">
+        <div style="min-width: 128px; padding: 2px;display: flex; flex-direction: column;">
+            <div>
+            #: kendo.toString(new Date(EventStartTime), "MM/dd/yyyy") #
+            </div>
+            <div>
+            #: kendo.toString(new Date(EventStartTime), "hh:mm tt") # - #: kendo.toString(new Date(EventEndTime), "hh:mm tt") #
+            </div>
+        </div>
+        <div style="min-width: 96px; align-content: center; padding: 2px;">
+            #: FacilityName #
+        </div>
+        <div style="width:100%; text-align: center; align-content: center; padding: 2px;">
+            #: ShowEventNotes ? EventTypeName : "" #
+        </div>
+    </div>
+</script>
+
+<div id="loading-whole-screen" style="display: none;">
+    <div class="k-i-loading"></div>
+</div>
+
+<div id="event-modal-whole-screen" style="display: none;">
+    <div id="event-modal-container">
+        <div id="event-modal">
+            <div style="display: flex; flex-direction: row;">
+                <div style="width: 100%;"><h2>Event</h2></div>
+                <span class="k-icon k-font-icon k-i-x"></span>
+            </div>
+            <div id="event-content-container">
+                <div class="value-label" label="date" style="display: none;"><strong>Date:</strong></div>
+                <div class="value-container" id="event-modal-date-container"></div>
+                <div class="value-label" label="event-type" style="display: none;"><strong>Event Type:</strong></div>
+                <div class="event-value-container" id="event-type-container"></div>
+                <div class="value-label" label="account-name" style="display: none;"><strong>Account Name:</strong></div>
+                <div class="event-value-container" id="account-name-container"></div>
+                <div class="value-label" label="location" style="display: none;"><strong>Location:</strong></div>
+                <div class="event-value-container" id="location-container"></div>
+                <div class="value-label" label="description" style="display: none;"><strong>Description:</strong></div>
+                <div class="event-value-container" id="description-container"></div>
+                <div class="value-label" label="notes" style="display: none;"><strong>Notes:</strong></div>
+                <div class="event-value-container" id="notes-container"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="maincontainer page-base facilitySchedulesPageBackground" style="padding: 0px;">
+    <div id="content-container" class="facilitySchedulesContentBackground" style="width: 1904px; margin-left: 8px; margin-top: 8px; height: 99914px; overflow: hidden auto; padding: 8px;">
+        <div style="display: flex; flex-direction row;">
+            <button id="accessibility-mode-toggle" class="facilitySchedulesPageTitle" style="display: flex; align-items: center;">
+                <span class="k-icon k-font-icon k-i-checkbox"></span>
+                Accessibility Mode
+            </button>
+            <div style="width: 100%; text-align: center;" class="facilitySchedulesPageTitle">
+                RI Sports Center
+            </div>
+            <button id="show-hide-menu" class="facilitySchedulesPageTitle">
+                Hide Menu
+            </button>
+        </div>
+        <div style="display: flex; flex-direction: row;">
+            <span class="k-multiselect k-input k-input-solid k-input-md k-rounded-md" unselectable="on" style=""><select id="facilities-multiselect" multiple="multiple" data-placeholder="Select Facilities..." data-role="multiselect" style="display: none;"><option value="-1">View All</option><option value="942" selected="">RI Sports Center</option></select><div unselectable="on" class="k-input-values k-selection-multiple k-chip-list k-chip-list-md" id="facilities-multiselect_taglist"><div class="k-chip k-chip-md k-rounded-md k-chip-solid k-chip-solid-base" unselectable="on"><span unselectable="on" class="k-chip-content"><span class="k-chip-label">RI Sports Center</span></span><span class="k-chip-action k-chip-remove-action" unselectable="on" aria-hidden="true" aria-label="delete" title="delete"><span class="k-icon k-i-x-circle k-chip-icon"></span></span></div><input class="k-input-inner" autocomplete="off" title="" tabindex="0" role="combobox" aria-expanded="false" aria-controls="facilities-multiselect_listbox" aria-autocomplete="list" aria-describedby="facilities-multiselect_taglist" aria-disabled="false" aria-readonly="false" aria-busy="false" readonly="" style="color: gray;"></div><span class="k-icon k-i-loading k-input-loading-icon k-hidden"></span><span style="font-family: system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, &quot;Helvetica Neue&quot;, Arial, &quot;Noto Sans&quot;, &quot;Liberation Sans&quot;, sans-serif, &quot;Apple Color Emoji&quot;, &quot;Segoe UI Emoji&quot;, &quot;Segoe UI Symbol&quot;, &quot;Noto Color Emoji&quot;; font-size: 16px; font-stretch: 100%; font-style: normal; font-weight: 400; letter-spacing: normal; text-transform: none; line-height: 24px; position: absolute; visibility: hidden; top: -3333px; left: -3333px;"></span></span>
+        </div>
+        <div class="option-row">
+            <div option="facility" class="scheduler-option selected">Facility</div>
+            <div option="timeline" class="scheduler-option">Timeline</div>
+            <div option="list" class="scheduler-option">List</div>
+        </div>
+        <div class="option-row">
+            <div option="day" class="time-period-option selected">Day</div>
+            <div option="3-day" class="time-period-option">3 Day</div>
+            <div option="week" class="time-period-option">Week</div>
+            <div option="month" class="time-period-option">Month</div>
+        </div>
+        <div id="date-container">
+            <div id="datepicker-container" style="width: 26px; margin-right: 1px;"><span class="k-datepicker k-input k-input-solid k-input-md k-rounded-md" style="text-align: center;"><input id="datepicker" style="text-align: center; display: none;" data-role="datepicker" type="text" class="k-input-inner" role="combobox" aria-expanded="false" aria-haspopup="grid" aria-controls="datepicker_dateview" autocomplete="off" value="12/15/2026" aria-disabled="false" aria-readonly="false"><button aria-label="select" tabindex="-1" class="k-input-button k-button k-icon-button k-button-md k-button-solid k-button-solid-base" type="button" role="button"><span class="k-icon k-i-calendar k-button-icon"></span></button></span></div>
+            <button class="date-change-button">&lt;</button>
+            <div id="date-text">Tue, Dec 15, 2026</div>
+            <button class="date-change-button">&gt;</button>
+            <button id="current-time-button"><span class="k-icon k-i-redo"></span></button>
+        </div>
+        <div id="scheduler-container" class="schedule-container-non-fullscreen">
+            <div id="facilities-scheduler" data-role="scheduler" class="k-widget k-scheduler k-floatwrap" tabindex="0" role="application" style=""><div class="k-scheduler-toolbar k-toolbar k-toolbar-md" data-role="toolbar" data-uid="e52394b2-65f4-4e5e-b2a6-880db65fe41e" role="toolbar"><span data-role="buttongroup" class="k-widget k-button-group k-toolbar-button-group" role="group" data-uid="b168a76b-4c4c-455b-aa7f-5dc2cf8a145c"><button class="k-nav-today k-button k-button-md k-rounded-md k-button-solid k-button-solid-base k-toolbar-tool k-group-start" aria-label="Today" title="Today" data-uid="eb6c2a4f-4f94-4c83-ba3a-faeb58607bbd" data-parentuid="b168a76b-4c4c-455b-aa7f-5dc2cf8a145c" data-role="button" type="button" role="button" aria-disabled="false" tabindex="0"><span class="k-button-text">Today</span></button><button class="k-nav-prev k-button k-button-md k-rounded-md k-button-solid k-button-solid-base k-icon-button k-toolbar-tool" aria-label="Previous" title="Previous" data-uid="d93490af-06b0-4914-9d4c-c0b784df83fe" data-parentuid="b168a76b-4c4c-455b-aa7f-5dc2cf8a145c" data-role="button" type="button" role="button" aria-disabled="false" tabindex="-1"><span class="k-icon k-i-caret-alt-left k-button-icon"></span></button><button class="k-nav-next k-button k-button-md k-rounded-md k-button-solid k-button-solid-base k-icon-button k-toolbar-tool k-group-end" aria-label="Next" title="Next" data-uid="b21e7337-5e93-4491-b125-8c9db0a58f99" data-parentuid="b168a76b-4c4c-455b-aa7f-5dc2cf8a145c" data-role="button" type="button" role="button" aria-disabled="false" tabindex="-1"><span class="k-icon k-i-caret-alt-right k-button-icon"></span></button></span><button data-role="button" class="k-button k-button-md k-rounded-md k-button-flat k-button-flat-base k-toolbar-button k-nav-current k-toolbar-tool" type="button" role="button" aria-disabled="false" tabindex="-1" aria-live="polite" data-uid="f8276312-8a78-4fa2-ac5c-76f91b1e1b6a"><span class="k-icon k-i-calendar k-button-icon"></span><span class="k-button-text" data-bind="text: formattedDate">Tuesday, December 15, 2026</span></button><div class="k-spacer">&nbsp;</div><button aria-label="Refresh" data-role="button" class="k-button k-button-md k-rounded-md k-button-solid k-button-solid-base k-icon-button k-toolbar-button k-scheduler-refresh k-toolbar-tool" type="button" role="button" aria-disabled="false" tabindex="-1" title="Refresh" data-uid="a0a44eef-60e0-4257-91a4-abe1238c3b5e"><span class="k-icon k-i-arrow-rotate-cw k-button-icon"></span></button></div><table role="presentation" class="k-scheduler-layout k-scheduler-undefinedview k-scrollbar-h"><tbody><tr><td><div class="k-scheduler-times"><table role="presentation" class="k-scheduler-table"><tbody><tr style="height: 26px;"><th>​</th></tr><tr style="height: 26px;"><th>​</th></tr></tbody></table></div></td><td><div class="k-scheduler-header" style="padding-right: 0px;"><div class="k-scheduler-header-wrap"><table role="presentation" class="k-scheduler-table"><tbody><tr><th colspan="1" class="k-slot-cell k-scheduler-group-cell">RI Sports Center</th></tr><tr class="k-scheduler-date-group"><th colspan="1" class="k-today" style="padding-right: 2px; padding-left: 2px;">Tu 12/15</th></tr></tbody></table></div></div></td></tr><tr><td><div class="k-scheduler-times" style="height: 2741px;"><div class="k-current-time k-current-time-arrow-right" style="left: 17px; top: 1537.3px;"></div><table role="presentation" class="k-scheduler-table" style="height: 864px;"><tbody><tr><th class="" rowspan="1" style="padding: 0px;"><span>6:00 AM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>7:00 AM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>8:00 AM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>9:00 AM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>10:00 AM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>11:00 AM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>12:00 PM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>1:00 PM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>2:00 PM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>3:00 PM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>4:00 PM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>5:00 PM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>6:00 PM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>7:00 PM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>8:00 PM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>9:00 PM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>10:00 PM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;"><span>11:00 PM</span></th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="" rowspan="1" style="padding: 0px;">​</th></tr><tr><th class="k-slot-cell" rowspan="1" style="padding: 0px;">​</th></tr></tbody></table></div></td><td><div class="k-scheduler-content" style="overflow-x: hidden; height: 2741px;"><div class="k-current-time" style="top: 1575px; height: 1px; right: 0px; left: 0px;"></div><div id="time-indicator" style="position: absolute; height: 0px; width: 152px; top: 2038.11px; border-top: 1px solid red; z-index: 2000;"></div><table role="presentation" class="k-scheduler-table"><tbody><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 06:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 06:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 06:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 06:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 07:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 07:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 07:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 07:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 08:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 08:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 08:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 08:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 09:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 09:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 09:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 09:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 10:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 10:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 10:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 10:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 11:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 11:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 11:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 11:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 12:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 12:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 12:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 12:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 13:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 13:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 13:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 13:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 14:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 14:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 14:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 14:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 15:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 15:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 15:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 15:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 16:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 16:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 16:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 16:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 17:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 17:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 17:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 17:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 18:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 18:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 18:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 18:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 19:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 19:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 19:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 19:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 20:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 20:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 20:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 20:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 21:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 21:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 21:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 21:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 22:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 22:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 22:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 22:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 23:00:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 23:15:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr class="k-middle-row"><td class="k-today" data-date="Tue Dec 15 2026 23:30:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr><tr><td class="k-today" data-date="Tue Dec 15 2026 23:45:00 GMT-0500 (Eastern Standard Time)" data-facility-id="942" style="padding: 0px;">&nbsp;</td></tr></tbody></table><div role="button" aria-label="6:15 AM - 7:15 AM on Tuesday, December 15, 2026 at 6:15 AM to 7:15 AM" data-uid="f78e6784-5f7c-455c-9d12-658d648bba72" style="background-color: rgba(0, 110, 255, 0.537); border-color: rgba(0, 110, 255, 0.537); top: 609px; height: 93px; width: 5px; left: 106px;" class="k-event k-event-inverse"><span class="k-event-actions"></span>
+    <div>
+        <div style="position: relative; height: 0;">
+            <div class="maintenance maintenance-end" style="bottom: -94px; height: 0px;">
+
+            </div>
+        </div>
+        <div class="maintenance maintenance-start" style="height: 0px;">
+
+        </div>
+        <div class="content">
+            <div style="color:#040404f7;">
+                6:15 - 7:15
+            </div>
+            
+            
+            
+        </div>
+        <div class="maintenance timeline-maintenance-end" style="display: none;">
+        </div>
+    </div>
+<span class="k-event-actions"></span><span class="k-event-top-actions"></span><span class="k-event-bottom-actions"></span></div><div role="button" aria-label="2:30 PM - 3:30 PM on Tuesday, December 15, 2026 at 2:30 PM to 3:30 PM" data-uid="c8c9f756-2a2a-4c5d-af86-ac6c977ed28c" style="background-color: rgba(0, 110, 255, 0.537); border-color: rgba(0, 110, 255, 0.537); top: 1401px; height: 93px; width: 5px; left: 106px;" class="k-event k-event-inverse"><span class="k-event-actions"></span>
+    <div>
+        <div style="position: relative; height: 0;">
+            <div class="maintenance maintenance-end" style="bottom: -94px; height: 0px;">
+
+            </div>
+        </div>
+        <div class="maintenance maintenance-start" style="height: 0px;">
+
+        </div>
+        <div class="content">
+            <div style="color:#040404f7;">
+                2:30 - 3:30
+            </div>
+            
+            
+            
+        </div>
+        <div class="maintenance timeline-maintenance-end" style="display: none;">
+        </div>
+    </div>
+<span class="k-event-actions"></span><span class="k-event-top-actions"></span><span class="k-event-bottom-actions"></span></div><div role="button" aria-label="3:40 PM - 4:50 PM on Tuesday, December 15, 2026 at 3:40 PM to 4:50 PM" data-uid="a56b7583-74b8-482c-a0c3-8ce9bb4f7bec" style="background-color: rgba(0, 110, 255, 0.537); border-color: rgba(0, 110, 255, 0.537); top: 1497px; height: 141px; width: 5px; left: 106px;" class="k-event k-event-inverse"><span class="k-event-actions"></span>
+    <div>
+        <div style="position: relative; height: 0;">
+            <div class="maintenance maintenance-end" style="bottom: -142px; height: 16px;">
+
+            </div>
+        </div>
+        <div class="maintenance maintenance-start" style="height: 0px;">
+
+        </div>
+        <div class="content">
+            <div style="color:#040404f7;">
+                3:40 - 4:50
+            </div>
+            
+            
+            
+        </div>
+        <div class="maintenance timeline-maintenance-end" style="display: none;">
+        </div>
+    </div>
+<span class="k-event-actions"></span><span class="k-event-top-actions"></span><span class="k-event-bottom-actions"></span></div><div role="button" aria-label="5:00 PM - 5:50 PM on Tuesday, December 15, 2026 at 5:00 PM to 5:50 PM" data-uid="d36f557a-f1aa-4318-8bd1-5a3a5f6c4e28" style="background-color: rgb(231, 246, 14); border-color: rgb(231, 246, 14); top: 1641px; height: 93px; width: 2.5px; left: 106px;" class="k-event"><span class="k-event-actions"></span>
+    <div>
+        <div style="position: relative; height: 0;">
+            <div class="maintenance maintenance-end" style="bottom: -94px; height: 16px;">
+
+            </div>
+        </div>
+        <div class="maintenance maintenance-start" style="height: 0px;">
+
+        </div>
+        <div class="content">
+            <div style="color:#070707f9;">
+                5:00 - 5:50
+            </div>
+            
+            
+            
+        </div>
+        <div class="maintenance timeline-maintenance-end" style="display: none;">
+        </div>
+    </div>
+<span class="k-event-actions"></span><span class="k-event-top-actions"></span><span class="k-event-bottom-actions"></span></div><div role="button" aria-label="5:00 PM - 5:50 PM on Tuesday, December 15, 2026 at 5:00 PM to 5:50 PM" data-uid="e94f4e99-bdfb-43a3-a75b-7a839609e019" style="background-color: rgb(231, 246, 14); border-color: rgb(231, 246, 14); top: 1641px; height: 69px; width: 2.5px; left: 108.5px;" class="k-event"><span class="k-event-actions"></span>
+    <div>
+        <div style="position: relative; height: 0;">
+            <div class="maintenance maintenance-end" style="bottom: -70px; height: 0px;">
+
+            </div>
+        </div>
+        <div class="maintenance maintenance-start" style="height: 0px;">
+
+        </div>
+        <div class="content">
+            <div style="color:#070707f9;">
+                5:00 - 5:50
+            </div>
+            
+            
+            
+        </div>
+        <div class="maintenance timeline-maintenance-end" style="display: none;">
+        </div>
+    </div>
+<span class="k-event-actions"></span><span class="k-event-top-actions"></span><span class="k-event-bottom-actions"></span></div><div role="button" aria-label="6:00 PM - 6:50 PM on Tuesday, December 15, 2026 at 6:00 PM to 6:50 PM" data-uid="be8ccf62-b139-4e3d-8014-9f8bd322f098" style="background-color: rgb(231, 246, 14); border-color: rgb(231, 246, 14); top: 1737px; height: 93px; width: 5px; left: 106px;" class="k-event"><span class="k-event-actions"></span>
+    <div>
+        <div style="position: relative; height: 0;">
+            <div class="maintenance maintenance-end" style="bottom: -94px; height: 16px;">
+
+            </div>
+        </div>
+        <div class="maintenance maintenance-start" style="height: 0px;">
+
+        </div>
+        <div class="content">
+            <div style="color:#070707f9;">
+                6:00 - 6:50
+            </div>
+            
+            
+            
+        </div>
+        <div class="maintenance timeline-maintenance-end" style="display: none;">
+        </div>
+    </div>
+<span class="k-event-actions"></span><span class="k-event-top-actions"></span><span class="k-event-bottom-actions"></span></div><div role="button" aria-label="7:00 PM - 7:50 PM on Tuesday, December 15, 2026 at 7:00 PM to 7:50 PM" data-uid="e4c29ba8-a79b-43da-8dd7-96334978cfe2" style="background-color: rgb(231, 246, 14); border-color: rgb(231, 246, 14); top: 1833px; height: 93px; width: 2.5px; left: 106px;" class="k-event"><span class="k-event-actions"></span>
+    <div>
+        <div style="position: relative; height: 0;">
+            <div class="maintenance maintenance-end" style="bottom: -94px; height: 16px;">
+
+            </div>
+        </div>
+        <div class="maintenance maintenance-start" style="height: 0px;">
+
+        </div>
+        <div class="content">
+            <div style="color:#070707f9;">
+                7:00 - 7:50
+            </div>
+            
+            
+            
+        </div>
+        <div class="maintenance timeline-maintenance-end" style="display: none;">
+        </div>
+    </div>
+<span class="k-event-actions"></span><span class="k-event-top-actions"></span><span class="k-event-bottom-actions"></span></div><div role="button" aria-label="7:00 PM - 7:50 PM on Tuesday, December 15, 2026 at 7:00 PM to 7:50 PM" data-uid="fa898096-15c3-4bad-b67c-607a8a3aef5c" style="background-color: rgb(231, 246, 14); border-color: rgb(231, 246, 14); top: 1833px; height: 93px; width: 2.5px; left: 108.5px;" class="k-event"><span class="k-event-actions"></span>
+    <div>
+        <div style="position: relative; height: 0;">
+            <div class="maintenance maintenance-end" style="bottom: -94px; height: 16px;">
+
+            </div>
+        </div>
+        <div class="maintenance maintenance-start" style="height: 0px;">
+
+        </div>
+        <div class="content">
+            <div style="color:#070707f9;">
+                7:00 - 7:50
+            </div>
+            
+            
+            
+        </div>
+        <div class="maintenance timeline-maintenance-end" style="display: none;">
+        </div>
+    </div>
+<span class="k-event-actions"></span><span class="k-event-top-actions"></span><span class="k-event-bottom-actions"></span></div><div role="button" aria-label="8:00 PM - 8:50 PM on Tuesday, December 15, 2026 at 8:00 PM to 8:50 PM" data-uid="e7ce7b40-21b0-4155-98e7-e5df722898a6" style="background-color: rgb(231, 246, 14); border-color: rgb(231, 246, 14); top: 1929px; height: 69px; width: 5px; left: 106px;" class="k-event"><span class="k-event-actions"></span>
+    <div>
+        <div style="position: relative; height: 0;">
+            <div class="maintenance maintenance-end" style="bottom: -70px; height: 0px;">
+
+            </div>
+        </div>
+        <div class="maintenance maintenance-start" style="height: 0px;">
+
+        </div>
+        <div class="content">
+            <div style="color:#070707f9;">
+                8:00 - 8:50
+            </div>
+            
+            
+            
+        </div>
+        <div class="maintenance timeline-maintenance-end" style="display: none;">
+        </div>
+    </div>
+<span class="k-event-actions"></span><span class="k-event-top-actions"></span><span class="k-event-bottom-actions"></span></div><div role="button" aria-label="9:00 PM - 9:50 PM on Tuesday, December 15, 2026 at 9:00 PM to 9:50 PM" data-uid="b862c6ae-8341-4234-a78d-f7db57f36ec9" style="background-color: rgb(254, 191, 4); border-color: rgb(254, 191, 4); top: 2025px; height: 93px; width: 5px; left: 106px;" class="k-event"><span class="k-event-actions"></span>
+    <div>
+        <div style="position: relative; height: 0;">
+            <div class="maintenance maintenance-end" style="bottom: -94px; height: 16px;">
+
+            </div>
+        </div>
+        <div class="maintenance maintenance-start" style="height: 0px;">
+
+        </div>
+        <div class="content">
+            <div style="color:#000000;">
+                9:00 - 9:50
+            </div>
+            
+            
+            
+        </div>
+        <div class="maintenance timeline-maintenance-end" style="display: none;">
+        </div>
+    </div>
+<span class="k-event-actions"></span><span class="k-event-top-actions"></span><span class="k-event-bottom-actions"></span></div><div role="button" aria-label="10:00 PM - 10:50 PM on Tuesday, December 15, 2026 at 10:00 PM to 10:50 PM" data-uid="f1523b27-ae94-425b-88ce-72b62c3bb6db" style="background-color: rgb(254, 191, 4); border-color: rgb(254, 191, 4); top: 2121px; height: 93px; width: 5px; left: 106px;" class="k-event"><span class="k-event-actions"></span>
+    <div>
+        <div style="position: relative; height: 0;">
+            <div class="maintenance maintenance-end" style="bottom: -94px; height: 16px;">
+
+            </div>
+        </div>
+        <div class="maintenance maintenance-start" style="height: 0px;">
+
+        </div>
+        <div class="content">
+            <div style="color:#000000;">
+                10:00 - 10:50
+            </div>
+            
+            
+            
+        </div>
+        <div class="maintenance timeline-maintenance-end" style="display: none;">
+        </div>
+    </div>
+<span class="k-event-actions"></span><span class="k-event-top-actions"></span><span class="k-event-bottom-actions"></span></div></div></td></tr></tbody></table></div>
+        </div>
+    </div>
+<div id="fake-footer" style="font-size: 0.75rem; position: fixed; bottom: 0px; left: 0px; right: 0px; height: 20px; text-align: center; align-content: center; margin-top: 8px;">© 2024 - FinnlySport -<a href="https://risc.finnlyconnect.com/Privacy">Privacy</a></div></div>
+
+
+    <script>
+
+        let _facilityList;
+        let _eventTypeList;
+        let _selectedFacilityIdList;
+        let _selectedEventTypeList;
+        let _initTimeSpan;
+        let _businessStartTime;
+        let _businessEndTime;
+        let _minorTickCount;
+        let _eventTypeResourceList;
+        let _onlineScheduleList;
+        let _loadDone = 0;
+        let _hideEventTypeList;
+
+        var currentDate = new Date();
+        var _dayView = false;
+        var _threeDayView = false;
+        var _weekView = true;
+        var view;
+
+        function setDataSources() {
+            var facilityDataSource = new kendo.data.DataSource({
+                data: [{ FacilityName: "View All", FacilityId: -1 }, ..._facilityList]
+            });
+            var facilityView = $("#facilities-multiselect").data("kendoMultiSelect");
+            facilityView.setDataSource(facilityDataSource);
+            facilityView.value(_selectedFacilityIdList);
+
+            /*var eventTypeDataSource = new kendo.data.DataSource({
+                data: _eventTypeList
+            });
+            var eventTypeView = $("#eventType").data("kendoMultiSelect");
+            eventTypeView.setDataSource(eventTypeDataSource);
+            eventTypeView.value(_selectedEventTypeList);*/
+        }
+
+        $(window).load(function () {
+            _facilityList = [{"FacilityId":942,"SiteId":46,"CenterId":374,"FacilityName":"RI Sports Center","ShortName":"RISC","FacilityTypeId":327,"FacilityRateLevelId":298,"FeeId":637,"AccountReceivableGlId":428,"TaxLocationId":44,"FacilityHourHeaderId":52,"CalendarStartTime":"2022-08-17T06:00:00","CalendarEndTime":"2022-08-18T23:45:00","MaintenanceGroupId":null,"DisplayIntervalId":30,"DefaultDuration":60,"DefaultEventTypeId":4218,"BackToBackLockerWarnFlag":true,"LockerRoomMaintenanceTime":null,"AllowEventOverwriteFlag":false,"AllowSharingFlag":true,"RateSpanId":1,"BillForMaintenanceBeforeFlag":false,"BillForMaintenanceAfterFlag":false,"IncludeCleanupInEventDurationFlag":false,"MaintenanceBefore":0,"MaintenanceAfter":0,"PermitNumberRequiredFlag":false,"AutoGeneratePermitFlag":true,"UseCenterAddressFlag":true,"AddressId":null,"Dimensions":"","Directions":"","DefaultHourlyRate":null,"DeletedFlag":false,"CreatedDate":"2022-08-17T14:07:03.217","CreatedBy":340,"ModifiedDate":"2026-03-13T21:20:49.25","ModifiedBy":367,"DisplayCenter":null,"DisplaySite":null,"DisplayFacilityType":"Stored Proc Not Set Up","DisplayCity":null,"DisplayState":null,"MonthsOut":6,"DefaultFlag":true,"ScheduleHeaderId":179,"CalendarStartTimeString":null,"CalendarEndTimeString":null,"Address1":null,"Address2":null,"City":null,"StateProvinceCd":null,"ZipCode":null}];
+            _eventTypeList = [{"EventTypeId":4138,"SiteId":46,"Name":"ADULT LEAGUE","GridStyleId":2010,"WebReportStyleId":2010,"NumberOfLockerRooms":2,"TagCode":"","DigitalDisplayFlag":true,"RefereeFeesApplyFlag":false,"DeletedFlag":0,"CreatedDate":"2022-08-04T16:36:36.857","CreatedBy":82,"ModifiedDate":"2026-06-29T01:04:58.39","ModifiedBy":340,"BackgroundColorCode":"#febf04","TextColorCode":"#000000","DefaultFlag":true,"ScheduleHeaderId":179,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventTypeId":4139,"SiteId":46,"Name":"AVAILABLE ICE","GridStyleId":1971,"WebReportStyleId":1971,"NumberOfLockerRooms":null,"TagCode":"","DigitalDisplayFlag":false,"RefereeFeesApplyFlag":false,"DeletedFlag":0,"CreatedDate":"2022-08-04T16:36:36.86","CreatedBy":82,"ModifiedDate":"2026-06-29T01:04:58.417","ModifiedBy":340,"BackgroundColorCode":"#f9130cff","TextColorCode":"#ffffff","DefaultFlag":true,"ScheduleHeaderId":179,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventTypeId":7474,"SiteId":46,"Name":"DRYLAND","GridStyleId":2025,"WebReportStyleId":2025,"NumberOfLockerRooms":null,"TagCode":"","DigitalDisplayFlag":false,"RefereeFeesApplyFlag":false,"DeletedFlag":0,"CreatedDate":"2023-11-13T18:38:14.55","CreatedBy":340,"ModifiedDate":"2026-06-29T01:04:58.443","ModifiedBy":340,"BackgroundColorCode":"#e7f60eff","TextColorCode":"#070707f9","DefaultFlag":true,"ScheduleHeaderId":179,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventTypeId":4222,"SiteId":46,"Name":"GAME","GridStyleId":1972,"WebReportStyleId":1972,"NumberOfLockerRooms":2,"TagCode":"","DigitalDisplayFlag":true,"RefereeFeesApplyFlag":false,"DeletedFlag":0,"CreatedDate":"2022-08-18T19:08:04.467","CreatedBy":358,"ModifiedDate":"2026-06-29T01:04:58.47","ModifiedBy":340,"BackgroundColorCode":"#C3FDB8","TextColorCode":"#040404ff","DefaultFlag":true,"ScheduleHeaderId":179,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventTypeId":4240,"SiteId":46,"Name":"HS GAME","GridStyleId":2052,"WebReportStyleId":2052,"NumberOfLockerRooms":2,"TagCode":"","DigitalDisplayFlag":true,"RefereeFeesApplyFlag":false,"DeletedFlag":0,"CreatedDate":"2022-08-25T17:05:04.513","CreatedBy":358,"ModifiedDate":"2026-06-29T01:04:58.5","ModifiedBy":340,"BackgroundColorCode":"#68cc25ff","TextColorCode":"#040404ff","DefaultFlag":true,"ScheduleHeaderId":179,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventTypeId":4218,"SiteId":46,"Name":"ICE RENTAL","GridStyleId":2026,"WebReportStyleId":2026,"NumberOfLockerRooms":2,"TagCode":"","DigitalDisplayFlag":true,"RefereeFeesApplyFlag":false,"DeletedFlag":0,"CreatedDate":"2022-08-18T19:06:12.99","CreatedBy":358,"ModifiedDate":"2026-06-29T01:04:58.527","ModifiedBy":340,"BackgroundColorCode":"#006eff89","TextColorCode":"#040404f7","DefaultFlag":true,"ScheduleHeaderId":179,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventTypeId":4219,"SiteId":46,"Name":"LTS","GridStyleId":2027,"WebReportStyleId":2027,"NumberOfLockerRooms":2,"TagCode":"","DigitalDisplayFlag":true,"RefereeFeesApplyFlag":false,"DeletedFlag":0,"CreatedDate":"2022-08-18T19:06:12.993","CreatedBy":358,"ModifiedDate":"2026-06-29T01:04:58.553","ModifiedBy":340,"BackgroundColorCode":"#e90fe97a","TextColorCode":"#000000f9","DefaultFlag":true,"ScheduleHeaderId":179,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventTypeId":4221,"SiteId":46,"Name":"PHC PRACTICE","GridStyleId":2025,"WebReportStyleId":2025,"NumberOfLockerRooms":2,"TagCode":"","DigitalDisplayFlag":true,"RefereeFeesApplyFlag":false,"DeletedFlag":0,"CreatedDate":"2022-08-18T19:08:04.467","CreatedBy":358,"ModifiedDate":"2026-06-29T01:04:58.61","ModifiedBy":340,"BackgroundColorCode":"#e7f60eff","TextColorCode":"#070707f9","DefaultFlag":true,"ScheduleHeaderId":179,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventTypeId":4223,"SiteId":46,"Name":"SKILLS","GridStyleId":1969,"WebReportStyleId":1969,"NumberOfLockerRooms":2,"TagCode":"","DigitalDisplayFlag":true,"RefereeFeesApplyFlag":false,"DeletedFlag":0,"CreatedDate":"2022-08-18T19:17:11.757","CreatedBy":358,"ModifiedDate":"2026-06-29T01:04:58.637","ModifiedBy":340,"BackgroundColorCode":"#6960EC","TextColorCode":"#FEFCFF","DefaultFlag":true,"ScheduleHeaderId":179,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventTypeId":-101,"SiteId":0,"Name":"Conflict","GridStyleId":1,"WebReportStyleId":null,"NumberOfLockerRooms":null,"TagCode":null,"DigitalDisplayFlag":false,"RefereeFeesApplyFlag":false,"DeletedFlag":0,"CreatedDate":"0001-01-01T00:00:00","CreatedBy":0,"ModifiedDate":null,"ModifiedBy":null,"BackgroundColorCode":"#666666","TextColorCode":"#000000","DefaultFlag":false,"ScheduleHeaderId":null,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventTypeId":-102,"SiteId":0,"Name":"Holiday","GridStyleId":1,"WebReportStyleId":null,"NumberOfLockerRooms":null,"TagCode":null,"DigitalDisplayFlag":false,"RefereeFeesApplyFlag":false,"DeletedFlag":0,"CreatedDate":"0001-01-01T00:00:00","CreatedBy":0,"ModifiedDate":null,"ModifiedBy":null,"BackgroundColorCode":"#8B0000","TextColorCode":"#ffffff","DefaultFlag":false,"ScheduleHeaderId":null,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false}];
+            _selectedFacilityIdList = [942];
+            _selectedEventTypeList = [4138,4139,7474,4222,4240,4218,4219,4221,4223];
+            _initTimeSpan = 3;
+            _businessStartTime = new Date("2000-01-01T06:00:00");
+            _businessEndTime = new Date("2000-01-01T23:59:00");
+            _minorTickCount = 4;
+            _eventTypeResourceList = [{"name":"EventType","field":"EventTypeId","dataSource":[{"text":"ADULT LEAGUE","value":4138,"color":"#febf04"},{"text":"AVAILABLE ICE","value":4139,"color":"#f9130cff"},{"text":"DRYLAND","value":7474,"color":"#e7f60eff"},{"text":"GAME","value":4222,"color":"#C3FDB8"},{"text":"HS GAME","value":4240,"color":"#68cc25ff"},{"text":"ICE RENTAL","value":4218,"color":"#006eff89"},{"text":"LTS","value":4219,"color":"#e90fe97a"},{"text":"PHC PRACTICE","value":4221,"color":"#e7f60eff"},{"text":"SKILLS","value":4223,"color":"#6960EC"},{"text":"Conflict","value":-101,"color":"#666666"},{"text":"Holiday","value":-102,"color":"#8B0000"}]}];
+            _onlineScheduleList = [{"EventId":5370175,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-08T06:15:00","EventEndTime":"2026-12-08T07:15:00","ScheduleNotes":"","AccountName":"Rob Bradbury","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-08T06:15:00","BlockEndTime":"2026-12-08T07:15:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-08T06:15:00","end":"2026-12-08T07:15:00","title":"6:15 AM - 7:15 AM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5575888,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-08T11:30:00","EventEndTime":"2026-12-08T12:45:00","ScheduleNotes":"","AccountName":"EHL","MaintenanceAfterStartTime":"2026-12-08T12:45:00","MaintenanceAfterEndTime":"2026-12-08T12:55:00","BlockStartTime":"2026-12-08T11:30:00","BlockEndTime":"2026-12-08T12:55:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-08T11:30:00","end":"2026-12-08T12:45:00","title":"11:30 AM - 12:45 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6016666,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-08T14:30:00","EventEndTime":"2026-12-08T15:30:00","ScheduleNotes":"","AccountName":"LINCOLN HIGH SCHOOL","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-08T14:30:00","BlockEndTime":"2026-12-08T15:30:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-08T14:30:00","end":"2026-12-08T15:30:00","title":"2:30 PM - 3:30 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6016614,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-08T15:40:00","EventEndTime":"2026-12-08T16:50:00","ScheduleNotes":"","AccountName":"CUMBERLAND HIGH SCHOOL","MaintenanceAfterStartTime":"2026-12-08T16:50:00","MaintenanceAfterEndTime":"2026-12-08T17:00:00","BlockStartTime":"2026-12-08T15:40:00","BlockEndTime":"2026-12-08T17:00:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-08T15:40:00","end":"2026-12-08T16:50:00","title":"3:40 PM - 4:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5228270,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-08T17:00:00","EventEndTime":"2026-12-08T17:50:00","ScheduleNotes":"","AccountName":"2019 Elite","MaintenanceAfterStartTime":"2026-12-08T17:50:00","MaintenanceAfterEndTime":"2026-12-08T18:00:00","BlockStartTime":"2026-12-08T17:00:00","BlockEndTime":"2026-12-08T18:00:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-08T17:00:00","end":"2026-12-08T17:50:00","title":"5:00 PM - 5:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5517186,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-08T17:00:00","EventEndTime":"2026-12-08T17:50:00","ScheduleNotes":"","AccountName":"2018 Elite","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-08T17:00:00","BlockEndTime":"2026-12-08T17:50:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-08T17:00:00","end":"2026-12-08T17:50:00","title":"5:00 PM - 5:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5228271,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-08T18:00:00","EventEndTime":"2026-12-08T18:50:00","ScheduleNotes":"","AccountName":"2013O Elite Noble","MaintenanceAfterStartTime":"2026-12-08T18:50:00","MaintenanceAfterEndTime":"2026-12-08T19:00:00","BlockStartTime":"2026-12-08T18:00:00","BlockEndTime":"2026-12-08T19:00:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-08T18:00:00","end":"2026-12-08T18:50:00","title":"6:00 PM - 6:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5228272,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-08T19:00:00","EventEndTime":"2026-12-08T19:50:00","ScheduleNotes":"","AccountName":"U14E McConnell","MaintenanceAfterStartTime":"2026-12-08T19:50:00","MaintenanceAfterEndTime":"2026-12-08T20:00:00","BlockStartTime":"2026-12-08T19:00:00","BlockEndTime":"2026-12-08T20:00:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-08T19:00:00","end":"2026-12-08T19:50:00","title":"7:00 PM - 7:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5228282,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-08T20:00:00","EventEndTime":"2026-12-08T20:50:00","ScheduleNotes":"","AccountName":"N2013 Plat Meehan","MaintenanceAfterStartTime":"2026-12-08T20:50:00","MaintenanceAfterEndTime":"2026-12-08T21:00:00","BlockStartTime":"2026-12-08T20:00:00","BlockEndTime":"2026-12-08T21:00:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-08T20:00:00","end":"2026-12-08T20:50:00","title":"8:00 PM - 8:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5517213,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-08T20:00:00","EventEndTime":"2026-12-08T20:50:00","ScheduleNotes":"","AccountName":"SU14 UG Parenteau","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-08T20:00:00","BlockEndTime":"2026-12-08T20:50:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-08T20:00:00","end":"2026-12-08T20:50:00","title":"8:00 PM - 8:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6281159,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-08T21:00:00","EventEndTime":"2026-12-08T21:50:00","ScheduleNotes":"","AccountName":"RISC B DIVISION","MaintenanceAfterStartTime":"2026-12-08T21:50:00","MaintenanceAfterEndTime":"2026-12-08T22:00:00","BlockStartTime":"2026-12-08T21:00:00","BlockEndTime":"2026-12-08T22:00:00","FacilityName":"RI Sports Center","EventTypeId":4138,"AssociationEventTypeId":null,"EventTypeName":"ADULT LEAGUE","Description":"","BackgroundColor":"#febf04","TextColor":"#000000","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-08T21:00:00","end":"2026-12-08T21:50:00","title":"9:00 PM - 9:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6281160,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-08T22:00:00","EventEndTime":"2026-12-08T22:50:00","ScheduleNotes":"","AccountName":"RISC B DIVISION","MaintenanceAfterStartTime":"2026-12-08T22:50:00","MaintenanceAfterEndTime":"2026-12-08T23:00:00","BlockStartTime":"2026-12-08T22:00:00","BlockEndTime":"2026-12-08T23:00:00","FacilityName":"RI Sports Center","EventTypeId":4138,"AssociationEventTypeId":null,"EventTypeName":"ADULT LEAGUE","Description":"","BackgroundColor":"#febf04","TextColor":"#000000","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-08T22:00:00","end":"2026-12-08T22:50:00","title":"10:00 PM - 10:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5399567,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-09T06:00:00","EventEndTime":"2026-12-09T07:30:00","ScheduleNotes":"","AccountName":"BRYANT UNIVERSITY","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-09T06:00:00","BlockEndTime":"2026-12-09T07:30:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-09T06:00:00","end":"2026-12-09T07:30:00","title":"6:00 AM - 7:30 AM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5575889,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-09T10:00:00","EventEndTime":"2026-12-09T11:00:00","ScheduleNotes":"","AccountName":"EHL","MaintenanceAfterStartTime":"2026-12-09T11:00:00","MaintenanceAfterEndTime":"2026-12-09T11:10:00","BlockStartTime":"2026-12-09T10:00:00","BlockEndTime":"2026-12-09T11:10:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-09T10:00:00","end":"2026-12-09T11:00:00","title":"10:00 AM - 11:00 AM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5575725,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-09T11:30:00","EventEndTime":"2026-12-09T14:30:00","ScheduleNotes":"","AccountName":"EHL","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-09T11:30:00","BlockEndTime":"2026-12-09T14:30:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"Knights","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-09T11:30:00","end":"2026-12-09T14:30:00","title":"11:30 AM - 2:30 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6016667,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-09T14:30:00","EventEndTime":"2026-12-09T15:30:00","ScheduleNotes":"","AccountName":"LINCOLN HIGH SCHOOL","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-09T14:30:00","BlockEndTime":"2026-12-09T15:30:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-09T14:30:00","end":"2026-12-09T15:30:00","title":"2:30 PM - 3:30 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6016615,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-09T15:40:00","EventEndTime":"2026-12-09T16:50:00","ScheduleNotes":"","AccountName":"CUMBERLAND HIGH SCHOOL","MaintenanceAfterStartTime":"2026-12-09T16:50:00","MaintenanceAfterEndTime":"2026-12-09T17:00:00","BlockStartTime":"2026-12-09T15:40:00","BlockEndTime":"2026-12-09T17:00:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-09T15:40:00","end":"2026-12-09T16:50:00","title":"3:40 PM - 4:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5517240,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-09T17:00:00","EventEndTime":"2026-12-09T17:50:00","ScheduleNotes":"","AccountName":"2017 Elite","MaintenanceAfterStartTime":"2026-12-09T17:50:00","MaintenanceAfterEndTime":"2026-12-09T18:00:00","BlockStartTime":"2026-12-09T17:00:00","BlockEndTime":"2026-12-09T18:00:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-09T17:00:00","end":"2026-12-09T17:50:00","title":"5:00 PM - 5:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5228275,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-09T18:00:00","EventEndTime":"2026-12-09T18:50:00","ScheduleNotes":"","AccountName":"2016 Elite","MaintenanceAfterStartTime":"2026-12-09T18:50:00","MaintenanceAfterEndTime":"2026-12-09T19:00:00","BlockStartTime":"2026-12-09T18:00:00","BlockEndTime":"2026-12-09T19:00:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-09T18:00:00","end":"2026-12-09T18:50:00","title":"6:00 PM - 6:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5228277,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-09T18:00:00","EventEndTime":"2026-12-09T18:50:00","ScheduleNotes":"","AccountName":"2014 Elite","MaintenanceAfterStartTime":"2026-12-09T18:50:00","MaintenanceAfterEndTime":"2026-12-09T19:00:00","BlockStartTime":"2026-12-09T18:00:00","BlockEndTime":"2026-12-09T19:00:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-09T18:00:00","end":"2026-12-09T18:50:00","title":"6:00 PM - 6:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5228279,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-09T19:00:00","EventEndTime":"2026-12-09T19:50:00","ScheduleNotes":"","AccountName":"2013O Elite Noble","MaintenanceAfterStartTime":"2026-12-09T19:50:00","MaintenanceAfterEndTime":"2026-12-09T20:00:00","BlockStartTime":"2026-12-09T19:00:00","BlockEndTime":"2026-12-09T20:00:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-09T19:00:00","end":"2026-12-09T19:50:00","title":"7:00 PM - 7:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5783773,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-09T20:00:00","EventEndTime":"2026-12-09T21:00:00","ScheduleNotes":"","AccountName":"PGA HOCKEY","MaintenanceAfterStartTime":"2026-12-09T21:00:00","MaintenanceAfterEndTime":"2026-12-09T21:10:00","BlockStartTime":"2026-12-09T20:00:00","BlockEndTime":"2026-12-09T21:10:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-09T20:00:00","end":"2026-12-09T21:00:00","title":"8:00 PM - 9:00 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5783774,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-09T21:10:00","EventEndTime":"2026-12-09T22:10:00","ScheduleNotes":"","AccountName":"PGA HOCKEY","MaintenanceAfterStartTime":"2026-12-09T22:10:00","MaintenanceAfterEndTime":"2026-12-09T22:20:00","BlockStartTime":"2026-12-09T21:10:00","BlockEndTime":"2026-12-09T22:20:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-09T21:10:00","end":"2026-12-09T22:10:00","title":"9:10 PM - 10:10 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5783890,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-09T22:20:00","EventEndTime":"2026-12-09T23:20:00","ScheduleNotes":"","AccountName":"PGA HOCKEY","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-09T22:20:00","BlockEndTime":"2026-12-09T23:20:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-09T22:20:00","end":"2026-12-09T23:20:00","title":"10:20 PM - 11:20 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5399578,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-10T06:00:00","EventEndTime":"2026-12-10T07:30:00","ScheduleNotes":"","AccountName":"BRYANT UNIVERSITY","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-10T06:00:00","BlockEndTime":"2026-12-10T07:30:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-10T06:00:00","end":"2026-12-10T07:30:00","title":"6:00 AM - 7:30 AM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5575890,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-10T09:30:00","EventEndTime":"2026-12-10T10:45:00","ScheduleNotes":"","AccountName":"EHL","MaintenanceAfterStartTime":"2026-12-10T10:45:00","MaintenanceAfterEndTime":"2026-12-10T10:55:00","BlockStartTime":"2026-12-10T09:30:00","BlockEndTime":"2026-12-10T10:55:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-10T09:30:00","end":"2026-12-10T10:45:00","title":"9:30 AM - 10:45 AM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6016668,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-10T14:30:00","EventEndTime":"2026-12-10T15:30:00","ScheduleNotes":"","AccountName":"LINCOLN HIGH SCHOOL","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-10T14:30:00","BlockEndTime":"2026-12-10T15:30:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-10T14:30:00","end":"2026-12-10T15:30:00","title":"2:30 PM - 3:30 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6016616,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-10T15:40:00","EventEndTime":"2026-12-10T16:50:00","ScheduleNotes":"","AccountName":"CUMBERLAND HIGH SCHOOL","MaintenanceAfterStartTime":"2026-12-10T16:50:00","MaintenanceAfterEndTime":"2026-12-10T17:00:00","BlockStartTime":"2026-12-10T15:40:00","BlockEndTime":"2026-12-10T17:00:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-10T15:40:00","end":"2026-12-10T16:50:00","title":"3:40 PM - 4:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5228283,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-10T17:00:00","EventEndTime":"2026-12-10T17:50:00","ScheduleNotes":"","AccountName":"2019 Elite","MaintenanceAfterStartTime":"2026-12-10T17:50:00","MaintenanceAfterEndTime":"2026-12-10T18:00:00","BlockStartTime":"2026-12-10T17:00:00","BlockEndTime":"2026-12-10T18:00:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-10T17:00:00","end":"2026-12-10T17:50:00","title":"5:00 PM - 5:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5517268,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-10T17:00:00","EventEndTime":"2026-12-10T17:50:00","ScheduleNotes":"","AccountName":"N2017 Plat LHeureux","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-10T17:00:00","BlockEndTime":"2026-12-10T17:50:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-10T17:00:00","end":"2026-12-10T17:50:00","title":"5:00 PM - 5:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5228285,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-10T18:00:00","EventEndTime":"2026-12-10T18:50:00","ScheduleNotes":"","AccountName":"2015 Elite","MaintenanceAfterStartTime":"2026-12-10T18:50:00","MaintenanceAfterEndTime":"2026-12-10T19:00:00","BlockStartTime":"2026-12-10T18:00:00","BlockEndTime":"2026-12-10T19:00:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-10T18:00:00","end":"2026-12-10T18:50:00","title":"6:00 PM - 6:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5517295,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-10T18:00:00","EventEndTime":"2026-12-10T18:50:00","ScheduleNotes":"","AccountName":"2016 Elite","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-10T18:00:00","BlockEndTime":"2026-12-10T18:50:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-10T18:00:00","end":"2026-12-10T18:50:00","title":"6:00 PM - 6:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5228287,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-10T19:00:00","EventEndTime":"2026-12-10T19:50:00","ScheduleNotes":"","AccountName":"U14E McConnell","MaintenanceAfterStartTime":"2026-12-10T19:50:00","MaintenanceAfterEndTime":"2026-12-10T20:00:00","BlockStartTime":"2026-12-10T19:00:00","BlockEndTime":"2026-12-10T20:00:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-10T19:00:00","end":"2026-12-10T19:50:00","title":"7:00 PM - 7:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5517322,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-10T19:00:00","EventEndTime":"2026-12-10T19:50:00","ScheduleNotes":"","AccountName":"2014 Elite","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-10T19:00:00","BlockEndTime":"2026-12-10T19:50:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-10T19:00:00","end":"2026-12-10T19:50:00","title":"7:00 PM - 7:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5779138,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-10T20:00:00","EventEndTime":"2026-12-10T20:50:00","ScheduleNotes":"","AccountName":"RISC OPEN DIVISION","MaintenanceAfterStartTime":"2026-12-10T20:50:00","MaintenanceAfterEndTime":"2026-12-10T21:00:00","BlockStartTime":"2026-12-10T20:00:00","BlockEndTime":"2026-12-10T21:00:00","FacilityName":"RI Sports Center","EventTypeId":4138,"AssociationEventTypeId":null,"EventTypeName":"ADULT LEAGUE","Description":"","BackgroundColor":"#febf04","TextColor":"#000000","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-10T20:00:00","end":"2026-12-10T20:50:00","title":"8:00 PM - 8:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5779137,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-10T21:00:00","EventEndTime":"2026-12-10T21:50:00","ScheduleNotes":"","AccountName":"RISC OPEN DIVISION","MaintenanceAfterStartTime":"2026-12-10T21:50:00","MaintenanceAfterEndTime":"2026-12-10T22:00:00","BlockStartTime":"2026-12-10T21:00:00","BlockEndTime":"2026-12-10T22:00:00","FacilityName":"RI Sports Center","EventTypeId":4138,"AssociationEventTypeId":null,"EventTypeName":"ADULT LEAGUE","Description":"","BackgroundColor":"#febf04","TextColor":"#000000","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-10T21:00:00","end":"2026-12-10T21:50:00","title":"9:00 PM - 9:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5779139,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-10T22:00:00","EventEndTime":"2026-12-10T22:50:00","ScheduleNotes":"","AccountName":"RISC OPEN DIVISION","MaintenanceAfterStartTime":"2026-12-10T22:50:00","MaintenanceAfterEndTime":"2026-12-10T23:00:00","BlockStartTime":"2026-12-10T22:00:00","BlockEndTime":"2026-12-10T23:00:00","FacilityName":"RI Sports Center","EventTypeId":4138,"AssociationEventTypeId":null,"EventTypeName":"ADULT LEAGUE","Description":"","BackgroundColor":"#febf04","TextColor":"#000000","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-10T22:00:00","end":"2026-12-10T22:50:00","title":"10:00 PM - 10:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5372822,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-11T06:30:00","EventEndTime":"2026-12-11T07:30:00","ScheduleNotes":"","AccountName":"FRANK REYNOLDS","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-11T06:30:00","BlockEndTime":"2026-12-11T07:30:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-11T06:30:00","end":"2026-12-11T07:30:00","title":"6:30 AM - 7:30 AM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6973909,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-11T14:30:00","EventEndTime":"2026-12-11T15:30:00","ScheduleNotes":"","AccountName":"LINCOLN HIGH SCHOOL","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-11T14:30:00","BlockEndTime":"2026-12-11T15:30:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-11T14:30:00","end":"2026-12-11T15:30:00","title":"2:30 PM - 3:30 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6548061,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-11T15:50:00","EventEndTime":"2026-12-11T16:50:00","ScheduleNotes":"","AccountName":"RI JDL","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-11T15:50:00","BlockEndTime":"2026-12-11T16:50:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-11T15:50:00","end":"2026-12-11T16:50:00","title":"3:50 PM - 4:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5228291,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-11T17:00:00","EventEndTime":"2026-12-11T17:50:00","ScheduleNotes":"","AccountName":"NFed 2020 Mayville","MaintenanceAfterStartTime":"2026-12-11T17:50:00","MaintenanceAfterEndTime":"2026-12-11T18:00:00","BlockStartTime":"2026-12-11T17:00:00","BlockEndTime":"2026-12-11T18:00:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-11T17:00:00","end":"2026-12-11T17:50:00","title":"5:00 PM - 5:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5517024,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-11T17:00:00","EventEndTime":"2026-12-11T17:50:00","ScheduleNotes":"","AccountName":"NFed Scott","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-11T17:00:00","BlockEndTime":"2026-12-11T17:50:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-11T17:00:00","end":"2026-12-11T17:50:00","title":"5:00 PM - 5:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5228293,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-11T18:00:00","EventEndTime":"2026-12-11T18:50:00","ScheduleNotes":"","AccountName":"2018 Elite","MaintenanceAfterStartTime":"2026-12-11T18:50:00","MaintenanceAfterEndTime":"2026-12-11T19:00:00","BlockStartTime":"2026-12-11T18:00:00","BlockEndTime":"2026-12-11T19:00:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-11T18:00:00","end":"2026-12-11T18:50:00","title":"6:00 PM - 6:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5517051,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-11T18:00:00","EventEndTime":"2026-12-11T18:50:00","ScheduleNotes":"","AccountName":"N2016 Gold Warnock","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-11T18:00:00","BlockEndTime":"2026-12-11T18:50:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-11T18:00:00","end":"2026-12-11T18:50:00","title":"6:00 PM - 6:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5228295,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-11T19:00:00","EventEndTime":"2026-12-11T19:50:00","ScheduleNotes":"","AccountName":"N2014 UG Batista","MaintenanceAfterStartTime":"2026-12-11T19:50:00","MaintenanceAfterEndTime":"2026-12-11T20:00:00","BlockStartTime":"2026-12-11T19:00:00","BlockEndTime":"2026-12-11T20:00:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-11T19:00:00","end":"2026-12-11T19:50:00","title":"7:00 PM - 7:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5517080,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-11T19:00:00","EventEndTime":"2026-12-11T19:50:00","ScheduleNotes":"","AccountName":"2017 Elite","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-11T19:00:00","BlockEndTime":"2026-12-11T19:50:00","FacilityName":"RI Sports Center","EventTypeId":4221,"AssociationEventTypeId":null,"EventTypeName":"PHC PRACTICE","Description":"","BackgroundColor":"#e7f60eff","TextColor":"#070707f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-11T19:00:00","end":"2026-12-11T19:50:00","title":"7:00 PM - 7:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5784214,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-11T20:00:00","EventEndTime":"2026-12-11T21:00:00","ScheduleNotes":"","AccountName":"NRI HOCKEY ","MaintenanceAfterStartTime":"2026-12-11T21:00:00","MaintenanceAfterEndTime":"2026-12-11T21:10:00","BlockStartTime":"2026-12-11T20:00:00","BlockEndTime":"2026-12-11T21:10:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-11T20:00:00","end":"2026-12-11T21:00:00","title":"8:00 PM - 9:00 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5784215,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-11T21:10:00","EventEndTime":"2026-12-11T22:10:00","ScheduleNotes":"","AccountName":"NRI HOCKEY ","MaintenanceAfterStartTime":"2026-12-11T22:10:00","MaintenanceAfterEndTime":"2026-12-11T22:20:00","BlockStartTime":"2026-12-11T21:10:00","BlockEndTime":"2026-12-11T22:20:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-11T21:10:00","end":"2026-12-11T22:10:00","title":"9:10 PM - 10:10 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5784216,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-11T22:20:00","EventEndTime":"2026-12-11T23:20:00","ScheduleNotes":"","AccountName":"NRI HOCKEY ","MaintenanceAfterStartTime":"2026-12-11T23:20:00","MaintenanceAfterEndTime":"2026-12-11T23:30:00","BlockStartTime":"2026-12-11T22:20:00","BlockEndTime":"2026-12-11T23:30:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-11T22:20:00","end":"2026-12-11T23:20:00","title":"10:20 PM - 11:20 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5295437,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-12T08:00:00","EventEndTime":"2026-12-12T08:50:00","ScheduleNotes":"","AccountName":"Capitals LTS","MaintenanceAfterStartTime":"2026-12-12T08:50:00","MaintenanceAfterEndTime":"2026-12-12T09:00:00","BlockStartTime":"2026-12-12T08:00:00","BlockEndTime":"2026-12-12T09:00:00","FacilityName":"RI Sports Center","EventTypeId":4219,"AssociationEventTypeId":null,"EventTypeName":"LTS","Description":"","BackgroundColor":"#e90fe97a","TextColor":"#000000f9","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-12T08:00:00","end":"2026-12-12T08:50:00","title":"8:00 AM - 8:50 AM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5295720,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-12T09:00:00","EventEndTime":"2026-12-12T10:15:00","ScheduleNotes":"","AccountName":"S2013 Gold Lake Farrell","MaintenanceAfterStartTime":"2026-12-12T10:15:00","MaintenanceAfterEndTime":"2026-12-12T10:25:00","BlockStartTime":"2026-12-12T09:00:00","BlockEndTime":"2026-12-12T10:25:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"GENERALS","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-12T09:00:00","end":"2026-12-12T10:15:00","title":"9:00 AM - 10:15 AM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5119050,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-12T10:25:00","EventEndTime":"2026-12-12T11:40:00","ScheduleNotes":"","AccountName":"2018 Elite","MaintenanceAfterStartTime":"2026-12-12T11:40:00","MaintenanceAfterEndTime":"2026-12-12T11:50:00","BlockStartTime":"2026-12-12T10:25:00","BlockEndTime":"2026-12-12T11:50:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"BSW","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-12T10:25:00","end":"2026-12-12T11:40:00","title":"10:25 AM - 11:40 AM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5120279,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-12T11:50:00","EventEndTime":"2026-12-12T13:05:00","ScheduleNotes":"","AccountName":"N2013 Plat Meehan","MaintenanceAfterStartTime":"2026-12-12T13:05:00","MaintenanceAfterEndTime":"2026-12-12T13:15:00","BlockStartTime":"2026-12-12T11:50:00","BlockEndTime":"2026-12-12T13:15:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"BJT","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-12T11:50:00","end":"2026-12-12T13:05:00","title":"11:50 AM - 1:05 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5295717,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-12T13:15:00","EventEndTime":"2026-12-12T14:30:00","ScheduleNotes":"","AccountName":"S2016 Gold JGoodwin","MaintenanceAfterStartTime":"2026-12-12T14:30:00","MaintenanceAfterEndTime":"2026-12-12T14:40:00","BlockStartTime":"2026-12-12T13:15:00","BlockEndTime":"2026-12-12T14:40:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"MASSCONN","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-12T13:15:00","end":"2026-12-12T14:30:00","title":"1:15 PM - 2:30 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5119053,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-12T14:40:00","EventEndTime":"2026-12-12T15:55:00","ScheduleNotes":"","AccountName":"2014 Elite","MaintenanceAfterStartTime":"2026-12-12T15:55:00","MaintenanceAfterEndTime":"2026-12-12T16:05:00","BlockStartTime":"2026-12-12T14:40:00","BlockEndTime":"2026-12-12T16:05:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"BSB","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-12T14:40:00","end":"2026-12-12T15:55:00","title":"2:40 PM - 3:55 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5295723,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-12T16:05:00","EventEndTime":"2026-12-12T17:20:00","ScheduleNotes":"","AccountName":"2019 Elite","MaintenanceAfterStartTime":"2026-12-12T17:20:00","MaintenanceAfterEndTime":"2026-12-12T17:30:00","BlockStartTime":"2026-12-12T16:05:00","BlockEndTime":"2026-12-12T17:30:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"MMSparks","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-12T16:05:00","end":"2026-12-12T17:20:00","title":"4:05 PM - 5:20 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5295722,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-12T17:30:00","EventEndTime":"2026-12-12T18:45:00","ScheduleNotes":"","AccountName":"N2016 Gold Warnock","MaintenanceAfterStartTime":"2026-12-12T18:45:00","MaintenanceAfterEndTime":"2026-12-12T18:55:00","BlockStartTime":"2026-12-12T17:30:00","BlockEndTime":"2026-12-12T18:55:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"MASSCONN","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-12T17:30:00","end":"2026-12-12T18:45:00","title":"5:30 PM - 6:45 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5575726,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-12T19:30:00","EventEndTime":"2026-12-12T22:30:00","ScheduleNotes":"","AccountName":"EHL","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-12T19:30:00","BlockEndTime":"2026-12-12T22:30:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"RHC","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-12T19:30:00","end":"2026-12-12T22:30:00","title":"7:30 PM - 10:30 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5372786,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-13T06:50:00","EventEndTime":"2026-12-13T07:50:00","ScheduleNotes":"","AccountName":"KEITH KRAUNELIS","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-13T06:50:00","BlockEndTime":"2026-12-13T07:50:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-13T06:50:00","end":"2026-12-13T07:50:00","title":"6:50 AM - 7:50 AM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5120280,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-13T08:00:00","EventEndTime":"2026-12-13T09:15:00","ScheduleNotes":"","AccountName":"2013O Elite Noble","MaintenanceAfterStartTime":"2026-12-13T09:15:00","MaintenanceAfterEndTime":"2026-12-13T09:25:00","BlockStartTime":"2026-12-13T08:00:00","BlockEndTime":"2026-12-13T09:25:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"BSB","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-13T08:00:00","end":"2026-12-13T09:15:00","title":"8:00 AM - 9:15 AM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5120281,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-13T09:25:00","EventEndTime":"2026-12-13T10:40:00","ScheduleNotes":"","AccountName":"N2017 Plat LHeureux","MaintenanceAfterStartTime":"2026-12-13T10:40:00","MaintenanceAfterEndTime":"2026-12-13T10:50:00","BlockStartTime":"2026-12-13T09:25:00","BlockEndTime":"2026-12-13T10:50:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"BJE","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-13T09:25:00","end":"2026-12-13T10:40:00","title":"9:25 AM - 10:40 AM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5123458,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-13T10:50:00","EventEndTime":"2026-12-13T12:05:00","ScheduleNotes":"","AccountName":"U14E McConnell","MaintenanceAfterStartTime":"2026-12-13T12:05:00","MaintenanceAfterEndTime":"2026-12-13T12:15:00","BlockStartTime":"2026-12-13T10:50:00","BlockEndTime":"2026-12-13T12:15:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"BJT","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-13T10:50:00","end":"2026-12-13T12:05:00","title":"10:50 AM - 12:05 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5255276,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-13T12:20:00","EventEndTime":"2026-12-13T13:40:00","ScheduleNotes":"","AccountName":"S2017 Gold Lesanto","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-13T12:20:00","BlockEndTime":"2026-12-13T13:40:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"MANCHESTER","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-13T12:20:00","end":"2026-12-13T13:40:00","title":"12:20 PM - 1:40 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5119261,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-13T13:45:00","EventEndTime":"2026-12-13T15:00:00","ScheduleNotes":"","AccountName":"N2014 UG Batista","MaintenanceAfterStartTime":"2026-12-13T15:00:00","MaintenanceAfterEndTime":"2026-12-13T15:10:00","BlockStartTime":"2026-12-13T13:45:00","BlockEndTime":"2026-12-13T15:10:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"SPARTANS","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-13T13:45:00","end":"2026-12-13T15:00:00","title":"1:45 PM - 3:00 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5119262,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-13T15:10:00","EventEndTime":"2026-12-13T16:25:00","ScheduleNotes":"","AccountName":"N2016 Gold Warnock","MaintenanceAfterStartTime":"2026-12-13T16:25:00","MaintenanceAfterEndTime":"2026-12-13T16:35:00","BlockStartTime":"2026-12-13T15:10:00","BlockEndTime":"2026-12-13T16:35:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"Boch","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-13T15:10:00","end":"2026-12-13T16:25:00","title":"3:10 PM - 4:25 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5331699,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-13T16:35:00","EventEndTime":"2026-12-13T17:50:00","ScheduleNotes":"","AccountName":"SU14 UG Parenteau","MaintenanceAfterStartTime":"2026-12-13T17:50:00","MaintenanceAfterEndTime":"2026-12-13T18:00:00","BlockStartTime":"2026-12-13T16:35:00","BlockEndTime":"2026-12-13T18:00:00","FacilityName":"RI Sports Center","EventTypeId":4222,"AssociationEventTypeId":null,"EventTypeName":"GAME","Description":"IHC","BackgroundColor":"#C3FDB8","TextColor":"#040404ff","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-13T16:35:00","end":"2026-12-13T17:50:00","title":"4:35 PM - 5:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6023265,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-13T18:10:00","EventEndTime":"2026-12-13T19:10:00","ScheduleNotes":"","AccountName":"OLDTIMERS WINTER HOCKEY ","MaintenanceAfterStartTime":"2026-12-13T19:10:00","MaintenanceAfterEndTime":"2026-12-13T19:20:00","BlockStartTime":"2026-12-13T18:10:00","BlockEndTime":"2026-12-13T19:20:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-13T18:10:00","end":"2026-12-13T19:10:00","title":"6:10 PM - 7:10 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6023266,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-13T19:20:00","EventEndTime":"2026-12-13T20:20:00","ScheduleNotes":"","AccountName":"OLDTIMERS WINTER HOCKEY ","MaintenanceAfterStartTime":"2026-12-13T20:20:00","MaintenanceAfterEndTime":"2026-12-13T20:30:00","BlockStartTime":"2026-12-13T19:20:00","BlockEndTime":"2026-12-13T20:30:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-13T19:20:00","end":"2026-12-13T20:20:00","title":"7:20 PM - 8:20 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6023267,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-13T20:30:00","EventEndTime":"2026-12-13T21:30:00","ScheduleNotes":"","AccountName":"OLDTIMERS WINTER HOCKEY ","MaintenanceAfterStartTime":"2026-12-13T21:30:00","MaintenanceAfterEndTime":"2026-12-13T21:40:00","BlockStartTime":"2026-12-13T20:30:00","BlockEndTime":"2026-12-13T21:40:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-13T20:30:00","end":"2026-12-13T21:30:00","title":"8:30 PM - 9:30 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6023268,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-13T21:40:00","EventEndTime":"2026-12-13T22:40:00","ScheduleNotes":"","AccountName":"OLDTIMERS WINTER HOCKEY ","MaintenanceAfterStartTime":"2026-12-13T22:40:00","MaintenanceAfterEndTime":"2026-12-13T22:50:00","BlockStartTime":"2026-12-13T21:40:00","BlockEndTime":"2026-12-13T22:50:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-13T21:40:00","end":"2026-12-13T22:40:00","title":"9:40 PM - 10:40 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6016669,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-14T14:30:00","EventEndTime":"2026-12-14T15:30:00","ScheduleNotes":"","AccountName":"LINCOLN HIGH SCHOOL","MaintenanceAfterStartTime":null,"MaintenanceAfterEndTime":null,"BlockStartTime":"2026-12-14T14:30:00","BlockEndTime":"2026-12-14T15:30:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-14T14:30:00","end":"2026-12-14T15:30:00","title":"2:30 PM - 3:30 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6016617,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-14T15:40:00","EventEndTime":"2026-12-14T16:50:00","ScheduleNotes":"","AccountName":"CUMBERLAND HIGH SCHOOL","MaintenanceAfterStartTime":"2026-12-14T16:50:00","MaintenanceAfterEndTime":"2026-12-14T17:00:00","BlockStartTime":"2026-12-14T15:40:00","BlockEndTime":"2026-12-14T17:00:00","FacilityName":"RI Sports Center","EventTypeId":4218,"AssociationEventTypeId":null,"EventTypeName":"ICE RENTAL","Description":"","BackgroundColor":"#006eff89","TextColor":"#040404f7","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-14T15:40:00","end":"2026-12-14T16:50:00","title":"3:40 PM - 4:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5201054,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-14T17:00:00","EventEndTime":"2026-12-14T17:50:00","ScheduleNotes":"","AccountName":"Capitals","MaintenanceAfterStartTime":"2026-12-14T17:50:00","MaintenanceAfterEndTime":"2026-12-14T18:00:00","BlockStartTime":"2026-12-14T17:00:00","BlockEndTime":"2026-12-14T18:00:00","FacilityName":"RI Sports Center","EventTypeId":4223,"AssociationEventTypeId":null,"EventTypeName":"SKILLS","Description":"19E, 18E, 17 L'Heureux","BackgroundColor":"#6960EC","TextColor":"#FEFCFF","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-14T17:00:00","end":"2026-12-14T17:50:00","title":"5:00 PM - 5:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5201055,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-14T18:00:00","EventEndTime":"2026-12-14T18:50:00","ScheduleNotes":"","AccountName":"Capitals","MaintenanceAfterStartTime":"2026-12-14T18:50:00","MaintenanceAfterEndTime":"2026-12-14T19:00:00","BlockStartTime":"2026-12-14T18:00:00","BlockEndTime":"2026-12-14T19:00:00","FacilityName":"RI Sports Center","EventTypeId":4223,"AssociationEventTypeId":null,"EventTypeName":"SKILLS","Description":"16E, 17E, 17 Lesanto","BackgroundColor":"#6960EC","TextColor":"#FEFCFF","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-14T18:00:00","end":"2026-12-14T18:50:00","title":"6:00 PM - 6:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":5201056,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-14T19:00:00","EventEndTime":"2026-12-14T19:50:00","ScheduleNotes":"","AccountName":"Capitals","MaintenanceAfterStartTime":"2026-12-14T19:50:00","MaintenanceAfterEndTime":"2026-12-14T20:00:00","BlockStartTime":"2026-12-14T19:00:00","BlockEndTime":"2026-12-14T20:00:00","FacilityName":"RI Sports Center","EventTypeId":4223,"AssociationEventTypeId":null,"EventTypeName":"SKILLS","Description":"14E, 13E, 15E","BackgroundColor":"#6960EC","TextColor":"#FEFCFF","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-14T19:00:00","end":"2026-12-14T19:50:00","title":"7:00 PM - 7:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6281064,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-14T20:00:00","EventEndTime":"2026-12-14T20:50:00","ScheduleNotes":"","AccountName":"RISC B DIVISION","MaintenanceAfterStartTime":"2026-12-14T20:50:00","MaintenanceAfterEndTime":"2026-12-14T21:00:00","BlockStartTime":"2026-12-14T20:00:00","BlockEndTime":"2026-12-14T21:00:00","FacilityName":"RI Sports Center","EventTypeId":4138,"AssociationEventTypeId":null,"EventTypeName":"ADULT LEAGUE","Description":"","BackgroundColor":"#febf04","TextColor":"#000000","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-14T20:00:00","end":"2026-12-14T20:50:00","title":"8:00 PM - 8:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6281065,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-14T21:00:00","EventEndTime":"2026-12-14T21:50:00","ScheduleNotes":"","AccountName":"RISC B DIVISION","MaintenanceAfterStartTime":"2026-12-14T21:50:00","MaintenanceAfterEndTime":"2026-12-14T22:00:00","BlockStartTime":"2026-12-14T21:00:00","BlockEndTime":"2026-12-14T22:00:00","FacilityName":"RI Sports Center","EventTypeId":4138,"AssociationEventTypeId":null,"EventTypeName":"ADULT LEAGUE","Description":"","BackgroundColor":"#febf04","TextColor":"#000000","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-14T21:00:00","end":"2026-12-14T21:50:00","title":"9:00 PM - 9:50 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false},{"EventId":6281066,"FacilityId":942,"MaintenanceBeforeStartTime":null,"MaintenanceBeforeEndTime":null,"EventStartTime":"2026-12-14T22:10:00","EventEndTime":"2026-12-14T23:00:00","ScheduleNotes":"","AccountName":"RISC B DIVISION","MaintenanceAfterStartTime":"2026-12-14T23:00:00","MaintenanceAfterEndTime":"2026-12-14T23:10:00","BlockStartTime":"2026-12-14T22:10:00","BlockEndTime":"2026-12-14T23:10:00","FacilityName":"RI Sports Center","EventTypeId":4138,"AssociationEventTypeId":null,"EventTypeName":"ADULT LEAGUE","Description":"","BackgroundColor":"#febf04","TextColor":"#000000","ScheduleHeaderId":0,"SubEventTypeId":null,"SubEventTypeName":"","start":"2026-12-14T22:10:00","end":"2026-12-14T23:00:00","title":"10:10 PM - 11:00 PM","Closed":false,"ShowAccount":false,"ShowEventNotes":false,"ShowScheduleNotes":false}];
+            _loadDone = 1;
+            document.dispatchEvent(controlChangeEvent);
+        });
+    </script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/multibooking_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/fullscreen_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/timeline_style_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/facility_option_style_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/scheduler_views.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/hide_menu_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/container_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/listview_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/scheduler_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/multiselect_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/datepicker_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/timeperiod_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/modal_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/scheduler_option_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/timeindicator_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/current_time_handler.js"></script>
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/index.js"></script>
+<link rel="stylesheet" href="https://risc.finnlyconnect.com/css/Pages/Schedule.css">
+
+<script src="https://risc.finnlyconnect.com/js/Pages/Schedule/accessibility_mode_handler.js"></script>
+
+            </div><div data-role="popup" class="k-popup k-group k-reset" aria-hidden="true" style="display: none;"><div class="k-list k-list-md" id="facilities-multiselect-list"><div class="k-list-group-sticky-header" style="display:none"></div><div class="k-list-content k-list-scroller" unselectable="on"><ul unselectable="on" tabindex="-1" aria-hidden="true" id="facilities-multiselect_listbox" data-role="staticlist" role="listbox" aria-multiselectable="true" class="k-list-ul"><li tabindex="-1" role="option" unselectable="on" class="k-list-item" aria-selected="false" data-offset-index="0"><span class="k-list-item-text">View All</span></li><li tabindex="-1" role="option" unselectable="on" class="k-list-item k-focus k-selected" aria-selected="true" data-offset-index="1" id="fc417fa0-a951-4eea-abe6-b132318470bd"><span class="k-list-item-text">RI Sports Center</span></li></ul></div><div class="k-no-data" style="display: none;">No data found.</div></div></div><div aria-hidden="true" class="k-calendar-container k-popup k-group k-reset" data-role="popup" id="datepicker_dateview" style="display: none;"></div>
+            <!-- Footer -->
+            
+            <script src="https://risc.finnlyconnect.com/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+            <script src="https://risc.finnlyconnect.com/js/Utility.js"></script>
+            <script src="https://risc.finnlyconnect.com/js/Dialogue.js"></script>
+            <script src="https://risc.finnlyconnect.com/js/site.js?v=8ZRc1sGeVrPBx4lD717BgRaQekyh78QKV9SKsdt638U"></script>
+            <script src="https://risc.finnlyconnect.com/js/Shared/finnlyTurnstile.js?v=gmJqerxmZnVsj4OAz9fJqmkR2MgI43l998qU3nSdUsA"></script>
+            <script>
+                FinnlyTurnstile.configure('0x4AAAAAADrEVg1MfOnOOD2y', true);
+            </script>
+            <script src="https://risc.finnlyconnect.com/js/Shared/AdultCertificationPrompt.js?v=fxq5rUc1nNF71p3IXBUNsZQUimeDukKVE9g_LMrmdt0"></script>
+            <!-- </div>  -->
+    
+
+
+
+
+<script>
+    //finnlyId=LayoutMain*
+    $(window).load(function () {
+        DisplayCart();
+    });
+
+    var _shoppingCartCount = 0;
+
+    function DisplayCart() {
+        if (_shoppingCartCount > 0) {
+            $("#cart-badge").text(_shoppingCartCount.toString());
+            $("#cart-badge").show();
+        }
+        else {
+            $("#cart-badge").hide();
+        }
+    }
+
+    function IncreaseCart(Amount) {
+        _shoppingCartCount += Amount;
+        DisplayCart();
+    }
+
+    function DecreaseCart(Amount) {
+        _shoppingCartCount -= Amount;
+        if (_shoppingCartCount < 0) {
+            _shoppingCartCount = 0;
+        }
+        DisplayCart();
+    }
+
+    function displayErrorList(errorList) {
+        for (const msg of errorList) {
+            showError("Error", msg);
+        }
+    }
+
+    function showError(title, message) {
+        var notification = $("#notification").data("kendoNotification");
+        notification.show({
+            title: title,
+            message: message
+        }, "error");
+    }
+
+    function showErrorCenter(title, message) {
+        var notification = $("#notificationCenter").data("kendoNotification");
+        notification.show({
+            title: title,
+            message: message
+        }, "error");
+    }
+
+    function showInfo(title, message) {
+        var notification = $("#notification").data("kendoNotification");
+        notification.show({
+            title: title,
+            message: message
+        }, "info");
+    }
+
+    function showSuccess(title, message) {
+        var notification = $("#notification").data("kendoNotification");
+        notification.show({
+            title: title,
+            message: message
+        }, "success");
+    }
+
+    function onShow(e) {
+        if (!$("." + e.sender._guid)[1]) {
+            var element = e.element.parent(),
+                eWidth = element.width(),
+                eHeight = element.height(),
+                wWidth = $(window).width(),
+                wHeight = $(window).height(),
+                newTop, newLeft;
+
+            newLeft = Math.floor(wWidth / 2 - eWidth / 2);
+            newTop = Math.floor(wHeight / 2 - eHeight / 2);
+
+            e.element.css({ top: newTop, left: newLeft });
+        }
+    }
+</script><div aria-hidden="true" class="k-calendar-container k-popup k-group k-reset" data-role="popup" style="display: none;" id="datepicker_dateview"></div><div aria-hidden="true" class="k-calendar-container k-popup k-group k-reset" data-role="popup" id="datepicker_dateview" style="display: none;"></div></body></html>

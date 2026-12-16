@@ -94,6 +94,7 @@ function cardFor(db: DemoDb, skate: Skate, origin: LatLng | null): SkateCard | n
     captainId: captain.id,
     captainName: captain.fullName,
     distanceMiles: origin ? haversineMiles(origin, rink) : 0,
+    kind: skate.kind ?? "pickup",
   };
 }
 
@@ -707,6 +708,7 @@ export const demoRepo: Repo = {
         openToPublic: input.openToPublic,
         openGoaliesToPublic: input.openGoaliesToPublic,
         status: "scheduled",
+        kind: "pickup",
         createdAt: nowIso(),
       };
       db.skates.push(skate);
@@ -752,6 +754,7 @@ export const demoRepo: Repo = {
         openToPublic: source.openToPublic,
         openGoaliesToPublic: source.openGoaliesToPublic,
         status: "scheduled",
+        kind: source.kind ?? "pickup",
         createdAt: stamp,
       };
       db.skates.push(skate);

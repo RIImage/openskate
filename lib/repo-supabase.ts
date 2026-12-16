@@ -124,6 +124,7 @@ function skateFrom(row: Row): Skate {
     openToPublic: Boolean(row.open_to_public),
     openGoaliesToPublic: Boolean(row.open_goalies_to_public),
     status: row.status as Skate["status"],
+    kind: row.kind === "sub" ? "sub" : "pickup",
     createdAt: String(row.created_at),
   };
 }
@@ -312,6 +313,7 @@ function cardFrom(row: Row): SkateCard {
     captainId: String(row.captain_id),
     captainName: String(row.captain_name),
     distanceMiles: Number(row.distance_miles),
+    kind: row.kind === "sub" ? "sub" : "pickup",
   };
 }
 
@@ -871,6 +873,8 @@ export async function createSupabaseRepo(): Promise<Repo> {
           open_to_public: source.openToPublic,
           open_goalies_to_public: source.openGoaliesToPublic,
           status: "scheduled",
+          // Only send kind for subs, so copying a pickup skate still works before the Rink Pulse migration.
+          ...(source.kind === "sub" ? { kind: "sub" } : {}),
         })
         .select("*")
         .single();

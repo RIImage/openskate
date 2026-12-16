@@ -1,0 +1,885 @@
+BEGIN:VCALENDAR
+PRODID:-//Google Inc//Google Calendar 70.9054//EN
+VERSION:2.0
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Stick & Puck
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:at Cranston Veteran's Memorial Ice Rink
+BEGIN:VTIMEZONE
+TZID:America/New_York
+X-LIC-LOCATION:America/New_York
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0400
+TZNAME:EDT
+DTSTART:19700308T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0400
+TZOFFSETTO:-0500
+TZNAME:EST
+DTSTART:19701101T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+DTSTART:20260729T143000Z
+DTEND:20260729T153000Z
+DTSTAMP:20261216T020717Z
+UID:3ud827jg45tdhssjtg15ut1qtv@google.com
+CLASS:PUBLIC
+CREATED:20260721T205105Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260721T205352Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260801T140000Z
+DTEND:20260801T160000Z
+DTSTAMP:20261216T020717Z
+UID:2nuu9u8ei6b9bcqvdelfvabmjl@google.com
+CLASS:PUBLIC
+CREATED:20260728T201818Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260728T201822Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260901T100000
+DTEND;TZID=America/New_York:20260901T112000
+DTSTAMP:20261216T020717Z
+UID:1b50315mhe7an16ii1hkbka4t1@google.com
+RECURRENCE-ID;TZID=America/New_York:20260901T100000
+CLASS:PUBLIC
+CREATED:20260823T153213Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260907T201834Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261021T110000
+DTEND;TZID=America/New_York:20261021T125000
+DTSTAMP:20261216T020717Z
+UID:510gianjie9q80teumo1c0r1dp@google.com
+RECURRENCE-ID;TZID=America/New_York:20261021T100000
+CLASS:PUBLIC
+CREATED:20261001T130142Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210338Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261006T101000
+DTEND;TZID=America/New_York:20261006T115000
+DTSTAMP:20261216T020717Z
+UID:510gianjie9q80teumo1c0r1dp@google.com
+RECURRENCE-ID;TZID=America/New_York:20261006T100000
+CLASS:PUBLIC
+CREATED:20261001T130142Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210338Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260730T143000Z
+DTEND:20260730T160000Z
+DTSTAMP:20261216T020717Z
+UID:2mcsnno2ahl6rdlsil23ukcpb9@google.com
+CLASS:PUBLIC
+CREATED:20260721T205105Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260721T205607Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261014T110000
+DTEND;TZID=America/New_York:20261014T125000
+DTSTAMP:20261216T020717Z
+UID:510gianjie9q80teumo1c0r1dp@google.com
+RECURRENCE-ID;TZID=America/New_York:20261014T100000
+CLASS:PUBLIC
+CREATED:20261001T130142Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210338Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261019T110000
+DTEND;TZID=America/New_York:20261019T125000
+DTSTAMP:20261216T020717Z
+UID:510gianjie9q80teumo1c0r1dp@google.com
+RECURRENCE-ID;TZID=America/New_York:20261019T100000
+CLASS:PUBLIC
+CREATED:20261001T130142Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210338Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261026T110000
+DTEND;TZID=America/New_York:20261026T125000
+DTSTAMP:20261216T020717Z
+UID:510gianjie9q80teumo1c0r1dp@google.com
+RECURRENCE-ID;TZID=America/New_York:20261026T100000
+CLASS:PUBLIC
+CREATED:20261001T130142Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210338Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260727T140000Z
+DTEND:20260727T153000Z
+DTSTAMP:20261216T020717Z
+UID:0485r2eikaec8663598gghm2mb@google.com
+CLASS:PUBLIC
+CREATED:20260721T205104Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260721T205624Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260720T140000Z
+DTEND:20260720T160000Z
+DTSTAMP:20261216T020717Z
+UID:1p706jcteavka93cngbteqb2n5@google.com
+CLASS:PUBLIC
+CREATED:20260721T205104Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260721T205232Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260728T140000Z
+DTEND:20260728T153000Z
+DTSTAMP:20261216T020717Z
+UID:51cd3h0odu53n46kts9r6geiuu@google.com
+CLASS:PUBLIC
+CREATED:20260721T205105Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260721T205613Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260903T100000
+DTEND;TZID=America/New_York:20260903T115000
+DTSTAMP:20261216T020717Z
+UID:1b50315mhe7an16ii1hkbka4t1@google.com
+RECURRENCE-ID;TZID=America/New_York:20260903T100000
+CLASS:PUBLIC
+CREATED:20260823T153213Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260907T201834Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261005T101000
+DTEND;TZID=America/New_York:20261005T140000
+DTSTAMP:20261216T020717Z
+UID:510gianjie9q80teumo1c0r1dp@google.com
+RECURRENCE-ID;TZID=America/New_York:20261005T100000
+CLASS:PUBLIC
+CREATED:20261001T130142Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210338Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261008T131000
+DTEND;TZID=America/New_York:20261008T150000
+DTSTAMP:20261216T020717Z
+UID:510gianjie9q80teumo1c0r1dp@google.com
+RECURRENCE-ID;TZID=America/New_York:20261008T100000
+CLASS:PUBLIC
+CREATED:20261001T130142Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210338Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260731T140000Z
+DTEND:20260731T153000Z
+DTSTAMP:20261216T020717Z
+UID:7giepnfb5mhvl9ki2vnhsl9v94@google.com
+CLASS:PUBLIC
+CREATED:20260728T200241Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260728T200242Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260726T140000Z
+DTEND:20260726T160000Z
+DTSTAMP:20261216T020717Z
+UID:058ico2di406pe7dqlrp2fjbrf@google.com
+CLASS:PUBLIC
+CREATED:20260728T202032Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260728T202033Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261102T100000
+DTEND;TZID=America/New_York:20261102T120000
+RRULE:FREQ=DAILY;WKST=SU;UNTIL=20261201T045959Z
+EXDATE;TZID=America/New_York:20261107T100000
+EXDATE;TZID=America/New_York:20261108T100000
+EXDATE;TZID=America/New_York:20261122T100000
+EXDATE;TZID=America/New_York:20261129T100000
+EXDATE;TZID=America/New_York:20261128T100000
+EXDATE;TZID=America/New_York:20261121T100000
+EXDATE;TZID=America/New_York:20261126T100000
+EXDATE;TZID=America/New_York:20261114T100000
+EXDATE;TZID=America/New_York:20261127T100000
+EXDATE;TZID=America/New_York:20261115T100000
+DTSTAMP:20261216T020717Z
+UID:38f2issv1qqc9k2ut8djgp4acc@google.com
+CLASS:PUBLIC
+CREATED:20261026T175129Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210419Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260904T100000
+DTEND;TZID=America/New_York:20260904T112000
+DTSTAMP:20261216T020717Z
+UID:1b50315mhe7an16ii1hkbka4t1@google.com
+RECURRENCE-ID;TZID=America/New_York:20260904T100000
+CLASS:PUBLIC
+CREATED:20260823T153213Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260907T201834Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260721T140000Z
+DTEND:20260721T153000Z
+DTSTAMP:20261216T020717Z
+UID:2ecvgdm1q3ciqfpfbj54ca2tim@google.com
+CLASS:PUBLIC
+CREATED:20260721T205105Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260721T205226Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261228T090000
+DTEND;TZID=America/New_York:20261228T110000
+DTSTAMP:20261216T020717Z
+UID:581sclu1003k1n0vvd78orij4r@google.com
+RECURRENCE-ID;TZID=America/New_York:20261228T100000
+CLASS:PUBLIC
+CREATED:20261125T223232Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261125T223402Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260806T100000
+DTEND;TZID=America/New_York:20260806T120000
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20260901T035959Z;BYDAY=TH,SA,SU
+DTSTAMP:20261216T020717Z
+UID:2km0g78q4ff352tqae7bun4m12@google.com
+CLASS:PUBLIC
+CREATED:20260721T212150Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260721T213009Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261012T131000
+DTEND;TZID=America/New_York:20261012T145000
+DTSTAMP:20261216T020717Z
+UID:510gianjie9q80teumo1c0r1dp@google.com
+RECURRENCE-ID;TZID=America/New_York:20261012T100000
+CLASS:PUBLIC
+CREATED:20261001T130142Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210338Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261230T090000
+DTEND;TZID=America/New_York:20261230T110000
+DTSTAMP:20261216T020717Z
+UID:581sclu1003k1n0vvd78orij4r@google.com
+RECURRENCE-ID;TZID=America/New_York:20261230T100000
+CLASS:PUBLIC
+CREATED:20261125T223232Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261125T223402Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261201T100000
+DTEND;TZID=America/New_York:20261201T120000
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20270101T045959Z;BYDAY=FR,MO,TH,TU,WE
+EXDATE;TZID=America/New_York:20261225T100000
+DTSTAMP:20261216T020717Z
+UID:581sclu1003k1n0vvd78orij4r@google.com
+CLASS:PUBLIC
+CREATED:20261125T223232Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261125T223402Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260901T100000
+DTEND;TZID=America/New_York:20260901T113000
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20260907T035959Z;BYDAY=TU,FR,WE,SU,MO,TH,SA
+EXDATE;TZID=America/New_York:20260905T100000
+EXDATE;TZID=America/New_York:20260906T100000
+DTSTAMP:20261216T020717Z
+UID:1b50315mhe7an16ii1hkbka4t1@google.com
+CLASS:PUBLIC
+CREATED:20260823T153213Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260907T201834Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261009T121000
+DTEND;TZID=America/New_York:20261009T140000
+DTSTAMP:20261216T020717Z
+UID:510gianjie9q80teumo1c0r1dp@google.com
+RECURRENCE-ID;TZID=America/New_York:20261009T100000
+CLASS:PUBLIC
+CREATED:20261001T130142Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210338Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260724T140000Z
+DTEND:20260724T153000Z
+DTSTAMP:20261216T020717Z
+UID:727t0u1esj9etgq3ov71044tm2@google.com
+CLASS:PUBLIC
+CREATED:20260721T205105Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260721T205654Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260723T143000Z
+DTEND:20260723T160000Z
+DTSTAMP:20261216T020717Z
+UID:55u26538hclrvrjevlckkashj5@google.com
+CLASS:PUBLIC
+CREATED:20260721T205105Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260721T205648Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260725T140000Z
+DTEND:20260725T160000Z
+DTSTAMP:20261216T020717Z
+UID:1qpu180lv2hbul3v94ij281q3s@google.com
+CLASS:PUBLIC
+CREATED:20260721T205104Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260721T205659Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260803T100000
+DTEND;TZID=America/New_York:20260803T113000
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20260901T035959Z;BYDAY=MO,TU,FR,WE
+DTSTAMP:20261216T020717Z
+UID:5crvt0mqu3nk83r0i5p4kvjokn@google.com
+CLASS:PUBLIC
+CREATED:20260721T211841Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260721T212202Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260802T140000Z
+DTEND:20260802T160000Z
+DTSTAMP:20261216T020717Z
+UID:4l7b32o5pbf58larf6t3ar3ilv@google.com
+CLASS:PUBLIC
+CREATED:20260721T205105Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260728T202036Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261007T120000
+DTEND;TZID=America/New_York:20261007T135000
+DTSTAMP:20261216T020717Z
+UID:510gianjie9q80teumo1c0r1dp@google.com
+RECURRENCE-ID;TZID=America/New_York:20261007T100000
+CLASS:PUBLIC
+CREATED:20261001T130142Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210338Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261029T100000
+DTEND;TZID=America/New_York:20261029T115000
+DTSTAMP:20261216T020717Z
+UID:510gianjie9q80teumo1c0r1dp@google.com
+RECURRENCE-ID;TZID=America/New_York:20261029T100000
+CLASS:PUBLIC
+CREATED:20261001T130142Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210338Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:3
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260902T100000
+DTEND;TZID=America/New_York:20260902T112000
+DTSTAMP:20261216T020717Z
+UID:1b50315mhe7an16ii1hkbka4t1@google.com
+RECURRENCE-ID;TZID=America/New_York:20260902T100000
+CLASS:PUBLIC
+CREATED:20260823T153213Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260907T201834Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260907T100000
+DTEND;TZID=America/New_York:20260907T120000
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20261002T035959Z;BYDAY=TU,FR,WE,MO,TH
+EXDATE;TZID=America/New_York:20261001T100000
+DTSTAMP:20261216T020717Z
+UID:445nu1kidf4pk76oh2ptbu307l@google.com
+CLASS:PUBLIC
+CREATED:20260823T153213Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ <strong><b>The rink only accepts cash.</b></strong> Skate rentals are avail
+ able for $10. <strong><b>Private Lessons are not permitted during Public ic
+ e times.</b></strong> Times change regularly. Please check daily before hea
+ ding to the rink.</p>
+LAST-MODIFIED:20260907T202007Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:3
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261023T110000
+DTEND;TZID=America/New_York:20261023T125000
+DTSTAMP:20261216T020717Z
+UID:510gianjie9q80teumo1c0r1dp@google.com
+RECURRENCE-ID;TZID=America/New_York:20261023T100000
+CLASS:PUBLIC
+CREATED:20261001T130142Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210338Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261001T100000
+DTEND;TZID=America/New_York:20261001T115000
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20261101T035959Z;BYDAY=TU,FR,WE,MO,TH
+DTSTAMP:20261216T020717Z
+UID:510gianjie9q80teumo1c0r1dp@google.com
+CLASS:PUBLIC
+CREATED:20261001T130142Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210338Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261127T200000Z
+DTEND:20261127T220000Z
+DTSTAMP:20261216T020717Z
+UID:6knvb7fn0m5g56g1sus9fgj3ig@google.com
+CLASS:PUBLIC
+CREATED:20261127T150052Z
+DESCRIPTION:<p>$10 Admission. Public Skating is not allowed. Helmet\, glove
+ s\, and long pants are required. Must bring your own stick and puck.</p><p>
+ Skate rentals are available for $10. <strong><b>Private Lessons are not per
+ mitted during Public ice times.</b></strong> Times change regularly. Please
+  check daily before heading to the rink. <strong>The rink accepts major cre
+ dit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261127T150052Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Stick & Puck
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

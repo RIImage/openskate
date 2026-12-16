@@ -1,0 +1,1270 @@
+BEGIN:VCALENDAR
+PRODID:-//Google Inc//Google Calendar 70.9054//EN
+VERSION:2.0
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Public Skating
+X-WR-TIMEZONE:America/New_York
+X-WR-CALDESC:at Cranston Veteran's Memorial Ice Rink
+BEGIN:VTIMEZONE
+TZID:America/New_York
+X-LIC-LOCATION:America/New_York
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0500
+TZOFFSETTO:-0400
+TZNAME:EDT
+DTSTART:19700308T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0400
+TZOFFSETTO:-0500
+TZNAME:EST
+DTSTART:19701101T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+DTSTART:20260802T161000Z
+DTEND:20260802T180000Z
+DTSTAMP:20261216T020717Z
+UID:6u7kpn9sghmch9gd4ntaegefq1@google.com
+CLASS:PUBLIC
+CREATED:20260728T202053Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260728T202053Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260728T154000Z
+DTEND:20260728T170000Z
+DTSTAMP:20261216T020717Z
+UID:49jqr7gbeku11j6pc1ckiouo25@google.com
+CLASS:PUBLIC
+CREATED:20260721T205105Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260721T210805Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261115T121000
+DTEND;TZID=America/New_York:20261115T135000
+DTSTAMP:20261216T020717Z
+UID:1ti1fq9kfh76r2ivas7q48h7d8@google.com
+RECURRENCE-ID;TZID=America/New_York:20261115T120000
+CLASS:PUBLIC
+CREATED:20261026T174403Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261127T145817Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260803T113000
+DTEND;TZID=America/New_York:20260803T130000
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20260901T035959Z;BYDAY=MO,TU,WE,FR
+DTSTAMP:20261216T020717Z
+UID:14atkej51o8bbvg0jfuru9va6t@google.com
+CLASS:PUBLIC
+CREATED:20260721T212557Z
+DESCRIPTION:<p><br>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citi
+ zens $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate ren
+ tals are available for $10. <strong><b>Private Lessons are not permitted du
+ ring Public ice times.</b></strong> Times change regularly. Please check da
+ ily before heading to the rink.</p>
+LAST-MODIFIED:20260721T212557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:OPAQUE
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260725T161000Z
+DTEND:20260725T180000Z
+DTSTAMP:20261216T020717Z
+UID:2s0ncthmtgao7o8qi3tbu33rlj@google.com
+CLASS:PUBLIC
+CREATED:20260721T205105Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260721T210848Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261007T140000
+DTEND;TZID=America/New_York:20261007T145000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261007T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:3
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260901T113000
+DTEND;TZID=America/New_York:20260901T130000
+DTSTAMP:20261216T020717Z
+UID:30177qqtiu0hg4bj8qs4q75k5l@google.com
+RECURRENCE-ID;TZID=America/New_York:20260901T110000
+CLASS:PUBLIC
+CREATED:20260823T154057Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260907T202134Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261108T121000
+DTEND;TZID=America/New_York:20261108T135000
+DTSTAMP:20261216T020717Z
+UID:1ti1fq9kfh76r2ivas7q48h7d8@google.com
+RECURRENCE-ID;TZID=America/New_York:20261108T120000
+CLASS:PUBLIC
+CREATED:20261026T174403Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261127T145817Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261003T121000
+DTEND;TZID=America/New_York:20261003T135000
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20261101T035959Z;BYDAY=SU,SA
+EXDATE;TZID=America/New_York:20261011T121000
+EXDATE;TZID=America/New_York:20261010T121000
+DTSTAMP:20261216T020717Z
+UID:2uafakje50v2oatp157aj095vn@google.com
+CLASS:PUBLIC
+CREATED:20261001T125817Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20261001T125926Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260729T154000Z
+DTEND:20260729T163000Z
+DTSTAMP:20261216T020717Z
+UID:0l093tviu7uolm1o20vmr8cq7f@google.com
+CLASS:PUBLIC
+CREATED:20260721T205104Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260721T210814Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261024T121000
+DTEND;TZID=America/New_York:20261024T145000
+DTSTAMP:20261216T020717Z
+UID:2uafakje50v2oatp157aj095vn@google.com
+RECURRENCE-ID;TZID=America/New_York:20261024T121000
+CLASS:PUBLIC
+CREATED:20261001T125817Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20261007T194959Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261001T120000
+DTEND;TZID=America/New_York:20261001T140000
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20261102T045959Z;BYDAY=MO,TU,WE,FR,TH
+EXDATE;TZID=America/New_York:20261012T120000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261028T120000
+DTEND;TZID=America/New_York:20261028T135000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261028T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261006T130000
+DTEND;TZID=America/New_York:20261006T145000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261006T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261005T121000
+DTEND;TZID=America/New_York:20261005T140000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261005T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261224T140000
+DTEND;TZID=America/New_York:20261224T160000
+DTSTAMP:20261216T020717Z
+UID:5oa29gcpaemggcjjugqnlmr49h@google.com
+RECURRENCE-ID;TZID=America/New_York:20261224T120000
+CLASS:PUBLIC
+CREATED:20261125T223452Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261127T150251Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260723T161000Z
+DTEND:20260723T175000Z
+DTSTAMP:20261216T020717Z
+UID:5s7he78ni67t2fcsrr35ue004q@google.com
+CLASS:PUBLIC
+CREATED:20260721T205105Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260721T210902Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260724T154000Z
+DTEND:20260724T165000Z
+DTSTAMP:20261216T020717Z
+UID:3pp8l4pnbg64vg7tesm1qdas7v@google.com
+CLASS:PUBLIC
+CREATED:20260721T205105Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260721T210856Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261009T141000
+DTEND;TZID=America/New_York:20261009T155000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261009T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260726T161000Z
+DTEND:20260726T180000Z
+DTSTAMP:20261216T020717Z
+UID:42om2vc8gn0t22jonb457htolm@google.com
+CLASS:PUBLIC
+CREATED:20260721T205105Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260721T210746Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260901T110000
+DTEND;TZID=America/New_York:20260901T130000
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20260907T035959Z;BYDAY=MO,TU,WE,FR,TH
+DTSTAMP:20261216T020717Z
+UID:30177qqtiu0hg4bj8qs4q75k5l@google.com
+CLASS:PUBLIC
+CREATED:20260823T154057Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260907T202134Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260730T161000Z
+DTEND:20260730T175000Z
+DTSTAMP:20261216T020717Z
+UID:0p74025qvujkri0b8soo3s7hj6@google.com
+CLASS:PUBLIC
+CREATED:20260721T205104Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260721T210822Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260902T113000
+DTEND;TZID=America/New_York:20260902T130000
+DTSTAMP:20261216T020717Z
+UID:30177qqtiu0hg4bj8qs4q75k5l@google.com
+RECURRENCE-ID;TZID=America/New_York:20260902T110000
+CLASS:PUBLIC
+CREATED:20260823T154057Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260907T202134Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260731T154000Z
+DTEND:20260731T170000Z
+DTSTAMP:20261216T020717Z
+UID:0r57l8ggc8miu4s1lv8hl1kt38@google.com
+CLASS:PUBLIC
+CREATED:20260728T201133Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260728T201134Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20261012T190000Z
+DTEND:20261012T195000Z
+DTSTAMP:20261216T020717Z
+UID:1vv806l9pnh50909fc3p97s7e4@google.com
+CLASS:PUBLIC
+CREATED:20261007T194844Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20261007T194844Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261015T120000
+DTEND;TZID=America/New_York:20261015T135000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261015T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261020T120000
+DTEND;TZID=America/New_York:20261020T145000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261020T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261026T120000
+DTEND;TZID=America/New_York:20261026T135000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261026T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260906T123000
+DTEND;TZID=America/New_York:20260906T135000
+DTSTAMP:20261216T020717Z
+UID:4d9h5jiej25eadm9hkqk0muu9u@google.com
+RECURRENCE-ID;TZID=America/New_York:20260906T121000
+CLASS:PUBLIC
+CREATED:20260823T154622Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260907T202151Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261021T130000
+DTEND;TZID=America/New_York:20261021T145000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261021T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261228T110000
+DTEND;TZID=America/New_York:20261228T130000
+DTSTAMP:20261216T020717Z
+UID:5oa29gcpaemggcjjugqnlmr49h@google.com
+RECURRENCE-ID;TZID=America/New_York:20261228T120000
+CLASS:PUBLIC
+CREATED:20261125T223452Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261127T150251Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260721T154000Z
+DTEND:20260721T170000Z
+DTSTAMP:20261216T020717Z
+UID:72mn9serathova6sng98nscu8i@google.com
+CLASS:PUBLIC
+CREATED:20260721T205105Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260721T210922Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261008T151000
+DTEND;TZID=America/New_York:20261008T170000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261008T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261101T120000
+DTEND;TZID=America/New_York:20261101T140000
+RRULE:FREQ=DAILY;WKST=SU;UNTIL=20270101T045959Z
+EXDATE;TZID=America/New_York:20261101T120000
+EXDATE;TZID=America/New_York:20261102T120000
+EXDATE;TZID=America/New_York:20261103T120000
+EXDATE;TZID=America/New_York:20261104T120000
+EXDATE;TZID=America/New_York:20261105T120000
+EXDATE;TZID=America/New_York:20261106T120000
+EXDATE;TZID=America/New_York:20261108T120000
+EXDATE;TZID=America/New_York:20261109T120000
+EXDATE;TZID=America/New_York:20261110T120000
+EXDATE;TZID=America/New_York:20261111T120000
+EXDATE;TZID=America/New_York:20261112T120000
+EXDATE;TZID=America/New_York:20261113T120000
+EXDATE;TZID=America/New_York:20261115T120000
+EXDATE;TZID=America/New_York:20261116T120000
+EXDATE;TZID=America/New_York:20261117T120000
+EXDATE;TZID=America/New_York:20261118T120000
+EXDATE;TZID=America/New_York:20261120T120000
+EXDATE;TZID=America/New_York:20261122T120000
+EXDATE;TZID=America/New_York:20261123T120000
+EXDATE;TZID=America/New_York:20261124T120000
+EXDATE;TZID=America/New_York:20261125T120000
+EXDATE;TZID=America/New_York:20261127T120000
+EXDATE;TZID=America/New_York:20261128T120000
+EXDATE;TZID=America/New_York:20261129T120000
+EXDATE;TZID=America/New_York:20261130T120000
+EXDATE;TZID=America/New_York:20261205T120000
+EXDATE;TZID=America/New_York:20261212T120000
+EXDATE;TZID=America/New_York:20261219T120000
+EXDATE;TZID=America/New_York:20261225T120000
+DTSTAMP:20261216T020717Z
+UID:5oa29gcpaemggcjjugqnlmr49h@google.com
+CLASS:PUBLIC
+CREATED:20261125T223452Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261127T150251Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261029T120000
+DTEND;TZID=America/New_York:20261029T135000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261029T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261230T110000
+DTEND;TZID=America/New_York:20261230T130000
+DTSTAMP:20261216T020717Z
+UID:5oa29gcpaemggcjjugqnlmr49h@google.com
+RECURRENCE-ID;TZID=America/New_York:20261230T120000
+CLASS:PUBLIC
+CREATED:20261125T223452Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261127T150251Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261101T120000
+DTEND;TZID=America/New_York:20261101T135000
+DTSTAMP:20261216T020717Z
+UID:1ti1fq9kfh76r2ivas7q48h7d8@google.com
+RECURRENCE-ID;TZID=America/New_York:20261101T120000
+CLASS:PUBLIC
+CREATED:20261026T174403Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261127T145817Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261013T120000
+DTEND;TZID=America/New_York:20261013T135000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261013T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260720T154000Z
+DTEND:20260720T170000Z
+DTSTAMP:20261216T020717Z
+UID:3oek08mbkcv8if2c6qb78r38uj@google.com
+CLASS:PUBLIC
+CREATED:20260721T205105Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260721T210929Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260806T120000
+DTEND;TZID=America/New_York:20260806T140000
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20260901T035959Z;BYDAY=TH,SA,SU
+DTSTAMP:20261216T020717Z
+UID:1cajn9j3v8rl62q0kdj1s2skhc@google.com
+CLASS:PUBLIC
+CREATED:20260721T212726Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260721T213052Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261017T121000
+DTEND;TZID=America/New_York:20261017T140000
+DTSTAMP:20261216T020717Z
+UID:2uafakje50v2oatp157aj095vn@google.com
+RECURRENCE-ID;TZID=America/New_York:20261017T121000
+CLASS:PUBLIC
+CREATED:20261001T125817Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20261007T194908Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261229T120000
+DTEND;TZID=America/New_York:20261229T131500
+DTSTAMP:20261216T020717Z
+UID:5oa29gcpaemggcjjugqnlmr49h@google.com
+RECURRENCE-ID;TZID=America/New_York:20261229T120000
+CLASS:PUBLIC
+CREATED:20261125T223452Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261127T150251Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260903T120000
+DTEND;TZID=America/New_York:20260903T140000
+DTSTAMP:20261216T020717Z
+UID:30177qqtiu0hg4bj8qs4q75k5l@google.com
+RECURRENCE-ID;TZID=America/New_York:20260903T110000
+CLASS:PUBLIC
+CREATED:20260823T154057Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260907T202134Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260904T113000
+DTEND;TZID=America/New_York:20260904T130000
+DTSTAMP:20261216T020717Z
+UID:30177qqtiu0hg4bj8qs4q75k5l@google.com
+RECURRENCE-ID;TZID=America/New_York:20260904T110000
+CLASS:PUBLIC
+CREATED:20260823T154057Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260907T202134Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261023T120000
+DTEND;TZID=America/New_York:20261023T135000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261023T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:2
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261014T130000
+DTEND;TZID=America/New_York:20261014T145000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261014T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261027T120000
+DTEND;TZID=America/New_York:20261027T135000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261027T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260905T121000
+DTEND;TZID=America/New_York:20260905T135000
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20260912T035959Z;BYDAY=SU,SA
+DTSTAMP:20261216T020717Z
+UID:4d9h5jiej25eadm9hkqk0muu9u@google.com
+CLASS:PUBLIC
+CREATED:20260823T154622Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260907T202151Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260727T154000Z
+DTEND:20260727T170000Z
+DTSTAMP:20261216T020717Z
+UID:1rgatvd11msgghrhluq6e23jt1@google.com
+CLASS:PUBLIC
+CREATED:20260721T205104Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260721T210756Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261101T120000
+DTEND;TZID=America/New_York:20261101T140000
+RRULE:FREQ=DAILY;WKST=SU;UNTIL=20261201T045959Z
+EXDATE;TZID=America/New_York:20261107T120000
+EXDATE;TZID=America/New_York:20261114T120000
+EXDATE;TZID=America/New_York:20261119T120000
+EXDATE;TZID=America/New_York:20261121T120000
+EXDATE;TZID=America/New_York:20261126T120000
+EXDATE;TZID=America/New_York:20261128T120000
+EXDATE;TZID=America/New_York:20261129T120000
+DTSTAMP:20261216T020717Z
+UID:1ti1fq9kfh76r2ivas7q48h7d8@google.com
+CLASS:PUBLIC
+CREATED:20261026T174403Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261127T145817Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261019T130000
+DTEND;TZID=America/New_York:20261019T145000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261019T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261016T120000
+DTEND;TZID=America/New_York:20261016T135000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261016T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261127T100000
+DTEND;TZID=America/New_York:20261127T112000
+DTSTAMP:20261216T020717Z
+UID:1ti1fq9kfh76r2ivas7q48h7d8@google.com
+RECURRENCE-ID;TZID=America/New_York:20261127T120000
+CLASS:PUBLIC
+CREATED:20261026T174403Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261127T145817Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261122T121000
+DTEND;TZID=America/New_York:20261122T135000
+DTSTAMP:20261216T020717Z
+UID:1ti1fq9kfh76r2ivas7q48h7d8@google.com
+RECURRENCE-ID;TZID=America/New_York:20261122T120000
+CLASS:PUBLIC
+CREATED:20261026T174403Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261127T145817Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261025T130000
+DTEND;TZID=America/New_York:20261025T145000
+DTSTAMP:20261216T020717Z
+UID:2uafakje50v2oatp157aj095vn@google.com
+RECURRENCE-ID;TZID=America/New_York:20261025T121000
+CLASS:PUBLIC
+CREATED:20261001T125817Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20261007T195035Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:3
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20261022T120000
+DTEND;TZID=America/New_York:20261022T135000
+DTSTAMP:20261216T020717Z
+UID:7faotjjchk78ep44ifplrtbl9c@google.com
+RECURRENCE-ID;TZID=America/New_York:20261022T120000
+CLASS:PUBLIC
+CREATED:20261001T125120Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p>Skate rentals are available for $10. <strong><b>Private Lessons a
+ re not permitted during Public ice times.</b></strong> Times change regular
+ ly. Please check daily before heading to the rink. <strong>The rink accepts
+  major credit cards\, debit cards\, Venmo\, PayPal\, and cash.</strong></p>
+LAST-MODIFIED:20261029T210557Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART:20260801T161000Z
+DTEND:20260801T180000Z
+DTSTAMP:20261216T020717Z
+UID:4ddkr7cqj93cm9bq650k4ntrnb@google.com
+CLASS:PUBLIC
+CREATED:20260728T201840Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260728T201840Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:0
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+DTSTART;TZID=America/New_York:20260907T120000
+DTEND;TZID=America/New_York:20260907T140000
+RRULE:FREQ=WEEKLY;WKST=SU;UNTIL=20261001T035959Z;BYDAY=MO,TU,WE,FR,TH
+DTSTAMP:20261216T020717Z
+UID:9b37see402nlph54ehd1h08qrk@google.com
+CLASS:PUBLIC
+CREATED:20260823T154057Z
+DESCRIPTION:<p>$10 Admission\, Children 5 &amp\; Under $5\, Senior Citizens
+  $5</p><p><strong><b>The rink only accepts cash.</b></strong> Skate rentals
+  are available for $10. <strong><b>Private Lessons are not permitted during
+  Public ice times.</b></strong> Times change regularly. Please check daily 
+ before heading to the rink.</p>
+LAST-MODIFIED:20260907T202134Z
+LOCATION:Cranston Veterans Memorial Ice\, 900 Phenix Ave\, Cranston\, RI 02
+ 921\, USA
+SEQUENCE:1
+STATUS:CONFIRMED
+SUMMARY:Public Skating
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

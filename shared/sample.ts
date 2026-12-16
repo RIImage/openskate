@@ -239,6 +239,7 @@ function skate(
     openToPublic,
     openGoaliesToPublic: openToPublic,
     status: "scheduled",
+    kind: "pickup",
     createdAt: created,
   };
 }

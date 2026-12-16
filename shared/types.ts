@@ -24,6 +24,9 @@ export type JoinStatus = "pending" | "approved" | "declined";
 
 export type SkateStatus = "scheduled" | "cancelled" | "completed";
 
+/** "pickup": a captain's own skate. "sub": a league team asking for subs for one game. */
+export type SkateKind = "pickup" | "sub";
+
 export type NotifyChannel = "email" | "sms" | "push";
 
 export type NotifyStatus = "sent" | "failed" | "skipped" | "mock_sent" | "opted_out";
@@ -97,6 +100,7 @@ export type Skate = {
   /** Goalie spots posted on the marketplace. */
   openGoaliesToPublic: boolean;
   status: SkateStatus;
+  kind: SkateKind;
   createdAt: string;
 };
 
@@ -280,6 +284,36 @@ export type SkateCard = {
   captainId: string;
   captainName: string;
   distanceMiles: number;
+  kind: SkateKind;
+};
+
+/** Public ice a rink runs itself. */
+export type RinkSessionKind = "open_hockey" | "stick_puck" | "public_skate" | "other";
+
+export type RinkSession = {
+  id: string;
+  rinkId: string;
+  kind: RinkSessionKind;
+  title: string;
+  startsAt: string;
+  endsAt: string | null;
+  priceText: string | null;
+  source: "scrape" | "manual";
+  sourceUrl: string | null;
+  externalKey: string;
+  hidden: boolean;
+  lastSeenAt: string;
+  createdAt: string;
+};
+
+/** How the last scrape of one rink went. Feed URLs and parsers live in shared/rink-scrapers/sources.ts. */
+export type RinkSource = {
+  rinkId: string;
+  enabled: boolean;
+  lastRunAt: string | null;
+  lastStatus: "ok" | "error" | "blocked" | "skipped" | null;
+  lastError: string | null;
+  lastCount: number | null;
 };
 
 export const SKILL_LEVELS: SkillLevel[] = ["A", "B", "C", "D", "Mixed"];
