@@ -1,6 +1,7 @@
 import type { RinkSessionKind } from "../types";
 import { parseBondSports } from "./bondsports";
 import { classifySession, isNotPublicLabel } from "./classify";
+import { parseFinnly } from "./finnly";
 import { parseIcal } from "./ical";
 import { parsePlayByPoint } from "./playbypoint";
 import type { ScrapedSession, ScrapeWindow } from "./types";
@@ -41,6 +42,11 @@ export function sessionsFromBondSports(body: string, window: ScrapeWindow): Clas
     if (kind) out.push({ ...session, kind });
   }
   return out;
+}
+
+/** Read a FinnlyConnect schedule page. Public vs private is decided per event (type and account). */
+export function sessionsFromFinnly(body: string, window: ScrapeWindow): ClassifiedSession[] {
+  return parseFinnly(body, window);
 }
 
 /** "Public skate" from "<title> Public skate - Public Skate </title>". */

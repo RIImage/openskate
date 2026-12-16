@@ -20,7 +20,23 @@ export type FeedConfig =
       /** Used when the index can't be read. */
       fallbackUrls: string[];
     }
-  | { parser: "bondsports"; url: string };
+  | { parser: "bondsports"; url: string }
+  | {
+      parser: "finnly";
+      url: string;
+      /**
+       * FinnlyConnect's robots.txt disallows all bots. We read a Finnly page only with the rink's
+       * written permission, recorded here, and only that exact URL.
+       */
+      permission: string;
+    };
+
+/** Exact URLs a rink has permitted us to read despite a robots.txt that disallows bots. */
+export function permittedUrls(sources: RinkSourceConfig[]): Set<string> {
+  const out = new Set<string>();
+  for (const source of sources) for (const feed of source.feeds) if (feed.parser === "finnly" && feed.permission.trim()) out.add(feed.url);
+  return out;
+}
 
 export type RinkSourceConfig = {
   rinkId: string;
@@ -84,30 +100,30 @@ export const RINK_SOURCES: RinkSourceConfig[] = [
   {
     rinkId: "66666666-6666-4666-8666-666666666666",
     slug: "boss",
-    scheduleUrl: "https://www.bossicearena.com/public-skating-programs",
-    feeds: [],
-    note: "Schedule is on FinnlyConnect, whose robots.txt asks bots not to read it.",
+    scheduleUrl: "https://boss.finnlyconnect.com/schedule/376",
+    feeds: [{ parser: "finnly", url: "https://boss.finnlyconnect.com/schedule/376", permission: "Permission from the rink to list its public sessions, recorded 2026-12-16 (Open Skate owner)." }],
+    note: null,
   },
   {
     rinkId: "a16a53ab-90df-4f1c-85b9-eb145738e6c3",
     slug: "smithfield",
     scheduleUrl: "https://www.smithfieldri.gov/departments/ice-rink/ice-rink-schedule",
-    feeds: [],
-    note: "Schedule is on FinnlyConnect, whose robots.txt asks bots not to read it.",
+    feeds: [{ parser: "finnly", url: "https://smithfield.finnlyconnect.com/schedule/361", permission: "Permission from the rink to list its public sessions, recorded 2026-12-16 (Open Skate owner)." }],
+    note: null,
   },
   {
     rinkId: "55555555-5555-4555-8555-555555555555",
     slug: "lynch",
-    scheduleUrl: "https://lyncharena.com/",
-    feeds: [],
-    note: "The online schedule lists rentals and leagues only, not public sessions.",
+    scheduleUrl: "https://risc.finnlyconnect.com/schedule/180",
+    feeds: [{ parser: "finnly", url: "https://risc.finnlyconnect.com/schedule/180", permission: "Permission from the rink to list its public sessions, recorded 2026-12-16 (Open Skate owner)." }],
+    note: null,
   },
   {
     rinkId: "cd587da0-8a50-49e6-8e73-57399f6e6284",
     slug: "ri-sports-center",
     scheduleUrl: "https://www.risportscenter.com/programs-1/public-skate/",
-    feeds: [],
-    note: "The online schedule lists rentals and leagues only. Public sessions say coming soon.",
+    feeds: [{ parser: "finnly", url: "https://risc.finnlyconnect.com/schedule/179", permission: "Permission from the rink to list its public sessions, recorded 2026-12-16 (Open Skate owner)." }],
+    note: null,
   },
   {
     rinkId: "11111111-1111-4111-8111-111111111111",

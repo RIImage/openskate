@@ -140,4 +140,29 @@ describe("runRinkScrape", () => {
     expect(runs[0].sessions).toBeNull();
     expect(seen.some((s) => s.url === "https://elsewhere.example/schedule")).toBe(false);
   });
+
+  it("reads a FinnlyConnect page the rink permitted, without asking robots.txt, and stores public sessions only", async () => {
+    const boss = "66666666-6666-4666-8666-666666666666";
+    const { repo, runs } = fakeRepo();
+    const { fetcher, seen } = fakeFetch({
+      "https://boss.finnlyconnect.com/robots.txt": ok("User-agent: *\nDisallow: /"),
+      "https://boss.finnlyconnect.com/schedule/376": ok(fixture("boss.html")),
+    });
+    const [result] = await runRinkScrape(repo, { now, fetcher, rinkIds: [boss] });
+    expect(result).toMatchObject({ slug: "boss", status: "ok" });
+    expect(result.count).toBeGreaterThan(20);
+    expect(seen.map((s) => s.url)).toEqual(["https://boss.finnlyconnect.com/schedule/376"]);
+    expect(runs[0].sessions?.every((row) => ["public_skate", "open_hockey", "other"].includes(row.kind))).toBe(true);
+  });
+
+  it("still honors robots.txt when a permitted Finnly page redirects somewhere else", async () => {
+    const boss = "66666666-6666-4666-8666-666666666666";
+    const { repo } = fakeRepo();
+    const { fetcher } = fakeFetch({
+      "https://boss.finnlyconnect.com/robots.txt": ok("User-agent: *\nDisallow: /"),
+      "https://boss.finnlyconnect.com/schedule/376": { status: 302, body: "", location: "/schedule/999" },
+    });
+    const [result] = await runRinkScrape(repo, { now, fetcher, rinkIds: [boss] });
+    expect(result.status).toBe("blocked");
+  });
 });

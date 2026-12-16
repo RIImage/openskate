@@ -106,7 +106,7 @@ describe("RINK_SOURCES", () => {
   it("covers all 14 Rhode Island rinks once", () => {
     expect(RINK_SOURCES).toHaveLength(14);
     expect(new Set(RINK_SOURCES.map((s) => s.rinkId)).size).toBe(14);
-    expect(RINK_SOURCES.filter((s) => s.feeds.length > 0).map((s) => s.slug).sort()).toEqual(["adelard", "cranston", "meehan", "westerly"]);
+    expect(RINK_SOURCES.filter((s) => s.feeds.length > 0).map((s) => s.slug).sort()).toEqual(["adelard", "boss", "cranston", "lynch", "meehan", "ri-sports-center", "smithfield", "westerly"]);
     for (const source of RINK_SOURCES) {
       expect(source.scheduleUrl).toMatch(/^https:\/\//);
       if (source.feeds.length === 0) expect(source.note).toBeTruthy();

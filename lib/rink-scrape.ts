@@ -6,11 +6,12 @@ import {
   robotsAllows,
   SCRAPER_USER_AGENT,
   sessionsFromBondSports,
+  sessionsFromFinnly,
   sessionsFromIcal,
   sessionsFromPlayByPoint,
   type ClassifiedSession,
 } from "@/shared/rink-scrapers";
-import { RINK_SOURCES, type FeedConfig, type RinkSourceConfig } from "@/shared/rink-scrapers/sources";
+import { permittedUrls, RINK_SOURCES, type FeedConfig, type RinkSourceConfig } from "@/shared/rink-scrapers/sources";
 import type { ScrapeWindow } from "@/shared/rink-scrapers/types";
 
 /** How far ahead we store sessions. The feed shows 7 days; a wider window keeps reruns stable. */
@@ -42,6 +43,9 @@ type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
 function robotsExempt(url: URL): boolean {
   return url.hostname === "calendar.google.com" && /^\/calendar\/ical\/[^/]+\/public\/basic\.ics$/.test(url.pathname);
 }
+
+/** Pages a rink has given us written permission to read (see sources.ts), matched exactly. */
+const PERMITTED = permittedUrls(RINK_SOURCES);
 
 function createReader(fetcher: Fetcher) {
   const robots = new Map<string, Promise<string | null>>();
@@ -80,7 +84,7 @@ function createReader(fetcher: Fetcher) {
   }
 
   async function checkRobots(url: URL): Promise<void> {
-    if (robotsExempt(url)) return;
+    if (robotsExempt(url) || PERMITTED.has(`${url.origin}${url.pathname}`)) return;
     const txt = await robotsFor(url.origin);
     if (txt !== null && !robotsAllows(txt, SCRAPER_USER_AGENT, `${url.pathname}${url.search}`)) {
       throw new BlockedError(`robots.txt at ${url.hostname} asks bots not to read ${url.pathname}`);
@@ -115,6 +119,9 @@ async function readFeed(
 ): Promise<ClassifiedSession[]> {
   if (feed.parser === "ical") {
     return sessionsFromIcal(await read(feed.url), window, { kind: feed.kind, title: feed.title });
+  }
+  if (feed.parser === "finnly") {
+    return sessionsFromFinnly(await read(feed.url), window);
   }
   if (feed.parser === "bondsports") {
     return sessionsFromBondSports(await read(feed.url), window);
