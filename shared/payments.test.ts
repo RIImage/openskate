@@ -48,7 +48,8 @@ describe("payment choice", () => {
   it("tells app payers the instructions and cash payers to bring cash", () => {
     expect(paymentChoiceDetail("cash", "Venmo @x")).toContain("cash at the rink");
     expect(paymentChoiceDetail("app", "Venmo @x")).toContain("Venmo @x");
-    expect(invitePaymentLines(null, "Venmo @x").join("\n")).toContain("choose Cash");
+    expect(invitePaymentLines(null, "Venmo @x").join("\n")).toContain("Venmo the captain the night of");
+    expect(paymentChoiceDetail("app", "Venmo @x")).toContain("night of the skate");
     expect(invitePaymentLines("cash", "Venmo @x").join("\n")).not.toContain("Venmo @x");
     expect(invitePaymentLines("app", "Venmo @x").join("\n")).toContain("Venmo @x");
   });

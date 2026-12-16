@@ -12,17 +12,17 @@ export function PaymentChoice({
     <fieldset className="grid gap-2">
       <legend className="text-base font-semibold">How will you pay?</legend>
       <label className="flex min-h-12 items-start gap-3 rounded-2xl bg-ice px-3 py-3 text-base">
-        <input type="radio" name="paymentMethod" value="cash" required defaultChecked={defaultValue === "cash"} className="mt-1" />
+        <input type="radio" name="paymentMethod" value="app" required defaultChecked={defaultValue !== "cash"} className="mt-1" />
         <span>
-          <span className="font-semibold">Cash</span>
-          <span className="block text-base text-slate-600">Pay at the rink. The captain marks you paid.</span>
+          <span className="font-semibold">Venmo, night of</span>
+          <span className="block text-base text-slate-600">Venmo the captain at the rink the night of the skate.</span>
         </span>
       </label>
       <label className="flex min-h-12 items-start gap-3 rounded-2xl bg-ice px-3 py-3 text-base">
-        <input type="radio" name="paymentMethod" value="app" required defaultChecked={defaultValue === "app"} className="mt-1" />
+        <input type="radio" name="paymentMethod" value="cash" required defaultChecked={defaultValue === "cash"} className="mt-1" />
         <span>
-          <span className="font-semibold">Venmo</span>
-          <span className="block text-base text-slate-600">Pay the captain on Venmo.</span>
+          <span className="font-semibold">Cash instead</span>
+          <span className="block text-base text-slate-600">Pay at the rink. The captain marks you paid.</span>
         </span>
       </label>
       {instructions ? (
@@ -32,7 +32,7 @@ export function PaymentChoice({
         </p>
       ) : (
         <p className="text-xs text-slate-500">
-          Current choice: {paymentMethodLabel(defaultValue ?? null)}. A Venmo handle appears here when the captain posts one.
+          Current choice: {paymentMethodLabel(defaultValue ?? "app")}. The captain&apos;s Venmo handle appears here when they post one.
         </p>
       )}
     </fieldset>

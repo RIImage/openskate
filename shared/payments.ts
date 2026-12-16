@@ -15,7 +15,7 @@ export function parsePaymentMethod(value: unknown): PaymentMethod | null {
 
 export function paymentMethodLabel(method: PaymentMethod | null): string {
   if (method === "cash") return "Cash";
-  if (method === "app") return "Venmo";
+  if (method === "app") return "Venmo, night of";
   return "Not chosen";
 }
 
@@ -83,8 +83,8 @@ export function paymentSummary(entries: Payable[], priceCents: number) {
 
 export function paymentChoiceDetail(method: PaymentMethod, instructions: string | null): string {
   if (method === "cash") return "You're in. Pay cash at the rink. The captain marks you paid.";
-  const how = instructions ? `Pay on Venmo: ${instructions}` : "The captain hasn't posted a Venmo handle yet.";
-  return `You're in. You chose Venmo. ${how}`;
+  const how = instructions ? `Venmo ${displayVenmoNote(instructions)} the night of the skate.` : "Venmo the captain the night of the skate. They haven't posted a handle yet.";
+  return `You're in. ${how}`;
 }
 
 export function invitePaymentLines(method: PaymentMethod | null, instructions: string | null): string[] {
@@ -93,9 +93,9 @@ export function invitePaymentLines(method: PaymentMethod | null, instructions: s
       ? "Payment: Cash — pay at the rink."
       : method === "app"
         ? instructions
-          ? `Payment: Venmo — ${instructions}`
-          : "Payment: Venmo. The captain hasn't posted a handle yet."
-        : "Payment: choose Cash (at the rink) or Venmo when you confirm.";
+          ? `Payment: Venmo the night of — ${instructions}`
+          : "Payment: Venmo the captain the night of. They haven't posted a handle yet."
+        : "Payment: Venmo the captain the night of (or cash at the rink).";
   const lines = [choice];
   if (instructions && method == null) lines.push(`Venmo: ${instructions}`);
   return lines;
