@@ -372,6 +372,8 @@ export type Repo = {
   createManualSessions(input: ManualSessionInput): Promise<RinkSession[]>;
   setRinkSessionHidden(id: string, hidden: boolean): Promise<void>;
   deleteManualSession(id: string): Promise<void>;
+  /** Texts counted toward a captain's monthly allowance, sent since `sinceIso`. */
+  countCaptainSms(captainId: string, sinceIso: string): Promise<number>;
   /** Open ice for rent, soonest first. `available` is false before the ice migration runs. */
   listIceSlots(query: { from: Date; days: number; rinkId?: string | null }): Promise<{ slots: IceSlotWithRink[]; available: boolean }>;
   /** Admin view: every status, upcoming. */

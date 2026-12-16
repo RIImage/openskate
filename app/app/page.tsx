@@ -1,3 +1,5 @@
+import { captainAllowance } from "@/lib/notify";
+import { allowanceLine } from "@/shared/sms-allowance";
 import Link from "next/link";
 import { CopyButton } from "@/components/bits";
 import { SkillBadge, Pill } from "@/components/ui/badge";
@@ -17,6 +19,7 @@ export default async function DashboardPage() {
   const outstanding = await repo.outstandingCents(profile.id);
   const upcoming = skates.filter((skate) => skate.status === "scheduled");
   const origin = await appUrl();
+  const texts = await captainAllowance(profile.id);
 
   return (
     <>
@@ -27,6 +30,9 @@ export default async function DashboardPage() {
           <Link href="/app/balances" className="mt-2 inline-block text-sm font-semibold text-glacier">
             {formatUsd(outstanding)} outstanding
           </Link>
+          <p className={`mt-1 text-sm ${texts.remaining <= 50 ? "font-semibold text-puck" : "text-slate-600"}`} data-testid="text-allowance">
+            {allowanceLine(texts)}
+          </p>
         </div>
         <div className="flex flex-wrap justify-end gap-2">
           <Button asChild variant="outline">

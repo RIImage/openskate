@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import { applicationFeeCents, appUrl, captainShareUrl } from "@/lib/env";
 import { blastMessage, cancelMessage, inviteMessage, rinkLine, rosterTarget } from "@/lib/messages";
-import { notify, notifyAll } from "@/lib/notify";
+import { captainAllowance, notify, notifyAll, textsNeeded, type Outbound } from "@/lib/notify";
+import { batchBlockedReason } from "@/shared/sms-allowance";
 import { getRepo, RepoError } from "@/lib/repo";
 import { setFlash } from "@/lib/session";
 import { clearFlash } from "@/lib/session";
@@ -449,8 +450,11 @@ export async function setSkateStatus(formData: FormData) {
     const target = await rosterTarget(repo, row);
     messages.push(await cancelMessage({ ...target, roster: row, skate: before, rink }));
   }
-  const logs = await notifyAll(messages);
-  redirect(`/app/skates/${id}?notice=${encodeURIComponent(`Cancelled. ${summarizeDeliveries(logs)}`)}`);
+  // A cancellation always goes out. Past the allowance, players get it by email when they have one.
+  const logs = await notifyAll(messages, { captainId: before.captainId });
+  const missed = logs.filter((log) => log.error === "Captain's monthly text limit reached").length;
+  const limitNote = missed ? ` ${missed} player${missed === 1 ? " wasn't" : "s weren't"} texted: monthly text limit reached. Tell them yourself.` : "";
+  redirect(`/app/skates/${id}?notice=${encodeURIComponent(`Cancelled. ${summarizeDeliveries(logs)}.${limitNote}`)}`);
 }
 
 export async function addContactToRoster(formData: FormData) {
@@ -512,6 +516,16 @@ export async function saveAssignment(formData: FormData) {
   revalidatePath(`/app/skates/${skateId}`);
 }
 
+/**
+ * Invites, link resends and blasts go out whole or not at all: if the batch would take the skate's
+ * captain past the monthly text allowance, nothing is sent and the captain is told why.
+ */
+async function sendWithinAllowance(captainId: string, messages: Outbound[], back: string) {
+  const blocked = batchBlockedReason(textsNeeded(messages), await captainAllowance(captainId));
+  if (blocked) redirect(`${back}?notice=${encodeURIComponent(blocked)}`);
+  return notifyAll(messages, { captainId });
+}
+
 export async function sendInvites(formData: FormData) {
   const { repo, profile } = await captain();
   const skateId = String(formData.get("skateId") ?? "");
@@ -527,7 +541,7 @@ export async function sendInvites(formData: FormData) {
     const target = await rosterTarget(repo, row);
     messages.push(await inviteMessage({ ...target, roster: row, skate, rink, teams, profileInstructions: profile.paymentInstructions }));
   }
-  const logs = await notifyAll(messages);
+  const logs = await sendWithinAllowance(skate.captainId, messages, `/app/skates/${skateId}`);
   redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(summarizeDeliveries(logs))}`);
 }
 
@@ -555,7 +569,7 @@ export async function sendSkateBlast(formData: FormData) {
     const target = await rosterTarget(repo, row);
     messages.push(await blastMessage({ ...target, roster: row, skate, rink, body }));
   }
-  const logs = await notifyAll(messages);
+  const logs = await sendWithinAllowance(skate.captainId, messages, `/app/skates/${skateId}`);
   redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(summarizeDeliveries(logs))}`);
 }
 
@@ -572,9 +586,11 @@ export async function sendRosterLinkAction(formData: FormData) {
   const row = roster.find((entry) => entry.id === rosterId);
   if (!row) redirect(`/app/skates/${skateId}?notice=${encodeURIComponent("That player is not on this skate.")}`);
   const target = await rosterTarget(repo, row);
-  const logs = await notifyAll([
-    await inviteMessage({ ...target, roster: row, skate, rink, teams, profileInstructions: profile.paymentInstructions }),
-  ]);
+  const logs = await sendWithinAllowance(
+    skate.captainId,
+    [await inviteMessage({ ...target, roster: row, skate, rink, teams, profileInstructions: profile.paymentInstructions })],
+    `/app/skates/${skateId}`,
+  );
   redirect(`/app/skates/${skateId}?notice=${encodeURIComponent(`${row.fullName}: ${summarizeDeliveries(logs)}`)}`);
 }
 

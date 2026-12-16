@@ -167,6 +167,9 @@ async function main() {
   await cap.fill("#password", "demo-captain");
   await cap.getByRole("button", { name: "Sign in" }).click();
   await cap.waitForURL(/\/app/);
+  await cap.goto(`${base}/app`, { waitUntil: "networkidle" });
+  const allowance = (await cap.textContent('[data-testid="text-allowance"]').catch(() => "")) ?? "";
+  check(/Texts this month: \d+ of 450\. Resets [A-Z][a-z]{2} 1\./.test(allowance), "captain sees monthly text allowance (450)", allowance.trim());
   await cap.goto(`${base}/app/subs/new`, { waitUntil: "networkidle" });
   const team = `E2E Wolves ${Date.now() % 10000}`;
   const when = new Date(Date.now() + 2 * 86400000);

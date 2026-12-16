@@ -14,6 +14,7 @@ import type { PulseSessionInput } from "@/shared/pulse";
 import { manualSessionRows, parseSessionKind, planScrapeMerge } from "@/shared/rink-sessions";
 import { skaterSpotsError } from "@/shared/subs";
 import { planIceMerge, parseIceStatus, type IceSlotWithRink } from "@/shared/ice";
+import { CAPTAIN_SMS_TEMPLATES } from "@/shared/sms-allowance";
 import type { IceSlot } from "@/shared/types";
 import type {
   ConnectAccount,
@@ -1773,6 +1774,20 @@ export async function createSupabaseRepo(): Promise<Repo> {
         await syncRosterCharge(service, payment.rosterId);
       }
       return paymentFrom(must(updated.data, updated.error) as Row);
+    },
+
+    async countCaptainSms(captainId, sinceIso) {
+      const service = adminOrThrow(admin);
+      const { count, error } = await service
+        .from("notification_log")
+        .select("id", { count: "exact", head: true })
+        .eq("channel", "sms")
+        .in("status", ["sent", "mock_sent"])
+        .in("template", [...CAPTAIN_SMS_TEMPLATES])
+        .eq("metadata->>captainId", captainId)
+        .gte("created_at", sinceIso);
+      if (error) throw new RepoError(error.message);
+      return count ?? 0;
     },
 
     async logNotification(entry) {

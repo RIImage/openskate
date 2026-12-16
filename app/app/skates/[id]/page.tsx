@@ -1,3 +1,5 @@
+import { captainAllowance } from "@/lib/notify";
+import { allowanceLine } from "@/shared/sms-allowance";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { addContactToRoster, addManualRoster, addSkateTeam, copySkateNextWeekAction, deleteSkateAction, removeSkateTeam, saveSkatePaymentInstructions, sendInvites, sendRosterLinkAction, sendSkateBlast, setOpenGoalies, setRosterPayment, setRosterRole, setRosterStatus, setSkateGoalies, setSkatePublic, setSkateStatus, setSubFilled } from "@/app/actions";
@@ -71,6 +73,7 @@ export default async function RosterPage({
   const origin = await appUrl();
   const nextWeekLabel = formatWhen(addEasternDays(skate.startsAt, 7));
   const invitees = roster.filter((row) => row.status !== "out").length;
+  const texts = await captainAllowance(skate.captainId);
   const whosIn = whosInPlainText({
     title: skate.title,
     whenLabel: formatWhen(skate.startsAt),
@@ -214,6 +217,10 @@ export default async function RosterPage({
         confirmLabel="Yes, text links"
         pendingLabel="Sending…"
       />
+      <p className={`text-sm ${texts.remaining < invitees ? "font-semibold text-puck" : "text-slate-600"}`} data-testid="text-allowance">
+        {allowanceLine(texts)}
+        {texts.remaining < invitees ? " Not enough left to text everyone on this skate." : ""}
+      </p>
       <p className="text-xs text-slate-500">
         Texts everyone on this skate who is not marked out, every time you press it, including players who already got a link. Opted-out numbers are skipped. A player with no mobile number gets email. Team, jersey, and roster changes do not text anyone. A failed text stays on the roster and does not stop this page.
       </p>

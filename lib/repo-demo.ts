@@ -14,6 +14,7 @@ import { addEasternDays, formatWhenShort, isWithinNextDays } from "@/shared/time
 import { manualSessionRows, planScrapeMerge } from "@/shared/rink-sessions";
 import { skaterSpotsError } from "@/shared/subs";
 import { planIceMerge, type IceSlotWithRink } from "@/shared/ice";
+import { countsTowardAllowance } from "@/shared/sms-allowance";
 import type {
   ConnectAccount,
   Contact,
@@ -1406,6 +1407,18 @@ export const demoRepo: Repo = {
       db.notifications.unshift(row);
       return row;
     });
+  },
+
+  async countCaptainSms(captainId, sinceIso) {
+    const since = Date.parse(sinceIso);
+    return loadDb().notifications.filter(
+      (row) =>
+        row.channel === "sms" &&
+        (row.status === "sent" || row.status === "mock_sent") &&
+        countsTowardAllowance(row.template) &&
+        row.metadata?.captainId === captainId &&
+        Date.parse(row.createdAt) >= since,
+    ).length;
   },
 
   async listNotifications(filter) {
